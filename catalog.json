@@ -726,5 +726,12 @@
     "category": "アプリ（PC向け）",
     "url": "https://morinokum.github.io/my-website/apps/space_cat_yt_manager.html",
     "added": "2026-11-28"
+  },
+  {
+    "id": "game:space_dog_delivery",
+    "title": "スペース犬の宇宙運送業 〜犬運送ダッシュ！〜",
+    "category": "ゲーム（スマホ向け）",
+    "url": "https://morinokum.github.io/my-website/games/space_dog_delivery.html",
+    "added": "2026-11-29"
   }
 ]

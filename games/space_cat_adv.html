@@ -476,7 +476,8 @@ function renderSprites(leftKey, rightKey, active) {
   }
   if (rightKey) {
     sR.src = ASSETS.sprites[rightKey];
-    sR.classList.remove("hidden", "sprite-dim");
+    sR.classList.remove("hidden", "sprite-dim", "sprite-flip");
+    if (rightKey === "cat" || rightKey.startsWith("usagi_")) sR.classList.add("sprite-flip");
     if (active === "left") sR.classList.add("sprite-dim");
   } else {
     sR.classList.add("hidden");

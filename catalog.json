@@ -726,5 +726,12 @@
     "category": "ゲーム（スマホ向け）",
     "url": "https://morinokum.github.io/my-website/games/space_cat_adv.html",
     "added": "2026-11-30"
+  },
+  {
+    "id": "app:metaphor_prompts",
+    "title": "METAPHOR-SYNTH // 隠喩変換プロンプト全集",
+    "category": "アプリ（スマホ向け）",
+    "url": "https://morinokum.github.io/my-website/apps/metaphor_prompts.html",
+    "added": "2026-12-01"
   }
 ]

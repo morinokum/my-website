@@ -54,6 +54,52 @@
   <!-- Hidden video element for TV MP4 playback -->
   <video id="tvVideoEl" class="hidden" playsinline muted loop></video>
 
+  <!-- Koutei Scanner Import Modal -->
+  <div id="kouteiImportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="bg-slate-900 border border-amber-500/40 rounded-2xl max-w-lg w-full p-5 shadow-2xl flex flex-col gap-3.5">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-white flex items-center gap-2">
+            📥 工程スキャナーから自動動画生成
+          </h2>
+          <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+            工程スキャナーで書き出したJSON（<code class="text-amber-300">*_tachiemon.json</code>）を読み込むと、スライドと掛け合い台本を自動セットします。
+          </p>
+        </div>
+        <button id="btnCloseKouteiImport" class="text-slate-400 hover:text-white text-lg leading-none px-2 py-1 cursor-pointer">✕</button>
+      </div>
+
+      <div id="kouteiPendingBanner" class="hidden bg-amber-500/15 border border-amber-500/40 rounded-xl p-3 flex items-center justify-between gap-2 text-xs">
+        <span class="text-amber-200 font-semibold">✨ 工程スキャナーから書き出されたデータが見つかりました！</span>
+        <button id="btnLoadPendingKoutei" class="shrink-0 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold cursor-pointer">
+          すぐ読み込む
+        </button>
+      </div>
+
+      <div class="flex flex-col gap-3 text-xs">
+        <label class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-dashed border-sky-400/60 text-sky-300 font-bold cursor-pointer transition">
+          <span>📁 JSONファイルを選択して読み込む（*_tachiemon.json）</span>
+          <input id="inpKouteiJsonFile" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1">または、コピーしたJSONをここに貼り付け</label>
+          <textarea id="txtKouteiJsonPaste" rows="5" placeholder='{"format":"koutei-tachiemon-v1", ...}' class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-sky-200 font-mono text-[11px] focus:outline-none focus:border-amber-400"></textarea>
+        </div>
+
+        <label class="flex items-center gap-2 text-slate-300 cursor-pointer">
+          <input id="chkKouteiApplyAspect" type="checkbox" checked class="rounded" />
+          <span>JSON内の画面比率設定（横型 16:9 / Shorts 9:16）も反映する</span>
+        </label>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+        <button id="btnCancelKouteiImport" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold cursor-pointer">キャンセル</button>
+        <button id="btnApplyKouteiPaste" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold cursor-pointer">貼り付けたデータを読込</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Feedback / Akane Direct Request Modal -->
   <div id="feedbackModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 shadow-2xl flex flex-col gap-3.5">
@@ -244,9 +290,14 @@
             <p class="text-slate-300">
               セリフごとに<strong>話者・表情・エフェクト・TV画面（MP4/スライド）</strong>を切り替えて解説動画を作成できます。
             </p>
-            <button id="btnAddLine" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold cursor-pointer">
-              ＋ セリフ行を追加
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btnOpenKouteiImport" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold cursor-pointer">
+                📥 工程スキャナー連携
+              </button>
+              <button id="btnAddLine" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold cursor-pointer">
+                ＋ セリフ行を追加
+              </button>
+            </div>
           </div>
 
           <div id="timelineList" class="flex flex-col gap-2.5 max-h-[540px] overflow-y-auto pr-1">
@@ -2212,6 +2263,152 @@
 
     document.getElementById('btnLoadSampleVideo').addEventListener('click', () => {
       loadSampleTvVideo(true);
+    });
+
+
+    // ==================== KOUTEI SCANNER IMPORT ====================
+    const kouteiImportModal = document.getElementById('kouteiImportModal');
+    const kouteiPendingBanner = document.getElementById('kouteiPendingBanner');
+    const txtKouteiJsonPaste = document.getElementById('txtKouteiJsonPaste');
+
+    function setAspectRatioProgrammatic(aspect) {
+      state.aspect = aspect === 'wide' ? 'wide' : 'shorts';
+      if (state.aspect === 'shorts') {
+        canvas.width = 720;
+        canvas.height = 1280;
+      } else {
+        canvas.width = 1280;
+        canvas.height = 720;
+      }
+      document.querySelectorAll('.aspect-btn').forEach(b => {
+        if (b.dataset.aspect === state.aspect) {
+          b.className = 'aspect-btn px-2.5 py-1 rounded-lg text-xs bg-sky-500 text-slate-950 font-semibold cursor-pointer';
+        } else {
+          b.className = 'aspect-btn px-2.5 py-1 rounded-lg text-xs bg-slate-800 text-slate-300 border border-slate-700 cursor-pointer';
+        }
+      });
+    }
+
+    function applyKouteiImportJson(rawText) {
+      let data;
+      try {
+        data = JSON.parse(rawText);
+      } catch (e) {
+        showToast('JSONの形式が正しくありません');
+        return false;
+      }
+      if (!data || !Array.isArray(data.slides) || !Array.isArray(data.lines) || data.slides.length === 0 || data.lines.length === 0) {
+        showToast('工程スキャナーの連携データ（slides / lines）が見つかりません');
+        return false;
+      }
+
+      const now = Date.now();
+      state.slides = data.slides.map((s, i) => ({
+        id: s.id || `ks_${now}_${i}`,
+        title: s.title || `スライド#${i + 1}`,
+        body: s.body || '',
+        theme: SLIDE_THEMES[s.theme] ? s.theme : 'dark',
+        layout: s.layout || 'standard',
+        imageObj: null,
+        imageName: ''
+      }));
+
+      state.lines = data.lines.map((l, i) => ({
+        id: l.id || `kl_${now}_${i}`,
+        speaker: CHAR_META[l.speaker] ? l.speaker : 'rabbit',
+        text: l.text || '',
+        duration: typeof l.duration === 'number' ? l.duration : 4.0,
+        fx: l.fx || 'none',
+        pose: l.pose || 'auto',
+        tvTarget: l.tvTarget || `slide:${Math.min(i, state.slides.length - 1)}`,
+        audioUrl: null,
+        audioName: ''
+      }));
+
+      state.tvEnabled = data.tvEnabled !== undefined ? !!data.tvEnabled : true;
+      state.tvMode = 'slide';
+      state.activeSlideIndex = 0;
+      state.selectedPreviewIndex = 0;
+
+      if (data.duoLeft && CHAR_META[data.duoLeft]) state.duoLeft = data.duoLeft;
+      if (data.duoRight && CHAR_META[data.duoRight]) state.duoRight = data.duoRight;
+      setViewMode(data.viewMode === 'single' ? 'single' : 'duo');
+
+      if (document.getElementById('chkKouteiApplyAspect').checked && data.aspect) {
+        setAspectRatioProgrammatic(data.aspect);
+      }
+
+      updateTvUiSync();
+      renderSlideList();
+      syncSlideEditor();
+      syncPreviewToLine(0);
+      renderTimeline();
+      renderVideoFrame();
+
+      const procTitle = (data.process && data.process.title) ? data.process.title : '工程データ';
+      showToast(`「${procTitle}」のスライド(${state.slides.length}枚)＆台本(${state.lines.length}行)を読み込みました！`);
+      return true;
+    }
+
+    function openKouteiImportModal() {
+      try {
+        const pending = localStorage.getItem('tachiemon_import_pending');
+        if (pending) {
+          kouteiPendingBanner.classList.remove('hidden');
+        } else {
+          kouteiPendingBanner.classList.add('hidden');
+        }
+      } catch (e) {
+        kouteiPendingBanner.classList.add('hidden');
+      }
+      kouteiImportModal.classList.remove('hidden');
+      kouteiImportModal.classList.add('flex');
+    }
+
+    function closeKouteiImportModal() {
+      kouteiImportModal.classList.add('hidden');
+      kouteiImportModal.classList.remove('flex');
+    }
+
+    document.getElementById('btnOpenKouteiImport').addEventListener('click', openKouteiImportModal);
+    document.getElementById('btnCloseKouteiImport').addEventListener('click', closeKouteiImportModal);
+    document.getElementById('btnCancelKouteiImport').addEventListener('click', closeKouteiImportModal);
+    kouteiImportModal.addEventListener('click', (e) => {
+      if (e.target === kouteiImportModal) closeKouteiImportModal();
+    });
+
+    document.getElementById('btnLoadPendingKoutei').addEventListener('click', () => {
+      try {
+        const pending = localStorage.getItem('tachiemon_import_pending');
+        if (pending && applyKouteiImportJson(pending)) {
+          closeKouteiImportModal();
+        }
+      } catch (e) {}
+    });
+
+    document.getElementById('inpKouteiJsonFile').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        if (applyKouteiImportJson(ev.target.result)) {
+          closeKouteiImportModal();
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+      e.target.value = '';
+    });
+
+    document.getElementById('btnApplyKouteiPaste').addEventListener('click', () => {
+      const raw = txtKouteiJsonPaste.value.trim();
+      if (!raw) {
+        showToast('JSONデータを貼り付けてください');
+        return;
+      }
+      if (applyKouteiImportJson(raw)) {
+        txtKouteiJsonPaste.value = '';
+        closeKouteiImportModal();
+      }
     });
 
     window.onload = () => {

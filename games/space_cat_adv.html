@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>スペース猫だんなの危険な7日間｜アドベンチャーゲーム</title>
+<title>スペース猫だんなの危険な7日間 v3｜アドベンチャーゲーム</title>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;600;700;900&display=swap');
@@ -117,14 +117,19 @@
     <div id="titleOverlay" class="absolute inset-0 z-30 bg-slate-950/95 backdrop-blur-sm flex flex-col justify-center p-4 sm:p-6 overflow-y-auto font-mono">
       <div class="max-w-xl w-full mx-auto border border-emerald-500/40 bg-black/70 rounded-xl p-3.5 sm:p-5 shadow-xl">
         <div class="flex items-center justify-between border-b border-emerald-500/25 pb-2 mb-2.5 text-[11px] text-emerald-400">
-          <span>RIKEN-OS // MARRIAGE_MONITOR v2.0</span>
+          <span>RIKEN-OS // MARRIAGE_MONITOR v3.0</span>
           <span id="endingCountInfo" class="text-slate-400">END: 0/5</span>
         </div>
         <div id="termLog" class="text-[11px] sm:text-xs text-emerald-300 leading-relaxed space-y-1 mb-3 min-h-[68px] whitespace-pre-wrap"></div>
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <button id="btnStartGame" class="px-5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm shadow transition cursor-pointer">
-            ▶ [ENTER] ゲームスタート（BGM再生）
-          </button>
+          <div class="flex flex-wrap gap-2">
+            <button id="btnStartGame" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm shadow transition cursor-pointer">
+              ▶ [ENTER] 本編スタート（7日間）
+            </button>
+            <button id="btnStartUsagi" class="px-4 py-2 rounded-lg bg-pink-500 hover:bg-pink-400 text-white font-bold text-xs sm:text-sm shadow transition cursor-pointer">
+              🐰 追加：ウサギの執着
+            </button>
+          </div>
           <span class="text-[10px] text-slate-400">※音声が流れます</span>
         </div>
       </div>
@@ -138,6 +143,9 @@
       <div class="flex flex-wrap gap-2 justify-center">
         <button id="btnPlayAgain" class="px-5 py-2.5 rounded-xl bg-pink-500 hover:bg-pink-400 text-white font-bold text-xs cursor-pointer">
           もう1周遊ぶ
+        </button>
+        <button id="btnBackToTitle" class="px-5 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-100 font-bold text-xs cursor-pointer">
+          タイトルへ戻る
         </button>
       </div>
     </div>
@@ -396,7 +404,20 @@ const STORY = {
     speaker: "ナレーション",
     text: "7日間の選択が、この宇宙猫夫婦とスペースウサギの未来を決める——。",
     resolveEnding: true
-  }
+  },
+  "usagi_1": {"day": "追加シナリオ：ウサギの執着", "title": "午前2時のワンルーム", "bg": "living", "bgm": "veranda", "left": null, "right": "usagi_normal", "active": "right", "speaker": "ナレーション", "text": "時刻は午前2時。宇宙マンションの自室で、スペースウサギは一人、夜食のカップ麺をすすっていた。", "next": "usagi_2"},
+  "usagi_2": {"day": "追加シナリオ：ウサギの執着", "title": "午前2時のワンルーム", "bg": "living", "bgm": "veranda", "left": null, "right": "usagi_normal", "active": "right", "speaker": "スペースウサギ", "text": "「……ふぅ。夜中に一人で食べる夜食って、美味しいけど……なんだか部屋が広すぎて寂しいぴょん。」", "next": "usagi_3"},
+  "usagi_3": {"day": "追加シナリオ：ウサギの執着", "title": "脳裏に浮かぶ顔", "bg": "living", "bgm": "veranda", "left": "danna_sad", "right": "usagi_normal", "active": "right", "speaker": "スペースウサギ", "text": "「……あ。ふとした瞬間に、また猫だんなさんの顔を思い出しちゃった。疲れてジト目になってるあの顔……。」", "next": "usagi_4"},
+  "usagi_4": {"day": "追加シナリオ：ウサギの執着", "title": "越えられないはずの線", "bg": "living", "bgm": "veranda", "left": "cat", "right": "usagi_normal", "active": "right", "speaker": "スペースウサギ", "text": "「はあ……。向こうには、奥さんと可愛い子猫ちゃんがいるから、私はただの同僚でいなきゃ……。」", "next": "usagi_5"},
+  "usagi_5": {"day": "追加シナリオ：ウサギの執着", "title": "執着のスイッチ", "bg": "living", "bgm": "bar", "left": null, "right": "usagi_wink", "active": "right", "speaker": "スペースウサギ", "text": "「……なんてね♪ やっぱり無理だぴょん！ 奥さんは『明日早い』って冷たくしてるんでしょ？ 彼を本当に愛してるのは……私だぴょん♡」", "next": "usagi_6"},
+  "usagi_6": {"day": "追加シナリオ：ウサギの執着", "title": "深夜の決断", "bg": "living", "bgm": "bar", "left": null, "right": "usagi_peace", "active": "right", "speaker": "スペースウサギ", "text": "「決めたぴょん！ このまま待ってるだけなんてイヤ。今すぐ猫だんなさんを私だけのものにするために動くぴょん！」", "choices": [{"label": "「『今、家の近くにいるぴょん♡』と深夜の追いLINEを送る」", "delta": {"anger": -10, "rabbit": 25, "alert": 20, "kitten": -5}, "next": "usagi_line_1"}, {"label": "「『夜食の差し入れぴょん♪』とマンションへ突撃訪問する」", "delta": {"anger": 10, "rabbit": 15, "alert": 35, "kitten": -15}, "se": "shock", "next": "usagi_visit_1"}, {"label": "「『奥さんから公認のしるしを貰ってきて』と囁く作戦にする」", "delta": {"anger": 15, "rabbit": 20, "alert": 10}, "next": "usagi_plan_1"}]},
+  "usagi_line_1": {"day": "深夜・追いLINEルート", "title": "宇宙マンションの寝室", "bg": "bedroom", "bgm": "veranda", "left": "danna_normal", "right": "usagi_wink", "active": "left", "speaker": "スペース猫だんな", "text": "「……ん？ この時間にスマホが震えたぞ。ウサギさんから『今、家の近くにいるぴょん♡ 5分だけ会いたいな』……だと！？」", "next": "usagi_line_2"},
+  "usagi_line_2": {"day": "深夜・追いLINEルート", "title": "宇宙ステーションのバー", "bg": "bar", "bgm": "bar", "left": "danna_normal", "right": "usagi_peace", "active": "right", "speaker": "スペースウサギ", "text": "「ほんとに来てくれたんだぴょん♡ ほら、奥さんより私のほうが、だんなさんのことずっと大事にできるぴょん？」", "next": "d7_branch"},
+  "usagi_visit_1": {"day": "深夜・突撃訪問ルート", "title": "宇宙マンションのリビング", "bg": "living", "bgm": "veranda", "left": "cat", "right": "usagi_normal", "active": "right", "speaker": "スペースウサギ", "text": "「こんばんは奥さん！ こんな時間にすみませんぴょん♪ 猫だんなさんに夜食の差し入れを持ってきたぴょん！」", "next": "usagi_visit_2"},
+  "usagi_visit_2": {"day": "深夜・突撃訪問ルート", "title": "凍りつくリビング", "bg": "living", "bgm": "veranda", "left": "cat", "right": "usagi_wink", "active": "left", "speaker": "スペース猫（妻）", "text": "「……午前2時半に？ 職場の同僚が、わざわざ自宅まで夜食を届けに？ ……にゃるほど、そういう関係かにゃ？」", "next": "usagi_visit_3"},
+  "usagi_visit_3": {"day": "深夜・突撃訪問ルート", "title": "修羅場のベランダ", "bg": "veranda", "bgm": "veranda", "left": "danna_angry", "right": "kitten_cry", "active": "right", "speaker": "スペース子猫", "text": "「うわあああん！ ママもパパもこわい顔しないで……！ おうちの空気がつめたいよぉ……！」", "next": "d7_branch"},
+  "usagi_plan_1": {"day": "公認誘導ルート", "title": "宇宙ステーションのバー", "bg": "bar", "bgm": "bar", "left": "danna_sad", "right": "usagi_wink", "active": "right", "speaker": "スペースウサギ", "text": "「ねえだんなさん。子猫ちゃんのために離婚できないなら……奥さんから『外で済ませていい』っていう了承の録音、取ってきてほしいぴょん♡」", "next": "usagi_plan_2"},
+  "usagi_plan_2": {"day": "公認誘導ルート", "title": "覚悟のベランダへ", "bg": "veranda", "bgm": "veranda", "left": "danna_normal", "right": "usagi_peace", "active": "left", "speaker": "スペース猫だんな", "text": "「ウサギさんの目が本気だ……。よし、こうなったら妻と正面から交渉してみるしかない……！」", "next": "d5_check"}
 };
 
 function clamp(v) { return Math.max(0, Math.min(100, v)); }
@@ -512,10 +533,11 @@ function finishTypingNow(el) {
 
 function runTitleTerminal() {
   const lines = [
-    "> BOOTING RIKEN-OS // MARRIAGE_MONITOR v2.0...",
+    "> BOOTING RIKEN-OS // MARRIAGE_MONITOR v3.0...",
     "> SCENARIO: スペース猫だんなの危険な7日間",
     "> STATUS: 夜の営み = NULL (2 YEARS) / 離婚 = LOCKED",
-    "> ALERT: 同僚のスペースウサギと関係が発生中..."
+    "> ALERT: 同僚のスペースウサギと関係が発生中...",
+    "> PACK: 追加シナリオ「ウサギの執着」実装済み (v3.0)"
   ];
   const full = lines.join("\n");
   const el = document.getElementById("termLog");
@@ -634,7 +656,9 @@ function advanceDialogue() {
   }
 }
 
-function resetGame() {
+function resetGame(startNode) {
+  const target = startNode || state.startNode || "p1";
+  state.startNode = target;
   state.anger = 40;
   state.alert = 15;
   state.kitten = 70;
@@ -643,25 +667,39 @@ function resetGame() {
   chatLog = [];
   document.getElementById("endingOverlay").classList.add("hidden");
   updateHud();
-  renderNode("p1");
+  renderNode(target);
 }
 
 document.getElementById("btnStartGame").addEventListener("click", () => {
   state.started = true;
   document.getElementById("titleOverlay").classList.add("hidden");
   playSe("choice");
-  resetGame();
+  resetGame("p1");
+});
+
+document.getElementById("btnStartUsagi").addEventListener("click", () => {
+  state.started = true;
+  document.getElementById("titleOverlay").classList.add("hidden");
+  playSe("choice");
+  resetGame("usagi_1");
 });
 
 document.getElementById("btnPlayAgain").addEventListener("click", () => {
   playSe("choice");
-  resetGame();
+  resetGame(state.startNode || "p1");
+});
+
+document.getElementById("btnBackToTitle").addEventListener("click", () => {
+  playSe("choice");
+  document.getElementById("endingOverlay").classList.add("hidden");
+  document.getElementById("titleOverlay").classList.remove("hidden");
+  state.started = false;
 });
 
 document.getElementById("btnRestart").addEventListener("click", () => {
   if (!state.started) return;
   playSe("choice");
-  resetGame();
+  resetGame(state.startNode || "p1");
 });
 
 // Fast tap on both stageArea and dialogueBox

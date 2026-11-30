@@ -3,7 +3,7 @@
 <head>
   <!-- AI-GAME-PORTFOLIO -->
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>蒸気機関：プレッシャー・ライン</title>
   <style>
     body {
@@ -130,6 +130,22 @@
       color: #888;
       margin-top: 10px;
       line-height: 1.4;
+    }
+  
+    /* スマホ最適化（2026-11-30）: ダブルタップズーム防止＋余白を詰めてマスを大きく */
+    html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    .game-container { box-sizing: border-box; }
+    .cell, button { touch-action: manipulation; }
+    @media (max-width: 600px) {
+      body { padding: 8px; }
+      .game-container { padding: 12px; }
+      h1 { font-size: 1.12em; }
+      .info-panel { flex-wrap: wrap; gap: 4px 12px; font-size: 0.82em; padding: 8px; }
+      .grid { gap: 6px; padding: 6px; }
+      .cell { font-size: 0.85em; border-width: 1px; }
+      .log-box { height: 70px; }
+      button { padding: 14px 8px; font-size: 0.95em; }
+      .rules { font-size: 0.72em; }
     }
   </style>
 </head>
@@ -294,7 +310,7 @@
       // 各ボイラーからBFSで工場までの最短距離を求め、減衰後の数値を加算
       boilers.forEach(boiler => {
         let queue = [{r: boiler.r, c: boiler.c, dist: 0}];
-        let visited = Array.from({length: 5}, () => Array(5).false);
+        let visited = Array.from({length: 5}, () => Array(5).fill(false));
         visited[boiler.r][boiler.c] = true;
         let foundDist = -1;
 
@@ -326,7 +342,7 @@
 
         // 1マス進むごとに 15 ずつ圧力が減衰するルール（最低 0）
         if(foundDist !== -1) {
-          let attenuation = foundDist * 15;
+          let attenuation = foundDist * 10;
           let delivered = Math.max(0, boiler.power - attenuation);
           totalSteam += delivered;
         }

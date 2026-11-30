@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="AI Game PortfolioのAndroidアプリのダウンロードページ。全作品を一覧で見られるアプリを直接配布しています。">
-<title>Androidアプリ ダウンロード | AI Game Portfolio</title>
+<meta name="description" content="AI Game Portfolioのアプリ配布ページ。Android版とLinux版ランチャーを直接配布しています。">
+<title>アプリ ダウンロード（Android / Linux） | AI Game Portfolio</title>
 <style>
   body { background:#121212; color:#e6edf3; font-family:sans-serif; margin:0; padding:24px 16px 48px; }
   .wrap { max-width:560px; margin:0 auto; }
@@ -18,6 +18,10 @@
   .note { color:#8b98a5; font-size:0.8em; line-height:1.7; margin-top:18px; }
   .back { display:inline-block; margin-top:24px; color:#007acc; text-decoration:none; font-weight:bold; }
   code { color:#7ee787; word-break:break-all; }
+  .card.linux { background:#14202b; border-color:#388bfd; margin-top:28px; }
+  .card.linux h2 { font-size:1.15em; margin:0 0 6px; }
+  .dlbtn2 { display:block; width:100%; box-sizing:border-box; text-align:center; background:#1f6feb; color:#fff; text-decoration:none; font-weight:bold; font-size:1.05em; padding:14px; border-radius:8px; }
+  .cmd { background:#0d1117; border:1px solid #30363d; border-radius:8px; padding:10px 12px; font-size:0.85em; overflow-x:auto; white-space:nowrap; }
 </style>
 </head>
 <body>
@@ -33,6 +37,19 @@
     <p class="note">⚠ 注意：一部のアプリは、このアプリ内では正常に動作しない場合があります（読み上げ・ファイル選択など、ブラウザ固有の機能を使うもの）。うまく動かないときは、作品のページをブラウザで開いてお試しください。</p>
   </div>
   <p class="note">検証用 MD5: <code>912e5437e1570bb70ac422d3ceec5f76</code></p>
+  <div class="card linux">
+    <h2>🐧 全作品ランチャー（Linux）</h2>
+    <p class="sub">バージョン 0.1.0 ／ 約120MB ／ Linux x86_64（AppImage形式）</p>
+    <p>このサイトの全作品（ゲーム・アプリ全105作品）を一覧・検索して、そのまま起動できるLinux用ランチャーです。「保存」ボタンで作品のHTMLを手元に保存して、オフラインでもブラウザで開けます。一覧はサイトと連動して自動で更新されます。</p>
+    <p style="margin-bottom:6px">ターミナルから一発インストール：</p>
+    <p class="cmd"><code>curl -fsSL https://morinokum.github.io/my-website/install-launcher.sh | bash</code></p>
+    <p class="note">※アプリメニューに「全作品ランチャー」が登録されます。アンインストールは ~/.local/opt/riken-launcher フォルダの削除だけです。</p>
+    <a class="dlbtn2" href="https://drive.google.com/file/d/1To5_3vn63sY4WSmO1QPExX0IVF-BTgTx/view" target="_blank" rel="noopener">⬇ AppImageをダウンロード（Google Drive）</a>
+    <p class="note">※手動の場合：ダウンロードした RikenLauncher-0.1.0.AppImage に実行権限を付けて起動してください（chmod +x → ダブルクリック or ./RikenLauncher-0.1.0.AppImage）。<br>
+    ※カタログの取得と作品の起動にはインターネット接続が必要です。</p>
+  </div>
+  <p class="note">検証用 MD5（Linux版）: <code>3052e9ca9d6b9ef45a01e14b769f098a</code></p>
+
   <a class="back" href="index.html">← トップページへ戻る</a>
 </div>
 <script>

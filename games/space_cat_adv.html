@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>スペース猫だんなの危険な7日間 v3｜アドベンチャーゲーム</title>
+<title>スペース猫だんなの危険な7日間 v4｜アドベンチャーゲーム</title>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;600;700;900&display=swap');
@@ -64,6 +64,9 @@
     </div>
 
     <div class="flex flex-wrap items-center gap-1.5">
+      <button id="btnOpenEndings" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-semibold border border-slate-700 cursor-pointer">
+        🏆 END図鑑
+      </button>
       <button id="btnOpenLog" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-semibold border border-slate-700 cursor-pointer">
         📜 ログ
       </button>
@@ -117,8 +120,8 @@
     <div id="titleOverlay" class="absolute inset-0 z-30 bg-slate-950/95 backdrop-blur-sm flex flex-col justify-center p-4 sm:p-6 overflow-y-auto font-mono">
       <div class="max-w-xl w-full mx-auto border border-emerald-500/40 bg-black/70 rounded-xl p-3.5 sm:p-5 shadow-xl">
         <div class="flex items-center justify-between border-b border-emerald-500/25 pb-2 mb-2.5 text-[11px] text-emerald-400">
-          <span>RIKEN-OS // MARRIAGE_MONITOR v3.0</span>
-          <span id="endingCountInfo" class="text-slate-400">END: 0/5</span>
+          <span>RIKEN-OS // MARRIAGE_MONITOR v4.0</span>
+          <span id="endingCountInfo" class="text-slate-400">END: 0/10</span>
         </div>
         <div id="termLog" class="text-[11px] sm:text-xs text-emerald-300 leading-relaxed space-y-1 mb-3 min-h-[68px] whitespace-pre-wrap"></div>
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -143,6 +146,9 @@
       <div class="flex flex-wrap gap-2 justify-center">
         <button id="btnPlayAgain" class="px-5 py-2.5 rounded-xl bg-pink-500 hover:bg-pink-400 text-white font-bold text-xs cursor-pointer">
           もう1周遊ぶ
+        </button>
+        <button id="btnEndingToGallery" class="px-5 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/40 font-bold text-xs cursor-pointer">
+          🏆 END図鑑を見る
         </button>
         <button id="btnBackToTitle" class="px-5 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-100 font-bold text-xs cursor-pointer">
           タイトルへ戻る
@@ -200,6 +206,23 @@
         <button id="btnApplyScenario" class="px-4 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold cursor-pointer">✓ 反映してそのシーンから再生</button>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- Endings Gallery Modal -->
+<div id="endingsModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+  <div class="w-full max-w-2xl max-h-[88vh] bg-slate-900 border border-amber-500/40 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+    <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <h2 class="text-sm font-bold text-amber-300">🏆 エンディング図鑑（全10種）</h2>
+        <span id="galleryProgressBadge" class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 text-[11px] font-mono">0/10</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btnResetEndings" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-slate-400 hover:text-rose-200 text-[11px] cursor-pointer">記録リセット</button>
+        <button id="btnCloseEndings" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs cursor-pointer">✕ 閉じる</button>
+      </div>
+    </div>
+    <div id="endingsList" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"></div>
   </div>
 </div>
 
@@ -371,7 +394,11 @@ const STORY = {
     left: "danna_sad", right: "kitten_trouble", active: "right",
     speaker: "スペース子猫",
     text: "「……パパとママ、最近なんだかよそよそしいね。ずっとこのまま、いっしょにいられるよね……？」",
-    next: "d5_check"
+    choices: [
+      { label: "子猫を抱きしめて「もちろん、ずっと一緒だよ」と約束する", delta: { kitten: 15, anger: -15 }, next: "d5_check" },
+      { label: "無言でため息をつき、スマホのウサギからの通知を眺める", delta: { anger: 10, rabbit: 10, alert: 10, kitten: -10 }, next: "d5_check" },
+      { label: "「もう我慢の限界だ…」と苛立ちを隠さずテーブルを叩く", delta: { anger: 20, kitten: -15 }, se: "shock", next: "d5_check" }
+    ]
   },
   d5_check: {
     day: "DAY 6・夜", title: "夜のベランダ", bg: "veranda", bgm: "veranda",
@@ -412,7 +439,7 @@ const STORY = {
   "usagi_5": {"day": "追加シナリオ：ウサギの執着", "title": "執着のスイッチ", "bg": "living", "bgm": "bar", "left": null, "right": "usagi_wink", "active": "right", "speaker": "スペースウサギ", "text": "「……なんてね♪ やっぱり無理だぴょん！ 奥さんは『明日早い』って冷たくしてるんでしょ？ 彼を本当に愛してるのは……私だぴょん♡」", "next": "usagi_6"},
   "usagi_6": {"day": "追加シナリオ：ウサギの執着", "title": "深夜の決断", "bg": "living", "bgm": "bar", "left": null, "right": "usagi_peace", "active": "right", "speaker": "スペースウサギ", "text": "「決めたぴょん！ このまま待ってるだけなんてイヤ。今すぐ猫だんなさんを私だけのものにするために動くぴょん！」", "choices": [{"label": "「『今、家の近くにいるぴょん♡』と深夜の追いLINEを送る」", "delta": {"anger": -10, "rabbit": 25, "alert": 20, "kitten": -5}, "next": "usagi_line_1"}, {"label": "「『夜食の差し入れぴょん♪』とマンションへ突撃訪問する」", "delta": {"anger": 10, "rabbit": 15, "alert": 35, "kitten": -15}, "se": "shock", "next": "usagi_visit_1"}, {"label": "「『奥さんから公認のしるしを貰ってきて』と囁く作戦にする」", "delta": {"anger": 15, "rabbit": 20, "alert": 10}, "next": "usagi_plan_1"}]},
   "usagi_line_1": {"day": "深夜・追いLINEルート", "title": "宇宙マンションの寝室", "bg": "bedroom", "bgm": "veranda", "left": "danna_normal", "right": "usagi_wink", "active": "left", "speaker": "スペース猫だんな", "text": "「……ん？ この時間にスマホが震えたぞ。ウサギさんから『今、家の近くにいるぴょん♡ 5分だけ会いたいな』……だと！？」", "next": "usagi_line_2"},
-  "usagi_line_2": {"day": "深夜・追いLINEルート", "title": "宇宙ステーションのバー", "bg": "bar", "bgm": "bar", "left": "danna_normal", "right": "usagi_peace", "active": "right", "speaker": "スペースウサギ", "text": "「ほんとに来てくれたんだぴょん♡ ほら、奥さんより私のほうが、だんなさんのことずっと大事にできるぴょん？」", "next": "d7_branch"},
+  "usagi_line_2": {"day": "深夜・追いLINEルート", "title": "宇宙ステーションのバー", "bg": "bar", "bgm": "bar", "left": "danna_normal", "right": "usagi_peace", "active": "right", "speaker": "スペースウサギ", "text": "「ほんとに来てくれたんだぴょん♡ ほら、奥さんより私のほうが、だんなさんのことずっと大事にできるぴょん？」", "choices": [{"label": "「もう妻のことは忘れて、君だけを頼りにするよ」と甘える", "delta": {"anger": -20, "rabbit": 25, "alert": 5}, "next": "d7_branch"}, {"label": "「いや、やっぱり家族の顔が浮かぶな…」と踏みとどまる", "delta": {"anger": 10, "rabbit": 5}, "next": "d7_branch"}]},
   "usagi_visit_1": {"day": "深夜・突撃訪問ルート", "title": "宇宙マンションのリビング", "bg": "living", "bgm": "veranda", "left": "cat", "right": "usagi_normal", "active": "right", "speaker": "スペースウサギ", "text": "「こんばんは奥さん！ こんな時間にすみませんぴょん♪ 猫だんなさんに夜食の差し入れを持ってきたぴょん！」", "next": "usagi_visit_2"},
   "usagi_visit_2": {"day": "深夜・突撃訪問ルート", "title": "凍りつくリビング", "bg": "living", "bgm": "veranda", "left": "cat", "right": "usagi_wink", "active": "left", "speaker": "スペース猫（妻）", "text": "「……午前2時半に？ 職場の同僚が、わざわざ自宅まで夜食を届けに？ ……にゃるほど、そういう関係かにゃ？」", "next": "usagi_visit_3"},
   "usagi_visit_3": {"day": "深夜・突撃訪問ルート", "title": "修羅場のベランダ", "bg": "veranda", "bgm": "veranda", "left": "danna_angry", "right": "kitten_cry", "active": "right", "speaker": "スペース子猫", "text": "「うわあああん！ ママもパパもこわい顔しないで……！ おうちの空気がつめたいよぉ……！」", "next": "d7_branch"},
@@ -434,53 +461,120 @@ function updateHud() {
   const cBadge = document.getElementById("consentBadge");
   if (state.consent) cBadge.classList.remove("hidden");
   else cBadge.classList.add("hidden");
-  document.getElementById("endingCountInfo").textContent = `END: ${unlockedEndings.length}/5`;
+  document.getElementById("endingCountInfo").textContent = `END: ${unlockedEndings.length}/10`;
+}
+
+const ENDINGS_META = [
+  {
+    id: "END1", badge: "END 1 / 秘密の二重生活", tone: "rose",
+    title: "仮面夫婦の完全犯罪",
+    hint: "ウサギ親密70以上・妻の警戒度65未満",
+    desc: "妻には気づかれず、家では子猫と笑顔で食卓を囲みながら、深夜だけは職場のスペースウサギに癒やされる危ういバランスを保ちきった。",
+    bgKey: "bar", bgmKey: "bar", leftS: "danna_normal", rightS: "usagi_wink"
+  },
+  {
+    id: "END2", badge: "END 2 / 修羅場・離婚不能", tone: "rose",
+    title: "家庭内冷戦（離婚できない地獄）",
+    hint: "妻の警戒度65以上（ウサギ親密75未満）",
+    desc: "ウサギとの関係がついに妻へ露見！ しかしスペース子猫が泣いて引き止めるため離婚もできず、会話ゼロの氷点下同居が永遠に続くことになった……。",
+    bgKey: "bedroom", bgmKey: "veranda", leftS: "danna_sad", rightS: "kitten_cry"
+  },
+  {
+    id: "END3", badge: "END 3 / お互い様の公認ルート", tone: "emerald",
+    title: "お互い様の公認エンド（音声契約）",
+    hint: "了承のしるし有・ウサギ親密40以上",
+    desc: "「子どもが大きくなるまで家庭は守る。その代わり外での解消はお互い様」——音声録音で『了承のしるし』を残した2人。後ろめたさのない不思議な二重生活が始まった。",
+    bgKey: "bar", bgmKey: "bar", leftS: "danna_normal", rightS: "usagi_peace"
+  },
+  {
+    id: "END4", badge: "END 4 / 奇跡の再構築", tone: "emerald",
+    title: "レス解消の奇跡",
+    hint: "ウサギと距離を置き、穏やかに7日目を終える",
+    desc: "ウサギと距離を置き、子猫と向き合う中で夫婦の冷え切った空気が少しずつ溶け始めた。「……今夜くらい、いいにゃ」と妻が小さく呟いた。",
+    bgKey: "living", bgmKey: "bedroom", leftS: "danna_normal", rightS: "cat"
+  },
+  {
+    id: "END5", badge: "END 5 / バッドエンド", tone: "rose",
+    title: "深夜の宇宙逃避行",
+    hint: "だんな怒り80以上・子猫の笑顔55以下",
+    desc: "怒りもストレスも限界に達し、家庭の空気に耐えきれなくなっただんなは、7日目の夜に小型宇宙船へ飛び乗り、誰にも告げず星々の彼方へ逃亡してしまった……。",
+    bgKey: "veranda", bgmKey: "veranda", leftS: "danna_angry", rightS: "kitten_cry"
+  },
+  {
+    id: "END6", badge: "END 6 / 禁断の略奪愛", tone: "pink",
+    title: "星屑の宇宙駆け落ち",
+    hint: "ウサギ親密75以上・妻の警戒度65以上",
+    desc: "妻にすべてがバレた修羅場の夜、だんなは開き直ってウサギの手を取った！ 宇宙港から二人きりのシャトルで新天地へ飛び立ち、背徳の愛を貫いた。",
+    bgKey: "bar", bgmKey: "bar", leftS: "danna_normal", rightS: "usagi_peace"
+  },
+  {
+    id: "END7", badge: "END 7 / 子猫ファースト", tone: "emerald",
+    title: "宇宙一のイクメンパパ",
+    hint: "子猫の笑顔90以上・ウサギ親密40以下",
+    desc: "ウサギの誘惑をきっぱり断ち切り、休日は全力でスペース子猫と遊び倒しただんな。「パパだいすき！」という満面の笑顔に、レスの悩みも吹き飛ぶ温かい日々が始まった。",
+    bgKey: "living", bgmKey: "bedroom", leftS: "danna_normal", rightS: "kitten_smile"
+  },
+  {
+    id: "END8", badge: "END 8 / お互い様カオス", tone: "amber",
+    title: "妻の逆襲・お留守番エンド",
+    hint: "了承のしるし有・ウサギ親密40未満",
+    desc: "「お互い様」の了承のしるしを交わした直後、妻のほうが職場のイケメン宇宙犬と意気投合！ ウサギとも疎遠になっただんなは、毎晩子猫とお留守番する羽目になった……。",
+    bgKey: "living", bgmKey: "veranda", leftS: "danna_sad", rightS: "cat"
+  },
+  {
+    id: "END9", badge: "END 9 / 執着・逃走不能", tone: "pink",
+    title: "ウサギの完全包囲網（甘やかし沼）",
+    hint: "ウサギ親密85以上・だんな怒り25以下（追加シナリオ推奨）",
+    desc: "怒りをすべてウサギに溶かされ、完全に骨抜きにされただんな。気づけばスマホのGPSも勤務シフトもウサギに握られ、もう二度と逃げられない甘い檻に閉じ込められた……。",
+    bgKey: "bar", bgmKey: "bar", leftS: "danna_sad", rightS: "usagi_wink"
+  },
+  {
+    id: "END10", badge: "END 10 / 逆転の再燃", tone: "emerald",
+    title: "妻の嫉妬・2年ぶりの奇跡",
+    hint: "子猫の笑顔75以上・だんな怒り55以下・妻の警戒度30〜64",
+    desc: "少し怪しい気配を察知しつつも、家庭を大切にするだんなを見て妻の心に火がついた！「他の女に取られるくらいなら……今夜は寝かさないにゃ！」と2年ぶりの夜が燃え上がった。",
+    bgKey: "bedroom", bgmKey: "bedroom", leftS: "danna_normal", rightS: "cat"
+  }
+];
+
+function resolveEndingId() {
+  if (state.consent && state.rabbit < 40) return "END8";
+  if (state.consent && state.rabbit >= 40) return "END3";
+  if (state.rabbit >= 85 && state.anger <= 25) return "END9";
+  if (state.anger >= 80 && state.kitten <= 55) return "END5";
+  if (state.rabbit >= 75 && state.alert >= 65) return "END6";
+  if (state.alert >= 65) return "END2";
+  if (state.rabbit >= 70 && state.alert < 65) return "END1";
+  if (state.kitten >= 90 && state.rabbit <= 40) return "END7";
+  if (state.kitten >= 75 && state.anger <= 55 && state.alert >= 30 && state.alert < 65) return "END10";
+  return "END4";
 }
 
 function showEnding() {
-  let id, badge, title, desc, bgKey, bgmKey, leftS, rightS;
-  if (state.consent && state.rabbit >= 40) {
-    id = "END3"; badge = "END 3 / お互い様の公認ルート";
-    title = "お互い様の公認エンド（音声契約）";
-    desc = "「子どもが大きくなるまで家庭は守る。その代わり外での解消はお互い様」——音声録音で『了承のしるし』を残した2人。後ろめたさのない不思議な二重生活が始まった。";
-    bgKey = "bar"; bgmKey = "bar"; leftS = "danna_normal"; rightS = "usagi_peace";
-  } else if (state.anger >= 85 && state.kitten <= 30) {
-    id = "END5"; badge = "END 5 / バッドエンド";
-    title = "深夜の宇宙逃避行";
-    desc = "怒りもストレスも限界に達し、家庭の空気に耐えきれなくなっただんなは、7日目の夜に小型宇宙船へ飛び乗り、誰にも告げず星々の彼方へ逃亡してしまった……。";
-    bgKey = "veranda"; bgmKey = "veranda"; leftS = "danna_angry"; rightS = "kitten_cry";
-  } else if (state.alert >= 65) {
-    id = "END2"; badge = "END 2 / 修羅場・離婚不能";
-    title = "家庭内冷戦（離婚できない地獄）";
-    desc = "ウサギとの関係がついに妻へ露見！ しかしスペース子猫が泣いて引き止めるため離婚もできず、会話ゼロの氷点下同居が永遠に続くことになった……。";
-    bgKey = "bedroom"; bgmKey = "veranda"; leftS = "danna_sad"; rightS = "kitten_cry";
-  } else if (state.rabbit >= 70 && state.alert < 65) {
-    id = "END1"; badge = "END 1 / 秘密の二重生活";
-    title = "仮面夫婦の完全犯罪";
-    desc = "妻には気づかれず、家では子猫と笑顔で食卓を囲みながら、深夜だけは職場のスペースウサギに癒やされる危ういバランスを保ちきった。";
-    bgKey = "bar"; bgmKey = "bar"; leftS = "danna_normal"; rightS = "usagi_wink";
-  } else {
-    id = "END4"; badge = "END 4 / 奇跡の再構築";
-    title = "レス解消の奇跡";
-    desc = "ウサギと距離を置き、子猫と向き合う中で夫婦の冷え切った空気が少しずつ溶け始めた。「……今夜くらい、いいにゃ」と妻が小さく呟いた。";
-    bgKey = "living"; bgmKey = "bedroom"; leftS = "danna_normal"; rightS = "cat";
-  }
+  const id = resolveEndingId();
+  const meta = ENDINGS_META.find((e) => e.id === id) || ENDINGS_META[3];
 
-  if (!unlockedEndings.includes(id)) {
-    unlockedEndings.push(id);
+  if (!unlockedEndings.includes(meta.id)) {
+    unlockedEndings.push(meta.id);
     try { localStorage.setItem("space_cat_endings", JSON.stringify(unlockedEndings)); } catch (e) {}
   }
   updateHud();
-  switchBgm(bgmKey);
-  document.getElementById("stageArea").style.backgroundImage = `url('${ASSETS.bg[bgKey]}')`;
-  renderSprites(leftS, rightS, "none");
+  switchBgm(meta.bgmKey);
+  document.getElementById("stageArea").style.backgroundImage = `url('${ASSETS.bg[meta.bgKey]}')`;
+  renderSprites(meta.leftS, meta.rightS, "none");
+
+  const toneClasses = {
+    emerald: "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40",
+    pink: "bg-pink-500/20 text-pink-300 border border-pink-500/40",
+    amber: "bg-amber-500/20 text-amber-300 border border-amber-500/40",
+    rose: "bg-rose-500/20 text-rose-300 border border-rose-500/40"
+  };
 
   const bEl = document.getElementById("endBadge");
-  bEl.textContent = badge;
-  bEl.className = "px-3 py-1 rounded-full text-xs font-bold mb-2 " +
-    (id === "END3" || id === "END4" ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40" : "bg-rose-500/20 text-rose-300 border border-rose-500/40");
-  document.getElementById("endTitle").textContent = title;
-  document.getElementById("endDesc").textContent = desc;
+  bEl.textContent = meta.badge;
+  bEl.className = "px-3 py-1 rounded-full text-xs font-bold mb-2 " + (toneClasses[meta.tone] || toneClasses.rose);
+  document.getElementById("endTitle").textContent = meta.title;
+  document.getElementById("endDesc").textContent = meta.desc;
   document.getElementById("endingOverlay").classList.remove("hidden");
 }
 
@@ -537,7 +631,7 @@ function runTitleTerminal() {
     "> SCENARIO: スペース猫だんなの危険な7日間",
     "> STATUS: 夜の営み = NULL (2 YEARS) / 離婚 = LOCKED",
     "> ALERT: 同僚のスペースウサギと関係が発生中...",
-    "> PACK: 追加シナリオ「ウサギの執着」実装済み (v3.0)"
+    "> PACK: 追加シナリオ「ウサギの執着」＋全10種エンディング実装済み (v4.0)"
   ];
   const full = lines.join("\n");
   const el = document.getElementById("termLog");
@@ -717,6 +811,60 @@ document.getElementById("btnAudioToggle").addEventListener("click", () => {
     btn.textContent = "🔊 BGM/SE ON";
     if (state.started && player.src) player.play().catch(() => {});
   }
+});
+
+// Endings Gallery Modal
+let resetConfirmTimer = null;
+function openEndingsGallery() {
+  const list = document.getElementById("endingsList");
+  list.innerHTML = "";
+  document.getElementById("galleryProgressBadge").textContent = `${unlockedEndings.length}/${ENDINGS_META.length}`;
+  ENDINGS_META.forEach((em) => {
+    const unlocked = unlockedEndings.includes(em.id);
+    const card = document.createElement("div");
+    card.className = "rounded-xl p-3 border " + (unlocked ? "bg-slate-800/80 border-amber-500/40" : "bg-slate-950/80 border-slate-800 opacity-85");
+    const top = document.createElement("div");
+    top.className = "flex items-center justify-between gap-2 mb-1";
+    const badge = document.createElement("span");
+    badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full " + (unlocked ? "bg-amber-500/20 text-amber-300" : "bg-slate-800 text-slate-400");
+    badge.textContent = unlocked ? em.badge : `${em.id} / 未解放`;
+    top.appendChild(badge);
+    const title = document.createElement("div");
+    title.className = "font-bold text-sm mb-1 " + (unlocked ? "text-white" : "text-slate-400");
+    title.textContent = unlocked ? em.title : "？？？";
+    const desc = document.createElement("p");
+    desc.className = "text-[11px] leading-relaxed " + (unlocked ? "text-slate-300" : "text-slate-500");
+    desc.textContent = unlocked ? em.desc : `ヒント: ${em.hint}`;
+    card.appendChild(top);
+    card.appendChild(title);
+    card.appendChild(desc);
+    list.appendChild(card);
+  });
+  document.getElementById("endingsModal").classList.remove("hidden");
+}
+document.getElementById("btnOpenEndings").addEventListener("click", openEndingsGallery);
+document.getElementById("btnEndingToGallery").addEventListener("click", openEndingsGallery);
+document.getElementById("btnCloseEndings").addEventListener("click", () => {
+  document.getElementById("endingsModal").classList.add("hidden");
+});
+document.getElementById("btnResetEndings").addEventListener("click", (ev) => {
+  const btn = ev.currentTarget;
+  if (btn.dataset.armed !== "1") {
+    btn.dataset.armed = "1";
+    btn.textContent = "本当に消す？";
+    if (resetConfirmTimer) clearTimeout(resetConfirmTimer);
+    resetConfirmTimer = setTimeout(() => {
+      btn.dataset.armed = "0";
+      btn.textContent = "記録リセット";
+    }, 3000);
+    return;
+  }
+  btn.dataset.armed = "0";
+  btn.textContent = "記録リセット";
+  unlockedEndings = [];
+  try { localStorage.removeItem("space_cat_endings"); } catch (e) {}
+  updateHud();
+  openEndingsGallery();
 });
 
 // Log Modal

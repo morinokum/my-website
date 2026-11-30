@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>工程スキャナー｜現場マニュアル動画 × QRコードシステム</title>
+  <title>工程スキャナー v2｜現場マニュアル動画 × QR × タチエモン連携</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.0/build/qrcode.min.js"></script>
@@ -32,7 +32,7 @@
         </div>
         <div>
           <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">工程スキャナー</h1>
-          <p class="text-xs text-slate-400">動画マニュアル登録・QR発行・現場即時再生</p>
+          <p class="text-xs text-slate-400">動画マニュアル登録・QR発行・現場即時再生・タチエモン連携</p>
         </div>
       </div>
 
@@ -133,10 +133,16 @@
                 </div>
                 <h3 id="player-title" class="text-lg font-bold mt-1">工程タイトル</h3>
               </div>
-              <button id="btn-voice-guide" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-amber-300 border border-slate-700 transition">
-                <i data-lucide="volume-2" class="w-4 h-4"></i>
-                <span>音声読み上げ</span>
-              </button>
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="btn-export-tachiemon-player" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-xs font-bold text-slate-950 transition shadow-xs">
+                  <i data-lucide="clapperboard" class="w-4 h-4"></i>
+                  <span>タチエモン用書出</span>
+                </button>
+                <button id="btn-voice-guide" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-amber-300 border border-slate-700 transition">
+                  <i data-lucide="volume-2" class="w-4 h-4"></i>
+                  <span>音声読み上げ</span>
+                </button>
+              </div>
             </div>
 
             <!-- Video Surface (Real <video> or Interactive Animated Guide <canvas>) -->
@@ -241,6 +247,54 @@
         </div>
       </div>
     </section>
+
+
+  <!-- Tachiemon Export Modal -->
+  <div id="tachiemon-export-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-xs p-4 no-print">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full p-5 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">
+            タチエモン v5 連携
+          </span>
+          <h3 id="te-modal-title" class="text-base font-bold text-slate-900 mt-1">タチエモン用台本・スライド書出</h3>
+          <p class="text-xs text-slate-500 mt-0.5">工程の安全ポイントと各ステップを、タチエモンのスライド＆掛け合い台本に変換します。</p>
+        </div>
+        <button id="btn-te-close" type="button" class="text-slate-400 hover:text-slate-700 text-lg leading-none px-2 py-1">✕</button>
+      </div>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-semibold text-slate-700">出力画面比率（タチエモン側）</span>
+          <div class="flex gap-1.5">
+            <button type="button" data-te-aspect="wide" class="te-aspect-btn px-2.5 py-1 rounded-lg font-bold bg-sky-600 text-white">🖥️ 横型 (16:9)</button>
+            <button type="button" data-te-aspect="shorts" class="te-aspect-btn px-2.5 py-1 rounded-lg font-semibold bg-white border border-slate-300 text-slate-700">📱 Shorts (9:16)</button>
+          </div>
+        </div>
+        <p id="te-summary-text" class="text-xs text-slate-600"></p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <button id="btn-te-download" type="button" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shadow-xs transition">
+          <i data-lucide="file-down" class="w-4 h-4"></i>
+          <span>JSONファイルを保存</span>
+        </button>
+        <button id="btn-te-copy" type="button" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-xs transition">
+          <i data-lucide="clipboard-copy" class="w-4 h-4"></i>
+          <span>クリップボードにコピー</span>
+        </button>
+      </div>
+
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-500 mb-1">生成された連携データ（プレビュー）</label>
+        <textarea id="te-json-preview" rows="6" readonly class="w-full font-mono text-[11px] bg-slate-950 text-sky-200 rounded-xl p-3 border border-slate-800 focus:outline-none"></textarea>
+      </div>
+
+      <p class="text-[11px] text-slate-500 leading-relaxed">
+        💡 保存したJSONファイル（またはコピーしたデータ）を「タチエモン」の<strong>「📥 工程スキャナー連携」</strong>から読み込むと、スライドと掛け合い台本が自動セットされます。
+      </p>
+    </div>
+  </div>
 
   </main>
 
@@ -443,14 +497,20 @@
             <p class="text-[11px] font-mono text-slate-500">${buildQrPayload(proc.id)}</p>
           </div>
 
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" data-action="download" data-id="${proc.id}" class="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">
-              <i data-lucide="download" class="w-3.5 h-3.5"></i>
-              <span>QR画像保存</span>
-            </button>
-            <button type="button" data-action="preview" data-id="${proc.id}" class="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
-              <i data-lucide="play" class="w-3.5 h-3.5"></i>
-              <span>再生テスト</span>
+          <div class="space-y-2">
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-action="download" data-id="${proc.id}" class="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span>QR画像保存</span>
+              </button>
+              <button type="button" data-action="preview" data-id="${proc.id}" class="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+                <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                <span>再生テスト</span>
+              </button>
+            </div>
+            <button type="button" data-action="tachiemon" data-id="${proc.id}" class="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-bold transition">
+              <i data-lucide="clapperboard" class="w-3.5 h-3.5 text-sky-600"></i>
+              <span>タチエモン用データ書出（動画化）</span>
             </button>
           </div>
         `;
@@ -481,6 +541,8 @@
       if (action === 'preview') {
         switchMode('scan');
         openProcessById(procId, true);
+      } else if (action === 'tachiemon') {
+        openTachiemonExportModal(procId);
       } else if (action === 'download') {
         const canvas = document.getElementById(`qr-canvas-${procId}`);
         if (!canvas) return;
@@ -861,6 +923,179 @@
       formCreateProcess.reset();
       renderAllLists();
       showToast(`${newId} の動画とQRコードを発行しました！`, 'success');
+    });
+
+
+    // ==================== TACHIEMON INTEGRATION EXPORT ====================
+    let teExportProcId = null;
+    let teExportAspect = 'wide';
+
+    const teModal = document.getElementById('tachiemon-export-modal');
+    const teModalTitle = document.getElementById('te-modal-title');
+    const teSummaryText = document.getElementById('te-summary-text');
+    const teJsonPreview = document.getElementById('te-json-preview');
+
+    function estimateDuration(text) {
+      const len = (text || '').length;
+      return Math.min(7.5, Math.max(3.2, Math.round((2.0 + len * 0.14) * 10) / 10));
+    }
+
+    function buildTachiemonPayload(proc, aspect = 'wide') {
+      const slides = [];
+      const lines = [];
+
+      // Slide 0: Cover & Safety Point
+      slides.push({
+        title: `${proc.id}｜${proc.title}`,
+        body: `エリア：${proc.category}
+⚠️ 安全ポイント：
+${proc.safety || '作業前に周囲の安全を確認してください。'}`,
+        theme: 'news',
+        layout: 'standard'
+      });
+
+      const introText = `今回は「${proc.title}」の手順を説明するのだ！安全ポイントは「${proc.safety || '周囲の安全確認'}」だから絶対チェックなのだ！`;
+      lines.push({
+        speaker: 'rabbit',
+        text: introText,
+        duration: estimateDuration(introText),
+        fx: 'none',
+        pose: 'pointer',
+        tvTarget: 'slide:0'
+      });
+
+      const stepThemes = ['dark', 'chalk', 'white'];
+      proc.steps.forEach((stepText, idx) => {
+        const slideIdx = idx + 1;
+        slides.push({
+          title: `STEP ${idx + 1} / ${proc.steps.length}`,
+          body: `・${stepText}
+
+[${proc.id} / ${proc.category}]`,
+          theme: stepThemes[idx % stepThemes.length],
+          layout: 'standard'
+        });
+
+        const speaker = idx % 2 === 0 ? 'pom' : 'rabbit';
+        const pose = idx % 2 === 0 ? 'auto' : 'pointer';
+        const lineText = `ステップ${idx + 1}！${stepText}`;
+        lines.push({
+          speaker,
+          text: lineText,
+          duration: estimateDuration(lineText),
+          fx: idx === 0 ? 'idea' : 'none',
+          pose,
+          tvTarget: `slide:${slideIdx}`
+        });
+      });
+
+      const outroText = `以上で「${proc.title}」の手順は完了ですわ！安全に気をつけて作業してくださいね。`;
+      lines.push({
+        speaker: 'pom',
+        text: outroText,
+        duration: estimateDuration(outroText),
+        fx: 'blush',
+        pose: 'joy',
+        tvTarget: 'slide:0'
+      });
+
+      return {
+        format: 'koutei-tachiemon-v1',
+        sourceApp: '工程スキャナー v2',
+        exportedAt: new Date().toISOString(),
+        aspect,
+        viewMode: 'duo',
+        duoLeft: 'rabbit',
+        duoRight: 'pom',
+        tvEnabled: true,
+        tvMode: 'slide',
+        process: {
+          id: proc.id,
+          title: proc.title,
+          category: proc.category,
+          safety: proc.safety
+        },
+        slides,
+        lines
+      };
+    }
+
+    function refreshTachiemonPreview() {
+      const proc = processes.find(p => p.id === teExportProcId);
+      if (!proc) return;
+      const payload = buildTachiemonPayload(proc, teExportAspect);
+      const jsonStr = JSON.stringify(payload, null, 2);
+      teModalTitle.textContent = `${proc.id}｜タチエモン用データ書出`;
+      teSummaryText.textContent = `スライド ${payload.slides.length}枚・セリフ ${payload.lines.length}行を生成します（ウサギ＆ポムの掛け合い）`;
+      teJsonPreview.value = jsonStr;
+      try {
+        localStorage.setItem('tachiemon_import_pending', jsonStr);
+      } catch (e) {}
+    }
+
+    function openTachiemonExportModal(procId) {
+      const proc = processes.find(p => p.id === procId);
+      if (!proc) return;
+      teExportProcId = procId;
+      refreshTachiemonPreview();
+      teModal.classList.remove('hidden');
+      teModal.classList.add('flex');
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    document.getElementById('btn-export-tachiemon-player').addEventListener('click', () => {
+      if (currentProcessId) openTachiemonExportModal(currentProcessId);
+    });
+
+    document.getElementById('btn-te-close').addEventListener('click', () => {
+      teModal.classList.add('hidden');
+      teModal.classList.remove('flex');
+    });
+
+    teModal.addEventListener('click', (e) => {
+      if (e.target === teModal) {
+        teModal.classList.add('hidden');
+        teModal.classList.remove('flex');
+      }
+    });
+
+    document.querySelectorAll('.te-aspect-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        teExportAspect = btn.dataset.teAspect;
+        document.querySelectorAll('.te-aspect-btn').forEach(b => {
+          const active = b.dataset.teAspect === teExportAspect;
+          b.className = active
+            ? 'te-aspect-btn px-2.5 py-1 rounded-lg font-bold bg-sky-600 text-white'
+            : 'te-aspect-btn px-2.5 py-1 rounded-lg font-semibold bg-white border border-slate-300 text-slate-700';
+        });
+        refreshTachiemonPreview();
+      });
+    });
+
+    document.getElementById('btn-te-download').addEventListener('click', () => {
+      const jsonStr = teJsonPreview.value;
+      if (!jsonStr || !teExportProcId) return;
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${teExportProcId}_tachiemon.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`${teExportProcId}_tachiemon.json を保存しました`, 'success');
+    });
+
+    document.getElementById('btn-te-copy').addEventListener('click', async () => {
+      const jsonStr = teJsonPreview.value;
+      if (!jsonStr) return;
+      try {
+        await navigator.clipboard.writeText(jsonStr);
+        showToast('タチエモン用JSONをクリップボードにコピーしました', 'success');
+      } catch (err) {
+        teJsonPreview.select();
+        document.execCommand('copy');
+        showToast('タチエモン用JSONをコピーしました', 'success');
+      }
     });
 
     // ==================== INIT ====================

@@ -860,21 +860,53 @@ document.getElementById("btnPlayAgain").addEventListener("click", () => {
   resetGame(state.startNode || "p1");
 });
 
-document.getElementById("btnBackToTitle").addEventListener("click", () => {
-  playSe("choice");
+function returnToTitle() {
+  if (typeTimer) {
+    clearInterval(typeTimer);
+    typeTimer = null;
+  }
+  isTyping = false;
+  state.started = false;
+  state.ended = false;
+  state.anger = 40;
+  state.alert = 15;
+  state.kitten = 70;
+  state.rabbit = 50;
+  state.consent = false;
+  state.josoClub = false;
+  chatLog = [];
+  const player = document.getElementById("bgmPlayer");
+  if (player) {
+    player.pause();
+    try { player.currentTime = 0; } catch (e) {}
+  }
+  currentBgmKey = null;
   document.getElementById("endingOverlay").classList.add("hidden");
+  document.getElementById("logModal").classList.add("hidden");
+  document.getElementById("editorModal").classList.add("hidden");
+  document.getElementById("endingsModal").classList.add("hidden");
   document.getElementById("titleOverlay").classList.remove("hidden");
   const cBox = document.getElementById("choicesBox");
   cBox.innerHTML = "";
   cBox.classList.add("hidden");
-  state.started = false;
-  state.ended = false;
+  document.getElementById("stageArea").style.backgroundImage = `url('${ASSETS.bg.bedroom}')`;
+  renderSprites(null, null, "none");
+  document.getElementById("dayBadge").textContent = "PROLOGUE";
+  document.getElementById("sceneTitle").textContent = "夜の寝室";
+  document.getElementById("speakerName").textContent = "ナレーション";
+  document.getElementById("dialogueBox").textContent = "ゲームスタートを押してください。";
+  document.getElementById("tapHint").textContent = "クリック／タップで次へ";
+  updateHud();
+}
+
+document.getElementById("btnBackToTitle").addEventListener("click", () => {
+  playSe("choice");
+  returnToTitle();
 });
 
 document.getElementById("btnRestart").addEventListener("click", () => {
-  if (!state.started) return;
   playSe("choice");
-  resetGame(state.startNode || "p1");
+  returnToTitle();
 });
 
 // Fast tap on both stageArea and dialogueBox

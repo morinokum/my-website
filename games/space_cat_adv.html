@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>スペース猫だんなの危険な7日間 v4｜アドベンチャーゲーム</title>
+<title>スペース猫だんなの危険な7日間 v5｜アドベンチャーゲーム</title>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;600;700;900&display=swap');
@@ -120,7 +120,7 @@
     <div id="titleOverlay" class="absolute inset-0 z-30 bg-slate-950/95 backdrop-blur-sm flex flex-col justify-center p-4 sm:p-6 overflow-y-auto font-mono">
       <div class="max-w-xl w-full mx-auto border border-emerald-500/40 bg-black/70 rounded-xl p-3.5 sm:p-5 shadow-xl">
         <div class="flex items-center justify-between border-b border-emerald-500/25 pb-2 mb-2.5 text-[11px] text-emerald-400">
-          <span>RIKEN-OS // MARRIAGE_MONITOR v4.0</span>
+          <span>RIKEN-OS // MARRIAGE_MONITOR v5.0</span>
           <span id="endingCountInfo" class="text-slate-400">END: 0/10</span>
         </div>
         <div id="termLog" class="text-[11px] sm:text-xs text-emerald-300 leading-relaxed space-y-1 mb-3 min-h-[68px] whitespace-pre-wrap"></div>
@@ -131,6 +131,9 @@
             </button>
             <button id="btnStartUsagi" class="px-4 py-2 rounded-lg bg-pink-500 hover:bg-pink-400 text-white font-bold text-xs sm:text-sm shadow transition cursor-pointer">
               🐰 追加：ウサギの執着
+            </button>
+            <button id="btnStartShinkon" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm shadow transition cursor-pointer">
+              💕 回想：新婚生活
             </button>
           </div>
           <span class="text-[10px] text-slate-400">※音声が流れます</span>
@@ -264,7 +267,8 @@ let state = {
   consent: false,
   muted: false,
   nodeId: "p1",
-  started: false
+  started: false,
+  ended: false
 };
 
 let unlockedEndings = [];
@@ -444,7 +448,18 @@ const STORY = {
   "usagi_visit_2": {"day": "深夜・突撃訪問ルート", "title": "凍りつくリビング", "bg": "living", "bgm": "veranda", "left": "cat", "right": "usagi_wink", "active": "left", "speaker": "スペース猫（妻）", "text": "「……午前2時半に？ 職場の同僚が、わざわざ自宅まで夜食を届けに？ ……にゃるほど、そういう関係かにゃ？」", "next": "usagi_visit_3"},
   "usagi_visit_3": {"day": "深夜・突撃訪問ルート", "title": "修羅場のベランダ", "bg": "veranda", "bgm": "veranda", "left": "danna_angry", "right": "kitten_cry", "active": "right", "speaker": "スペース子猫", "text": "「うわあああん！ ママもパパもこわい顔しないで……！ おうちの空気がつめたいよぉ……！」", "next": "d7_branch"},
   "usagi_plan_1": {"day": "公認誘導ルート", "title": "宇宙ステーションのバー", "bg": "bar", "bgm": "bar", "left": "danna_sad", "right": "usagi_wink", "active": "right", "speaker": "スペースウサギ", "text": "「ねえだんなさん。子猫ちゃんのために離婚できないなら……奥さんから『外で済ませていい』っていう了承の録音、取ってきてほしいぴょん♡」", "next": "usagi_plan_2"},
-  "usagi_plan_2": {"day": "公認誘導ルート", "title": "覚悟のベランダへ", "bg": "veranda", "bgm": "veranda", "left": "danna_normal", "right": "usagi_peace", "active": "left", "speaker": "スペース猫だんな", "text": "「ウサギさんの目が本気だ……。よし、こうなったら妻と正面から交渉してみるしかない……！」", "next": "d5_check"}
+  "usagi_plan_2": {"day": "公認誘導ルート", "title": "覚悟のベランダへ", "bg": "veranda", "bgm": "veranda", "left": "danna_normal", "right": "usagi_peace", "active": "left", "speaker": "スペース猫だんな", "text": "「ウサギさんの目が本気だ……。よし、こうなったら妻と正面から交渉してみるしかない……！」", "next": "d5_check"},
+  "shinkon_1": {"day": "回想：猫とだんなの新婚生活", "title": "深夜のベランダ（現在）", "bg": "veranda", "bgm": "veranda", "left": "danna_sad", "right": null, "active": "left", "speaker": "だんな（心の声）", "text": "深夜のベランダで一人、冷めた缶コーヒーをすする。妻とはもう2年もレス状態……ふと、昔のアルバムを開いてしまった。", "next": "shinkon_2"},
+  "shinkon_2": {"day": "回想：猫とだんなの新婚生活", "title": "新婚当時の宇宙マンション", "bg": "living", "bgm": "bedroom", "left": "danna_normal", "right": "cat", "active": "none", "speaker": "ナレーション", "text": "——数年前。宇宙マンションに引っ越したばかりの新婚時代。あの頃の部屋は今より狭かったはずなのに、妙に明るかった。", "next": "shinkon_3"},
+  "shinkon_3": {"day": "回想：新婚1年目", "title": "休日のリビング", "bg": "living", "bgm": "bedroom", "left": "danna_normal", "right": "cat", "active": "right", "speaker": "スペース猫（新妻）", "text": "「だんなー！ 宇宙スーパーで特売のマグロ買ってきたにゃ！ 今夜はだんなの好物ばっかり作るから、楽しみにしててにゃ♪」", "next": "shinkon_4"},
+  "shinkon_4": {"day": "回想：新婚1年目", "title": "休日のリビング", "bg": "living", "bgm": "bedroom", "left": "danna_normal", "right": "cat", "active": "left", "speaker": "だんな", "text": "「おっ、サンキュー！ なんだよ、そんなに嬉しそうにして……ほら、エプロンの紐、曲がってるぞ」", "next": "shinkon_5"},
+  "shinkon_5": {"day": "回想：新婚1年目", "title": "休日のリビング", "bg": "living", "bgm": "bedroom", "left": "danna_normal", "right": "cat", "active": "right", "speaker": "スペース猫（新妻）", "text": "「にゃっ！？ べ、別に照れてなんかないにゃ！ でも……だんなとこうやって同じ家で暮らせるの、実はすごく幸せなんだにゃ。」", "choices": [{"label": "「オレもだ。ずっと大事にするよ」と優しく背中をなでる", "delta": {"anger": -15, "kitten": 10, "alert": -10}, "next": "shinkon_6a"}, {"label": "「照れ隠しすんなよｗ」と笑ってからかう", "delta": {"anger": -10, "kitten": 5, "alert": -5}, "next": "shinkon_6b"}]},
+  "shinkon_6a": {"day": "回想：新婚1年目", "title": "休日のリビング", "bg": "living", "bgm": "bedroom", "left": "danna_normal", "right": "cat", "active": "right", "speaker": "スペース猫（新妻）", "text": "「……ふにゃあ。だんなの手、あったかいにゃ……。ずっとこのまま、離れないでいてくれるかにゃ？」", "next": "shinkon_7"},
+  "shinkon_6b": {"day": "回想：新婚1年目", "title": "休日のリビング", "bg": "living", "bgm": "bedroom", "left": "danna_normal", "right": "cat", "active": "right", "speaker": "スペース猫（新妻）", "text": "「からかうなニャー！！ ……でも、だんなが笑ってくれるなら、毎日ご飯作るのも悪くないにゃ。」", "next": "shinkon_7"},
+  "shinkon_7": {"day": "回想：新婚1年目の夜", "title": "新婚の寝室", "bg": "bedroom", "bgm": "bedroom", "left": "danna_normal", "right": "cat", "active": "right", "speaker": "スペース猫（新妻）", "text": "「ねえだんな……明日も仕事早いけど、もう少しだけくっついてていいにゃ？ ……今夜は、眠りたくないにゃ。」", "next": "shinkon_8"},
+  "shinkon_8": {"day": "回想：新婚1年目の夜", "title": "新婚の寝室", "bg": "bedroom", "bgm": "bedroom", "left": "danna_normal", "right": "cat", "active": "left", "speaker": "だんな（心の声）", "text": "……あの頃の妻は、「明日早い」なんて言わなかった。むしろ「明日早いけど一緒にいたい」と、自分からすり寄ってきてくれていたんだ。", "next": "shinkon_9"},
+  "shinkon_9": {"day": "回想の終わり（現在）", "title": "深夜のベランダ", "bg": "veranda", "bgm": "veranda", "left": "danna_sad", "right": null, "active": "left", "speaker": "だんな（心の声）", "text": "「……はぁ。あの頃は、よかったな……」 宇宙の夜風が頬を撫でる。いつの間に、こんなにもすれ違ってしまったんだろう。", "next": "shinkon_10"},
+  "shinkon_10": {"day": "回想の終わり（現在）", "title": "深夜のベランダ", "bg": "veranda", "bgm": "veranda", "left": "danna_sad", "right": null, "active": "left", "speaker": "だんな（心の声）", "text": "アルバムを閉じ、スマホの画面を見る。ウサギからの甘い通知と、寝室で眠る妻と子猫の気配。……オレはこれから、どうすべきなんだろう。", "choices": [{"label": "「あの頃はよかった…」と胸にしまい、新婚の気持ちを胸に妻と向き合う（決着へ）", "delta": {"anger": -15, "kitten": 5, "rabbit": -20, "alert": -5}, "next": "d7_branch"}, {"label": "「もう過去には戻れない」と割り切り、本編の7日間へ戻る", "next": "p1"}, {"label": "寂しさを埋めるため、深夜のウサギのバーへ向かう", "delta": {"anger": -10, "rabbit": 25, "alert": 20}, "next": "d2_office"}]}
 };
 
 function clamp(v) { return Math.max(0, Math.min(100, v)); }
@@ -551,6 +566,17 @@ function resolveEndingId() {
 }
 
 function showEnding() {
+  state.ended = true;
+  if (typeTimer) {
+    clearInterval(typeTimer);
+    typeTimer = null;
+  }
+  isTyping = false;
+  const cBox = document.getElementById("choicesBox");
+  cBox.innerHTML = "";
+  cBox.classList.add("hidden");
+  document.getElementById("tapHint").textContent = "エンディング到達";
+
   const id = resolveEndingId();
   const meta = ENDINGS_META.find((e) => e.id === id) || ENDINGS_META[3];
 
@@ -575,6 +601,10 @@ function showEnding() {
   bEl.className = "px-3 py-1 rounded-full text-xs font-bold mb-2 " + (toneClasses[meta.tone] || toneClasses.rose);
   document.getElementById("endTitle").textContent = meta.title;
   document.getElementById("endDesc").textContent = meta.desc;
+  document.getElementById("dayBadge").textContent = "ENDING";
+  document.getElementById("sceneTitle").textContent = meta.title;
+  document.getElementById("speakerName").textContent = "ENDING";
+  document.getElementById("dialogueBox").textContent = "エンディングに到達しました。「もう1周遊ぶ」または「タイトルへ戻る」を選んでください。";
   document.getElementById("endingOverlay").classList.remove("hidden");
 }
 
@@ -631,7 +661,7 @@ function runTitleTerminal() {
     "> SCENARIO: スペース猫だんなの危険な7日間",
     "> STATUS: 夜の営み = NULL (2 YEARS) / 離婚 = LOCKED",
     "> ALERT: 同僚のスペースウサギと関係が発生中...",
-    "> PACK: 追加シナリオ「ウサギの執着」＋全10種エンディング実装済み (v4.0)"
+    "> PACK: 追加シナリオ「ウサギの執着」「猫とだんなの新婚生活」＋全10種END (v5.0)"
   ];
   const full = lines.join("\n");
   const el = document.getElementById("termLog");
@@ -682,6 +712,7 @@ function renderNode(nodeId) {
         btn.textContent = "▸ " + ch.label;
         btn.addEventListener("click", (ev) => {
           ev.stopPropagation();
+          if (!state.started || state.ended) return;
           playSe(ch.se || "choice");
           chatLog.push({ speaker: "【選択】", text: ch.label });
           if (ch.delta) {
@@ -705,7 +736,7 @@ function renderNode(nodeId) {
 }
 
 function advanceDialogue() {
-  if (!state.started) return;
+  if (!state.started || state.ended) return;
   if (!document.getElementById("endingOverlay").classList.contains("hidden")) return;
   if (!document.getElementById("logModal").classList.contains("hidden")) return;
   if (!document.getElementById("editorModal").classList.contains("hidden")) return;
@@ -726,6 +757,7 @@ function advanceDialogue() {
           btn.textContent = "▸ " + ch.label;
           btn.addEventListener("click", (ev) => {
             ev.stopPropagation();
+            if (!state.started || state.ended) return;
             playSe(ch.se || "choice");
             chatLog.push({ speaker: "【選択】", text: ch.label });
             if (ch.delta) {
@@ -751,6 +783,7 @@ function advanceDialogue() {
 }
 
 function resetGame(startNode) {
+  state.ended = false;
   const target = startNode || state.startNode || "p1";
   state.startNode = target;
   state.anger = 40;
@@ -778,6 +811,13 @@ document.getElementById("btnStartUsagi").addEventListener("click", () => {
   resetGame("usagi_1");
 });
 
+document.getElementById("btnStartShinkon").addEventListener("click", () => {
+  state.started = true;
+  document.getElementById("titleOverlay").classList.add("hidden");
+  playSe("choice");
+  resetGame("shinkon_1");
+});
+
 document.getElementById("btnPlayAgain").addEventListener("click", () => {
   playSe("choice");
   resetGame(state.startNode || "p1");
@@ -787,7 +827,11 @@ document.getElementById("btnBackToTitle").addEventListener("click", () => {
   playSe("choice");
   document.getElementById("endingOverlay").classList.add("hidden");
   document.getElementById("titleOverlay").classList.remove("hidden");
+  const cBox = document.getElementById("choicesBox");
+  cBox.innerHTML = "";
+  cBox.classList.add("hidden");
   state.started = false;
+  state.ended = false;
 });
 
 document.getElementById("btnRestart").addEventListener("click", () => {
@@ -936,6 +980,7 @@ document.getElementById("btnApplyScenario").addEventListener("click", () => {
     Object.assign(STORY, added);
     document.getElementById("editorModal").classList.add("hidden");
     state.started = true;
+    state.ended = false;
     document.getElementById("titleOverlay").classList.add("hidden");
     document.getElementById("endingOverlay").classList.add("hidden");
     playSe("choice");

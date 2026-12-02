@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>勧誘＆詐欺チェックNAVI｜公的処分DB・手口辞典・実質費用試算・なりすまし詐欺診断</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+    input[type="range"] {
+      accent-color: #2563eb;
+    }
+    .toast-enter {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    .toast-exit {
+      transform: translateY(16px);
+      opacity: 0;
+      pointer-events: none;
+    }
+    /* シニア見やすさモード（詐欺チェッカー連携） */
+    .font-xl-mode {
+      font-size: 1.12rem;
+      line-height: 1.75;
+    }
+    .font-xl-mode h2 { font-size: 1.55rem; }
+    .font-xl-mode h3 { font-size: 1.28rem; }
+    .font-xl-mode .scam-choice-btn { font-size: 1.15rem; padding: 1.1rem 1.2rem; }
+    .scam-choice-btn {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+    }
+    .scam-choice-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-slate-900 text-white sticky top-0 z-30 border-b border-slate-800 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-blue-600 flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="shield-check" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">勧誘＆詐欺チェックNAVI</h1>
+            <span class="hidden md:inline-block px-2 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-400/30 text-[10px] font-bold">リ研工業 総合防御版</span>
+          </div>
+          <p class="text-[11px] text-slate-400 truncate hidden sm:block">公的処分DB × 実質費用試算 × なりすまし詐欺チェッカー連携</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+        <button id="btn-font-toggle" type="button"
+                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 transition-colors">
+          <span>文字：ふつう</span>
+        </button>
+        <button id="btn-speak-toggle" type="button"
+                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-emerald-100 text-xs font-bold border border-emerald-600 transition-colors">
+          <span>音声：オフ</span>
+        </button>
+        <a href="https://www.caa.go.jp/policies/policy/local_cooperation/local_consumer_administration/hotline/" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition-colors">
+          <i data-lucide="phone-call" class="w-3.5 h-3.5"></i>
+          <span>188 / #9110</span>
+        </a>
+        <button id="btn-open-contact" type="button"
+                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition-colors">
+          <i data-lucide="file-edit" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">訂正・免責</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-slate-900/95 border-t border-slate-800">
+      <div class="max-w-6xl mx-auto px-2 sm:px-4 flex items-center gap-1 overflow-x-auto" role="tablist" aria-label="メインナビゲーション">
+        <button type="button" role="tab" data-tab="db" aria-selected="true"
+                class="nav-tab flex items-center gap-1.5 px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-blue-500 text-white whitespace-nowrap transition-colors">
+          <i data-lucide="database" class="w-4 h-4"></i>
+          <span>公的処分DB</span>
+        </button>
+        <button type="button" role="tab" data-tab="scam" aria-selected="false"
+                class="nav-tab flex items-center gap-1.5 px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-amber-300 hover:text-amber-200 whitespace-nowrap transition-colors">
+          <i data-lucide="shield-alert" class="w-4 h-4"></i>
+          <span>詐欺チェッカー</span>
+        </button>
+        <button type="button" role="tab" data-tab="tactics" aria-selected="false"
+                class="nav-tab flex items-center gap-1.5 px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition-colors">
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+          <span>手口辞典</span>
+        </button>
+        <button type="button" role="tab" data-tab="calc" aria-selected="false"
+                class="nav-tab flex items-center gap-1.5 px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition-colors">
+          <i data-lucide="calculator" class="w-4 h-4"></i>
+          <span>実質費用試算</span>
+        </button>
+        <button type="button" role="tab" data-tab="check" aria-selected="false"
+                class="nav-tab flex items-center gap-1.5 px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition-colors">
+          <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+          <span>勧誘チェック</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main id="app-root" class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+
+    <!-- Notice Strip -->
+    <div class="mb-6 bg-blue-50 border border-blue-200 rounded-xl p-3.5 flex items-start gap-3 text-xs sm:text-sm text-slate-700">
+      <i data-lucide="info" class="w-5 h-5 text-blue-600 shrink-0 mt-0.5"></i>
+      <div class="leading-relaxed">
+        <span class="font-bold text-slate-900">中立・一次ソース原則：</span>
+        本アプリは消費者庁・警察庁・経済産業局・都道府県が公式公表した行政処分・注意喚起情報および公開規約のみを記載しています。特定の事業者に対する主観的な断定は行わず、契約前・送金前の確認材料として提供します。同名の別法人にご注意ください。
+      </div>
+    </div>
+
+    <!-- ==================== TAB 1: PUBLIC DB ==================== -->
+    <section id="panel-db" class="tab-panel active" role="tabpanel">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900">公的処分・注意喚起データベース</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">事業者名・取扱商品・取引類型から、公的機関の公表記録と一次ソースを確認できます。</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button id="btn-db-to-scam" type="button"
+                  class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition-colors">
+            <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i>
+            <span>怪しい電話・SMSを3問で診断</span>
+          </button>
+          <a href="https://www.no-trouble.caa.go.jp/search/" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-white border border-slate-300 hover:border-blue-500 hover:text-blue-600 text-xs font-bold text-slate-700 shadow-sm transition-colors">
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            <span>消費者庁「執行事例の検索」</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Search & Filter Bar -->
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm mb-5 space-y-3">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input id="db-search" type="text" placeholder="会社名・商品名・キーワードで検索（例：アムウェイ、副業、留学、給湯器）"
+                 class="w-full pl-10 pr-10 py-2.5 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
+          <button id="db-search-clear" type="button" aria-label="検索をクリア"
+                  class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2" id="db-filter-group">
+          <button type="button" data-cat="all" class="db-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-white transition-colors">すべて</button>
+          <button type="button" data-cat="連鎖販売取引" class="db-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">連鎖販売取引</button>
+          <button type="button" data-cat="訪問販売" class="db-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">訪問販売</button>
+          <button type="button" data-cat="電話勧誘販売" class="db-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">電話勧誘販売</button>
+          <button type="button" data-cat="副業・注意喚起" class="db-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">副業・注意喚起</button>
+        </div>
+      </div>
+
+      <div id="db-count" class="text-xs font-semibold text-slate-500 mb-3"></div>
+      <div id="db-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ==================== TAB 2: SCAM CHECKER (INTEGRATED) ==================== -->
+    <section id="panel-scam" class="tab-panel" role="tabpanel">
+      <div class="space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold mb-1">リ研工業 シニア安心道具 連携モジュール</span>
+            <h2 class="text-xl font-extrabold text-slate-900">なりすまし・振り込み詐欺チェッカー（3問スピード診断）</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">警察・役所・有名人・家族を名乗る連絡が来たときに、3つの質問ですぐ危険度と対処法を判定します。</p>
+          </div>
+        </div>
+
+        <!-- ワンタップ実例体験 -->
+        <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4">
+          <p class="font-bold text-amber-950 text-xs sm:text-sm mb-2.5">
+            ▼ よくある「なりすまし・詐欺」の例をワンタップで体験できます
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button id="demo-police" type="button" class="px-3.5 py-2.5 bg-white hover:bg-amber-100 border-2 border-amber-400 rounded-xl text-left text-xs sm:text-sm font-bold text-slate-900 cursor-pointer transition-colors">
+              例1：「＋1」から警察を名乗る電話
+            </button>
+            <button id="demo-invest" type="button" class="px-3.5 py-2.5 bg-white hover:bg-amber-100 border-2 border-amber-400 rounded-xl text-left text-xs sm:text-sm font-bold text-slate-900 cursor-pointer transition-colors">
+              例2：有名人名義の投資グループ
+            </button>
+            <button id="demo-refund" type="button" class="px-3.5 py-2.5 bg-white hover:bg-amber-100 border-2 border-amber-400 rounded-xl text-left text-xs sm:text-sm font-bold text-slate-900 cursor-pointer transition-colors">
+              例3：役所から「お金が戻る」電話
+            </button>
+          </div>
+        </div>
+
+        <!-- 質問ウィザードカード -->
+        <div id="quiz-container" class="bg-white border-2 border-slate-300 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+            <span id="quiz-step-badge" class="inline-block px-3 py-1 rounded-full bg-blue-100 text-blue-900 font-bold text-xs sm:text-sm">
+              質問 1 / 3
+            </span>
+            <button id="btn-quiz-reset" type="button" class="text-xs sm:text-sm font-bold text-blue-700 underline hover:text-blue-500 cursor-pointer">
+              最初からやり直す
+            </button>
+          </div>
+
+          <h3 id="quiz-question" class="text-lg sm:text-xl font-black text-slate-900">
+            どこから連絡がきましたか？
+          </h3>
+
+          <div id="quiz-options" class="grid grid-cols-1 gap-3"></div>
+
+          <div id="quiz-back-wrap" class="hidden pt-2">
+            <button id="btn-quiz-back" type="button" class="px-4 py-2 rounded-xl border-2 border-slate-300 bg-slate-100 hover:bg-slate-200 font-bold text-slate-800 text-sm cursor-pointer">
+              ← 1つ前の質問にもどる
+            </button>
+          </div>
+        </div>
+
+        <!-- 診断結果カード -->
+        <div id="result-container" class="hidden rounded-2xl border-4 p-5 sm:p-6 shadow-md space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b pb-4">
+            <div>
+              <span id="result-badge" class="inline-block px-3.5 py-1 rounded-full text-sm font-black"></span>
+              <h3 id="result-title" class="text-xl sm:text-2xl font-black mt-2"></h3>
+            </div>
+            <button id="btn-read-result" type="button" class="px-4 py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-bold text-sm shrink-0 cursor-pointer">
+              🔊 この結果を音声できく
+            </button>
+          </div>
+
+          <div class="bg-white/95 rounded-xl p-4 border border-slate-200 space-y-2">
+            <p class="font-bold text-slate-600 text-xs">▼ 当てはまる最新の手口</p>
+            <p id="result-pattern-name" class="text-base sm:text-lg font-black text-slate-900"></p>
+            <p id="result-summary" class="text-sm sm:text-base text-slate-800 leading-relaxed"></p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-red-50 border-2 border-red-300 rounded-xl p-4">
+              <h4 class="text-base font-black text-red-900 mb-2">✖ 絶対にしないでください</h4>
+              <ul id="result-donts" class="list-disc pl-5 space-y-1.5 text-sm text-red-950 font-semibold"></ul>
+            </div>
+            <div class="bg-emerald-50 border-2 border-emerald-400 rounded-xl p-4">
+              <h4 class="text-base font-black text-emerald-900 mb-2">◎ 今すぐとるべき行動</h4>
+              <ul id="result-dos" class="list-disc pl-5 space-y-1.5 text-sm text-emerald-950 font-semibold"></ul>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <div class="flex flex-wrap items-center gap-3">
+              <a id="result-source-link" href="https://www.npa.go.jp/bureau/safetylife/sos47/" target="_blank" rel="noopener noreferrer" class="text-xs sm:text-sm font-bold text-blue-800 underline hover:text-blue-600">
+                公式の注意喚起ページをみる（警察庁）↗
+              </a>
+              <button id="btn-scam-to-calc" type="button" class="px-3.5 py-2 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-900 font-bold text-xs cursor-pointer">
+                実質費用シミュレーターへ連携 →
+              </button>
+            </div>
+            <button id="btn-result-again" type="button" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-black text-sm cursor-pointer">
+              別の連絡をもういちど調べる
+            </button>
+          </div>
+        </div>
+
+        <!-- 相談窓口・家族の合言葉メモ -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-6 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+            <h3 class="text-base font-extrabold text-slate-900">迷ったら、お金を払う前にここへ電話</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 space-y-1">
+                <p class="text-xs font-bold text-blue-800">警察相談専用窓口（全国共通）</p>
+                <p class="text-2xl font-black text-blue-950 tracking-wider">#9110</p>
+                <p class="text-xs text-slate-700">詐欺かもと思ったら110番ではなくまずこちらへ相談できます。</p>
+              </div>
+              <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 space-y-1">
+                <p class="text-xs font-bold text-emerald-800">消費者ホットライン（いやや！）</p>
+                <p class="text-2xl font-black text-emerald-950 tracking-wider">188</p>
+                <p class="text-xs text-slate-700">勧誘・契約トラブルやクーリング・オフの相談窓口につながります。</p>
+              </div>
+            </div>
+            <div class="bg-amber-50 border border-amber-300 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div>
+                <p class="font-extrabold text-amber-950 text-xs sm:text-sm">固定電話の「国際電話」を止める対策（#みんとめ）</p>
+                <p class="text-xs text-amber-900 mt-0.5">海外と通話予定がないご家庭は警察庁案内の利用休止が有効です。</p>
+              </div>
+              <a href="https://www.npa.go.jp/bureau/safetylife/sos47/case/international-phone/" target="_blank" rel="noopener noreferrer"
+                 class="px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shrink-0 text-center">
+                警察庁の案内 ↗
+              </a>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
+            <h3 class="text-base font-extrabold text-slate-900">家族の「合言葉」メモ（ブラウザ内保存）</h3>
+            <p class="text-xs text-slate-600">「急にお金が必要」「電話番号が変わった」と言われたときは、この合言葉を聞いて本人確認してください。</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="input-family-word" class="block text-xs font-bold text-slate-700 mb-1">家族だけの合言葉</label>
+                <input id="input-family-word" type="text" placeholder="例：実家の犬の名前、好きな和菓子"
+                       class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm font-bold focus:border-blue-600 focus:outline-none" />
+              </div>
+              <div>
+                <label for="input-family-tel" class="block text-xs font-bold text-slate-700 mb-1">かけ直す家族の番号</label>
+                <input id="input-family-tel" type="text" placeholder="例：長男 090-XXXX-XXXX"
+                       class="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm font-bold focus:border-blue-600 focus:outline-none" />
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <button id="btn-save-memo" type="button" class="px-4 py-2 rounded-lg bg-blue-900 hover:bg-blue-800 text-white font-bold text-xs cursor-pointer">
+                メモを保存する
+              </button>
+              <span id="memo-status" class="text-xs font-bold text-emerald-700"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: TACTICS DICTIONARY ==================== -->
+    <section id="panel-tactics" class="tab-panel" role="tabpanel">
+      <div class="mb-5">
+        <h2 class="text-xl font-extrabold text-slate-900">業態別・勧誘手口＆2026年最新詐欺トレンド辞典</h2>
+        <p class="text-xs sm:text-sm text-slate-600 mt-1">特定商取引法の規制対象となる勧誘パターンと、警察庁公表の最新特殊詐欺・SNS型投資詐欺をまとめて確認できます。</p>
+      </div>
+
+      <!-- 2026年 警察庁公表データバナー（詐欺チェッカー連携） -->
+      <div class="bg-blue-950 text-white rounded-2xl p-5 shadow-sm mb-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <p class="text-amber-300 font-bold text-xs">警察庁公表データ（令和8年／2026年上半期）</p>
+            <h3 class="text-lg sm:text-xl font-black">いま実際に被害が急増している2大詐欺</h3>
+          </div>
+          <a href="https://www.npa.go.jp/bureau/safetylife/sos47/new-topics/260731/01.html" target="_blank" rel="noopener noreferrer"
+             class="text-xs text-blue-200 underline hover:text-white shrink-0">
+            出典：警察庁発表 ↗
+          </a>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="bg-blue-900 border border-blue-700 rounded-xl p-4">
+            <p class="text-xs text-blue-200 font-bold">SNS型投資詐欺（半年間の被害額）</p>
+            <p class="text-2xl sm:text-3xl font-black text-amber-300 mt-1">797.9億円</p>
+            <p class="text-xs text-blue-100 mt-1">前年同期比 +444.9億円 ／ 1件平均 <span class="font-bold text-white">1,362.5万円</span></p>
+          </div>
+          <div class="bg-blue-900 border border-blue-700 rounded-xl p-4">
+            <p class="text-xs text-blue-200 font-bold">ニセ警察詐欺（半年間の被害額）</p>
+            <p class="text-2xl sm:text-3xl font-black text-amber-300 mt-1">507.9億円</p>
+            <p class="text-xs text-blue-100 mt-1">前年同期比 +108.9億円 ／ 国際電話や偽サイト悪用が急増</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 警察庁まとめ 最新手口4選 -->
+      <div class="mb-7">
+        <h3 class="text-base font-extrabold text-slate-900 mb-3 flex items-center gap-1.5">
+          <i data-lucide="megaphone" class="w-4 h-4 text-rose-600"></i>
+          なりすまし・特殊詐欺の最新手口（4類型）
+        </h3>
+        <div id="scam-trends-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- Cooling-off Summary Banner -->
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm mb-6">
+        <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+          <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+            <i data-lucide="clock" class="w-4 h-4 text-blue-600"></i>
+            特定商取引法のクーリング・オフ期間（書面受領日から起算）
+          </h3>
+          <a href="https://www.no-trouble.caa.go.jp/what/" target="_blank" rel="noopener noreferrer"
+             class="text-xs font-semibold text-blue-600 hover:underline inline-flex items-center gap-1">
+            特定商取引法ガイドを見る <i data-lucide="external-link" class="w-3 h-3"></i>
+          </a>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div class="rounded-lg bg-amber-50 border border-amber-200 p-3">
+            <div class="font-extrabold text-amber-900 text-base mb-1">8日間</div>
+            <p class="text-amber-800 leading-relaxed">訪問販売（キャッチ・アポイントメント含む）、電話勧誘販売、特定継続的役務提供、訪問購入</p>
+          </div>
+          <div class="rounded-lg bg-emerald-50 border border-emerald-200 p-3">
+            <div class="font-extrabold text-emerald-900 text-base mb-1">20日間</div>
+            <p class="text-emerald-800 leading-relaxed">連鎖販売取引（マルチ商法）、業務提供誘引販売取引（モニター・内職・副業誘引等）</p>
+          </div>
+          <div class="rounded-lg bg-slate-100 border border-slate-200 p-3">
+            <div class="font-extrabold text-slate-800 text-base mb-1">法定規定なし</div>
+            <p class="text-slate-600 leading-relaxed">通信販売（ネット通販等）。※返品特約の表示がない場合は商品受取から8日以内の返品可。</p>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="text-base font-extrabold text-slate-900 mb-3 flex items-center gap-1.5">
+        <i data-lucide="scale" class="w-4 h-4 text-blue-600"></i>
+        契約・勧誘トラブルの業態別カラクリ（特定商取引法ベース）
+      </h3>
+      <div id="tactics-list" class="space-y-4"></div>
+    </section>
+
+    <!-- ==================== TAB 4: COST SIMULATOR ==================== -->
+    <section id="panel-calc" class="tab-panel" role="tabpanel">
+      <div class="mb-5">
+        <h2 class="text-xl font-extrabold text-slate-900">実質トータル費用シミュレーター</h2>
+        <p class="text-xs sm:text-sm text-slate-600 mt-1">初期費用だけでなく、毎月の定期購入・更新料・セミナーや交際費まで含めた「リアルな総出費」を可視化します。</p>
+      </div>
+
+      <!-- Presets -->
+      <div class="flex flex-wrap items-center gap-2 mb-5">
+        <span class="text-xs font-bold text-slate-500 mr-1">モデル試算プリセット：</span>
+        <button type="button" data-preset="mlm" class="preset-btn px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-blue-500 hover:text-blue-600 text-xs font-bold text-slate-700 transition-colors">連鎖販売・日用品型</button>
+        <button type="button" data-preset="school" class="preset-btn px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-blue-500 hover:text-blue-600 text-xs font-bold text-slate-700 transition-colors">高額副業スクール型</button>
+        <button type="button" data-preset="sub" class="preset-btn px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-blue-500 hover:text-blue-600 text-xs font-bold text-slate-700 transition-colors">初期安め＋月額課金型</button>
+        <button type="button" data-preset="reset" class="preset-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-600 transition-colors">リセット</button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Inputs -->
+        <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <h3 class="text-sm font-extrabold text-slate-900 border-b border-slate-100 pb-2">条件を入力</h3>
+
+          <div>
+            <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+              <label for="in-initial">初期費用・初回購入・教材費</label>
+              <span id="lbl-initial" class="text-blue-700"></span>
+            </div>
+            <input id="in-initial" type="number" min="0" max="5000000" step="1000" value="150000"
+                   class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+              <label for="in-monthly">月額費用・定期購入・維持費（円/月）</label>
+              <span id="lbl-monthly" class="text-blue-700"></span>
+            </div>
+            <input id="in-monthly" type="number" min="0" max="500000" step="1000" value="15000"
+                   class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+              <label for="in-annual">年会費・資格更新料（円/年）</label>
+              <span id="lbl-annual" class="text-blue-700"></span>
+            </div>
+            <input id="in-annual" type="number" min="0" max="500000" step="100" value="3780"
+                   class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+              <label for="in-extra">隠れコスト：セミナー・交通費・交際費（円/月）</label>
+              <span id="lbl-extra" class="text-blue-700"></span>
+            </div>
+            <input id="in-extra" type="number" min="0" max="300000" step="1000" value="8000"
+                   class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+              <label for="in-months">継続期間</label>
+              <span id="lbl-months" class="text-blue-700 font-extrabold">12か月</span>
+            </div>
+            <input id="in-months" type="range" min="1" max="36" step="1" value="12" class="w-full" />
+            <div class="flex justify-between text-[11px] text-slate-400">
+              <span>1か月</span><span>12か月</span><span>24か月</span><span>36か月</span>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-100">
+            <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+              <label for="in-income">想定収益（円/月・現実的な見込み）</label>
+              <span id="lbl-income" class="text-emerald-700"></span>
+            </div>
+            <input id="in-income" type="number" min="0" max="1000000" step="1000" value="5000"
+                   class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Results & Chart -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+              <div class="text-xs font-bold text-slate-500">累計総支出</div>
+              <div id="out-total-cost" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">¥0</div>
+              <div id="out-monthly-avg" class="text-[11px] text-slate-500 mt-1">月平均 ¥0</div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+              <div class="text-xs font-bold text-slate-500">累計実質収支（収入−支出）</div>
+              <div id="out-net-balance" class="text-xl sm:text-2xl font-extrabold mt-1">¥0</div>
+              <div id="out-breakeven" class="text-[11px] text-slate-500 mt-1">損益分岐：-</div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-extrabold text-slate-900">累計支出 vs 累計収入の推移</h3>
+              <span class="text-[11px] text-slate-400">※更新料は12か月ごとに計上</span>
+            </div>
+            <div class="relative h-72 w-full">
+              <canvas id="cost-chart"></canvas>
+            </div>
+          </div>
+
+          <div id="out-cost-breakdown" class="bg-slate-900 text-slate-100 rounded-xl p-4 text-xs leading-relaxed"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: CHECKLIST & STRUCTURED SURVEY ==================== -->
+    <section id="panel-check" class="tab-panel" role="tabpanel">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Checklist -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-xl font-extrabold text-slate-900">今すぐ判定：勧誘リスクチェック</h2>
+              <p class="text-xs sm:text-sm text-slate-600 mt-1">特定商取引法の規制項目や消費者庁の注意喚起事例をもとに、該当する項目をチェックしてください。</p>
+            </div>
+          </div>
+
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-bold text-amber-900">警察・役所・有名人・家族を名乗る電話やSMSの場合は？</span>
+            <button id="btn-check-to-scam" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-bold transition-colors">
+              詐欺チェッカーで診断する →
+            </button>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-2.5" id="checklist-items"></div>
+
+          <div class="flex justify-end">
+            <button id="btn-reset-check" type="button" class="text-xs font-bold text-slate-500 hover:text-slate-800 underline">チェックをすべてクリア</button>
+          </div>
+        </div>
+
+        <!-- Right: Risk Score + Structured Survey -->
+        <div class="lg:col-span-5 space-y-5">
+          <!-- Score Card -->
+          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-slate-500">注意度スコア</span>
+              <span id="risk-badge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">確認中</span>
+            </div>
+            <div class="flex items-baseline gap-2 mb-3">
+              <span id="risk-score" class="text-4xl font-extrabold text-slate-900">0</span>
+              <span class="text-sm font-bold text-slate-400">/ 100点</span>
+            </div>
+            <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden mb-4">
+              <div id="risk-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%;"></div>
+            </div>
+            <div id="risk-advice" class="text-xs text-slate-700 leading-relaxed bg-slate-50 rounded-lg p-3 border border-slate-200"></div>
+          </div>
+
+          <!-- Structured Anonymous Survey (No Free-Text to Prevent Defamation) -->
+          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-extrabold text-slate-900">選択式・体験メモ記録（自由記述なし）</h3>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">端末内保存</span>
+            </div>
+            <p class="text-[11px] text-slate-500 leading-relaxed">
+              誹謗中傷リスクを防ぐため、自由記述は設けず選択項目のみで勧誘傾向を記録・集計できます（この端末のブラウザ内にのみ保存されます）。
+            </p>
+            <form id="survey-form" class="space-y-3">
+              <div>
+                <label for="sv-channel" class="block text-xs font-bold text-slate-700 mb-1">勧誘されたきっかけ</label>
+                <select id="sv-channel" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white">
+                  <option value="SNS・DM">SNS・DM</option>
+                  <option value="マッチングアプリ">マッチングアプリ</option>
+                  <option value="知人・友人・職場">知人・友人・職場</option>
+                  <option value="電話・訪問">電話・訪問</option>
+                  <option value="ネット広告・LINE">ネット広告・LINE</option>
+                </select>
+              </div>
+              <div>
+                <label for="sv-cost" class="block text-xs font-bold text-slate-700 mb-1">提示された初期費用帯</label>
+                <select id="sv-cost" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 bg-white">
+                  <option value="5万円未満">5万円未満</option>
+                  <option value="5万〜20万円">5万〜20万円</option>
+                  <option value="20万〜50万円">20万〜50万円</option>
+                  <option value="50万円以上">50万円以上</option>
+                </select>
+              </div>
+              <button type="submit" class="w-full py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors">
+                自分の体験ログを記録する
+              </button>
+            </form>
+
+            <div class="pt-3 border-t border-slate-100">
+              <div class="flex items-center justify-between mb-2">
+                <span id="survey-total-lbl" class="text-xs font-bold text-slate-700">記録件数：0件</span>
+                <button id="btn-clear-survey" type="button" class="text-[11px] text-slate-400 hover:text-rose-600 underline">記録を初期化</button>
+              </div>
+              <div class="relative h-44 w-full">
+                <canvas id="survey-chart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-10">
+    <div class="max-w-6xl mx-auto px-4 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-500">
+      <div class="space-y-1">
+        <div class="font-bold text-slate-700">勧誘＆詐欺チェックNAVI（リ研工業 総合防御版）</div>
+        <p>掲載情報は消費者庁・警察庁等公的機関の公表資料に基づきます。最新の状況は必ず各公的機関および事業者の公式発表をご確認ください。</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-3 shrink-0">
+        <a href="https://www.npa.go.jp/bureau/safetylife/sos47/" target="_blank" rel="noopener noreferrer" class="hover:text-blue-600 underline">警察庁 SOS47</a>
+        <a href="https://www.kokusen.go.jp/map/" target="_blank" rel="noopener noreferrer" class="hover:text-blue-600 underline">全国の消費生活センター</a>
+        <a href="https://www.no-trouble.caa.go.jp/" target="_blank" rel="noopener noreferrer" class="hover:text-blue-600 underline">特定商取引法ガイド</a>
+        <button id="btn-footer-contact" type="button" class="hover:text-blue-600 underline font-semibold text-slate-700">情報訂正・削除依頼窓口</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Contact / Correction Modal -->
+  <div id="modal-contact" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-xl border border-slate-200">
+      <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="modal-title" class="text-base font-extrabold text-slate-900">運営方針・情報訂正リクエスト窓口</h3>
+        <button id="btn-close-modal" type="button" aria-label="閉じる" class="text-slate-400 hover:text-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4 text-xs text-slate-700">
+        <div class="bg-slate-50 rounded-lg p-3 border border-slate-200 space-y-1.5 leading-relaxed">
+          <div class="font-bold text-slate-900">運営ポリシー（公益性・真実性原則）</div>
+          <p>1. 実名掲載は消費者庁・経済産業局・都道府県等の公的公表事実および公開規約に限定しています。</p>
+          <p>2. 料金体系の改定・処分期間満了・記載誤り等がある場合は、下記フォームより訂正依頼文を作成し運営者へご連絡ください。</p>
+        </div>
+
+        <form id="correction-form" class="space-y-3">
+          <div>
+            <label for="cf-company" class="block font-bold text-slate-700 mb-1">対象事業者名・項目 <span class="text-rose-600">*</span></label>
+            <input id="cf-company" type="text" required placeholder="例：〇〇株式会社の更新料表記"
+                   class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="cf-detail" class="block font-bold text-slate-700 mb-1">訂正・削除を求める内容 <span class="text-rose-600">*</span></label>
+            <textarea id="cf-detail" rows="3" required placeholder="事実と異なる箇所と、正確な記載内容をご記入ください。"
+                      class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
+          </div>
+          <div>
+            <label for="cf-url" class="block font-bold text-slate-700 mb-1">根拠となる公式URL（任意）</label>
+            <input id="cf-url" type="url" placeholder="https://example.co.jp/..."
+                   class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          </div>
+          <div class="flex items-center justify-end gap-2 pt-2">
+            <button id="btn-cancel-modal" type="button" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">キャンセル</button>
+            <button type="submit" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 font-bold text-white">訂正依頼文を作成してコピー</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-bold px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 transition-all duration-300 toast-exit" role="status" aria-live="polite">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toast-msg">コピーしました</span>
+  </div>
+
+  <script>
+    // ==================== VERIFIED OFFICIAL PUBLIC DATA ====================
+    const PUBLIC_RECORDS = [
+      {
+        id: 'amway',
+        name: '日本アムウェイ合同会社',
+        category: '連鎖販売取引',
+        date: '2022年10月14日公表（10月13日処分）',
+        authority: '消費者庁',
+        action: '取引等停止命令（6か月）及び指示',
+        products: '健康食品及び化粧品等を含む家庭用日用品等',
+        violations: '氏名等の明示義務違反（統括者の名称及び勧誘目的の不明示）、勧誘目的を告げずに誘引等（特定商取引法）',
+        officialTerms: '公式確認ページ記載：ABO登録料不要／資格更新料 年3,780円（自動更新）／会員価格は標準小売価格の約20〜25%オフ／100%現金返済保証制度（製品により30日以内または1年以内）／学生・公務員はABO登録不可。',
+        sources: [
+          { label: '消費者庁 公表資料', url: 'https://www.caa.go.jp/notice/entry/030531/' },
+          { label: '公式確認ページ (amwaylive)', url: 'https://www.amwaylive.com/psl/amway_business.html' }
+        ],
+        tacticId: 'tactic-mlm',
+        preset: 'mlm'
+      },
+      {
+        id: 'seed',
+        name: '株式会社SEED（本店所在地：東京都墨田区）',
+        category: '連鎖販売取引',
+        date: '2025年3月4日公表（3月3日処分）',
+        authority: '中部経済産業局（消費者庁長官権限委任）',
+        action: '取引等停止命令（18か月：2025年3月4日〜2026年9月3日）・指示・代表取締役への業務禁止命令（18か月）',
+        products: '化粧品及び健康食品',
+        violations: '特定商取引法第39条第1項等に基づく連鎖販売取引の一部等停止命令および再発防止策・コンプライアンス体制構築の指示',
+        officialTerms: '※同名の別法人と混同しないよう本店所在地（東京都墨田区）をご確認ください。',
+        sources: [
+          { label: '消費者庁 公表資料', url: 'https://www.caa.go.jp/notice/entry/041314/' }
+        ],
+        tacticId: 'tactic-mlm',
+        preset: 'mlm'
+      },
+      {
+        id: 'jstyle',
+        name: '株式会社Jstyle',
+        category: '電話勧誘販売',
+        subCategory: '訪問販売',
+        date: '2026年10月28日処分',
+        authority: '消費者庁（国）',
+        action: '業務停止命令（3か月：2026年10月28日〜2027年1月27日）及び指示',
+        products: '留学手続の代行、英会話教室 等',
+        violations: '目的を隠匿しての勧誘、契約書面の交付義務違反等（訪問販売および電話勧誘販売に関する特定商取引法違反）',
+        officialTerms: '※類似する名称の別会社と間違えないよう会社所在地等もご確認ください。',
+        sources: [
+          { label: '消費者庁 公表資料', url: 'https://www.caa.go.jp/notice/entry/047747/' }
+        ],
+        tacticId: 'tactic-visit',
+        preset: 'school'
+      },
+      {
+        id: 'nihon-energy',
+        name: '株式会社日本エナジー',
+        category: '訪問販売',
+        date: '2026年3月31日処分',
+        authority: '東京都（都道府県）',
+        action: '業務停止命令（3か月）',
+        products: 'ガス給湯器交換工事等',
+        violations: '勧誘目的不明示、契約書面記載不備、不実告知（解除関連）',
+        officialTerms: '特定商取引法ガイド「2025年度の執行状況」掲載事例。',
+        sources: [
+          { label: '特定商取引法ガイド 2025年度執行状況', url: 'https://www.no-trouble.caa.go.jp/action/result_1year.html' }
+        ],
+        tacticId: 'tactic-visit',
+        preset: 'school'
+      },
+      {
+        id: 'support-manual',
+        name: '株式会社サポート及び個人事業主5名（副業マニュアル事案）',
+        category: '副業・注意喚起',
+        date: '2022年4月13日公表',
+        authority: '消費者庁',
+        action: '消費者安全法第38条第1項に基づく注意喚起公表',
+        products: '「副業」の「マニュアル」（情報商材）',
+        violations: '「誰でも1日当たり数万円を稼ぐことができる」等のLINE勧誘による不実告知および断定的判断の提供（実際のマニュアル内容は勧誘時の説明と相違）',
+        officialTerms: '検索広告→ランキングサイト→LINE誘導という典型的な副業マニュアル勧誘の公表事例。',
+        sources: [
+          { label: '消費者庁 注意喚起ページ', url: 'https://www.caa.go.jp/notice/entry/028350' }
+        ],
+        tacticId: 'tactic-sidejob',
+        preset: 'sub'
+      }
+    ];
+
+    // 詐欺チェッカー連携：2026年最新手口4選
+    const SCAM_LATEST_TRENDS = [
+      {
+        tag: 'いま最警戒',
+        tagColor: 'bg-red-600 text-white',
+        title: '① ニセ警察詐欺（国際電話・偽サイト）',
+        phrase: '「あなたの口座が犯罪に使われた」「逮捕される」「警察のサイトで逮捕状を確認して」',
+        truth: '警察が「＋1」「＋44」などの国際電話で連絡したり、サイトやビデオ通話で逮捕状を見せたり、資産保護のためにお金を振り込ませることは絶対にありません。警察署番号（末尾0110）を偽装表示する手口も確認されています。',
+        sourceTitle: '警察庁 SOS47 / 政府広報オンライン',
+        sourceUrl: 'https://www.gov-online.go.jp/article/202610/entry-11718.html'
+      },
+      {
+        tag: '被害額No.1',
+        tagColor: 'bg-orange-600 text-white',
+        title: '② 有名人・大手企業を名乗るSNS投資詐欺',
+        phrase: '「必ず儲かる投資グループ」「出金するために保証金や税金を振り込んで」',
+        truth: 'SNS広告やLINEグループで儲かっているように見せかけ、出金の段になって「手数料・税金・保証金」名目で何度も振込を要求します。2026年上半期の1件平均被害額は1,362.5万円にのぼります。',
+        sourceTitle: '警察庁 SNS型投資詐欺',
+        sourceUrl: 'https://www.npa.go.jp/bureau/safetylife/sos47/case/sns-romance/investment/'
+      },
+      {
+        tag: 'ATM誘導',
+        tagColor: 'bg-amber-600 text-white',
+        title: '③ 役所・大手を名乗る「還付金詐欺」',
+        phrase: '「医療費・税金が戻ります」「今日が期限なのでATMで手続きしてください」',
+        truth: 'ATMを操作してお金が戻ってくることは絶対にありません。電話で指示されるまま操作すると、自分の口座から犯人の口座へお金を送金させられます。',
+        sourceTitle: '政府広報オンライン',
+        sourceUrl: 'https://www.gov-online.go.jp/article/202610/entry-11721.html'
+      },
+      {
+        tag: '偽SMS・アプリ',
+        tagColor: 'bg-purple-700 text-white',
+        title: '④ 警察・大手銀行を装う偽サイト・偽アプリ誘導',
+        phrase: '「SMSのリンクから警察庁推奨アプリを入れて」「口座確認のためURLを開いて」',
+        truth: '本物そっくりの偽警察サイトや、警察庁推奨アプリの偽サイトへSMSで誘導する手口が注意喚起されています。届いたリンクは開かず、公式ページから確認してください。',
+        sourceTitle: 'Impress Watch（2026年11月）',
+        sourceUrl: 'https://internet.watch.impress.co.jp/docs/column/dlis/2157108.html'
+      }
+    ];
+
+    const SCAM_QUESTIONS = [
+      {
+        id: 'channel',
+        text: 'どこから連絡がきましたか？',
+        options: [
+          { value: 'phone_official', label: '📞 電話（「＋」の番号、警察・役所・銀行を名乗る）' },
+          { value: 'sms_web', label: '📱 スマホのショートメール・Web画面（大手企業や警察のURL付き）' },
+          { value: 'sns_invest', label: '💬 SNSやLINEのグループ（有名人や投資の先生を名乗る）' },
+          { value: 'family', label: '🏠 家族や親戚を名乗る電話（「電話番号が変わった」など）' }
+        ]
+      },
+      {
+        id: 'claim',
+        text: '相手は何と言っていますか？',
+        options: [
+          { value: 'arrest', label: '🚨 「口座が犯罪に使われた」「逮捕される」「資産を保護する」' },
+          { value: 'refund', label: '💰 「税金や医療費が戻る」「未払い料金がある」' },
+          { value: 'profit', label: '📈 「絶対に儲かる」「利益を出すために手数料・税金が必要」' },
+          { value: 'urgent', label: '💦 「急にお金が必要になった」「今日中に払わないと大変」' }
+        ]
+      },
+      {
+        id: 'action',
+        text: 'いま、何を求められていますか？',
+        options: [
+          { value: 'transfer', label: '🏦 指定された口座にお金を振り込む・ATMへ行く' },
+          { value: 'video_url', label: '🪪 ビデオ通話やURL先で「逮捕状」「警察手帳」「アプリ」を見る' },
+          { value: 'card_pin', label: '💳 キャッシュカードや暗証番号・現金を家で渡す' },
+          { value: 'unsure', label: '❓ まだ指示はないが、話が怪しくて不安' }
+        ]
+      }
+    ];
+
+    const TACTICS_DATA = [
+      {
+        id: 'tactic-mlm',
+        title: '連鎖販売取引（マルチ商法型）',
+        coolingOff: '20日間',
+        badgeColor: 'bg-emerald-100 text-emerald-800',
+        phrases: [
+          '「すごい人を紹介したい」「カフェで話そう」（勧誘目的を告げずに呼び出す）',
+          '「権利収入・ボーナスが得られる」「普段使う日用品を変えるだけ」',
+          '「まずは商品を使ってみないと良さがわからない」'
+        ],
+        mechanism: '個人を販売員として勧誘し、さらに次の販売員を紹介させることで組織を拡大する取引。初期登録料が無料〜数千円と低く見えても、実績維持のための定期購入・高額家電やサプリの購入・セミナー参加費や交際費が積み上がりやすい構造です。',
+        lawPoint: '特定商取引法により、勧誘開始前の「統括者名・勧誘目的・商品名」の明示義務（法第33条の2）、概要書面・契約書面の交付義務、20日間のクーリング・オフが定められています。'
+      },
+      {
+        id: 'tactic-sidejob',
+        title: 'SNS・LINE副業マニュアル型（情報商材・業務提供誘引）',
+        coolingOff: '条件により8日または20日間',
+        badgeColor: 'bg-amber-100 text-amber-800',
+        phrases: [
+          '「1日数分の簡単なコピペ作業だけで1日数万円」',
+          '「まずは数千円のマニュアルから」（購入後に高額サポートプランを電話勧誘）',
+          '「今日中に申し込めば初期費用を割引」'
+        ],
+        mechanism: '検索広告やSNSからLINEへ誘導し、安価なマニュアルを購入させた後、電話説明会で数十万〜百万円超の高額サポート契約（アップセル）へ誘導するケースが消費者庁から注意喚起されています。',
+        lawPoint: '「必ず稼げる」等の断定的判断の提供や不実告知は禁止。電話勧誘販売に該当すれば8日間、業務提供誘引販売取引に該当すれば20日間のクーリング・オフ対象となります。'
+      },
+      {
+        id: 'tactic-visit',
+        title: 'アポイントメント・訪問・電話勧誘型（スクール・設備工事等）',
+        coolingOff: '8日間',
+        badgeColor: 'bg-blue-100 text-blue-800',
+        phrases: [
+          '「無料相談・無料点検」と称して自宅や事務所・個室へ誘導',
+          '「今すぐ契約しないと枠が埋まる／工事しないと危険」と急かす',
+          '契約書面を渡さない、またはクーリング・オフできないと誤認させる'
+        ],
+        mechanism: '本来の販売目的を隠して対面や電話の場を作り、長時間拘束や不安を煽る説明で即決を迫る手口。留学代行・英会話教室・住宅設備交換工事などで行政処分事例が公表されています。',
+        lawPoint: '勧誘目的の明示義務、不実告知の禁止、契約書面の交付義務があり、法定書面受領から8日間は無条件でクーリング・オフ可能です（書面不備や妨害がある場合は期間が進行しません）。'
+      },
+      {
+        id: 'tactic-invest',
+        title: '投資・FX自動売買ツール勧誘型（SNS・マッチングアプリ起点）',
+        coolingOff: '8日または20日間（取引形態による）',
+        badgeColor: 'bg-purple-100 text-purple-800',
+        phrases: [
+          'マッチングアプリやSNSで親しくなった後、オンライン会議や個室へ誘う',
+          '「知識や経験がなくても自動売買ツールで稼げる」',
+          '「消費者金融や学生ローンで借りてもすぐ返せる」'
+        ],
+        mechanism: '消費者庁の事務局説明資料でも、投資経験のない学生らに対し目的を告げずにオンライン会議へ誘い込み、FX自動売買ツール利用契約を結ばせる不適合勧誘事例が挙げられています。',
+        lawPoint: '借入れを勧められた時点で即座に契約を中止し、消費生活センター（188）へ相談してください。無登録の金融商品取引業者の可能性もあるため金融庁の登録一覧も確認が必要です。'
+      }
+    ];
+
+    const CHECKLIST_ITEMS = [
+      { id: 'c1', weight: 15, text: '会う前や電話の最初に「会社名」と「勧誘目的であること」を明確に告げられなかった' },
+      { id: 'c2', weight: 15, text: '「誰でも簡単に稼げる」「必ず元が取れる」など断定的なトークがあった' },
+      { id: 'c3', weight: 15, text: '一般人が出入りしない個室・自宅・閉鎖空間や長時間拘束される状況で勧誘された' },
+      { id: 'c4', weight: 15, text: '「今すぐ契約しないと損」「今日だけの特別価格」と即決を急かされた' },
+      { id: 'c5', weight: 15, text: '消費者金融からの借入れ、クレジットカードのリボ払い・分割払いを勧められた' },
+      { id: 'c6', weight: 10, text: '契約前に「概要書面」や「契約書面（料金・解約条件明記）」が渡されていない' },
+      { id: 'c7', weight: 10, text: '初期費用は安いが、後から高額なサポート費・定期購入・セミナー代がかかると感じた' },
+      { id: 'c8', weight: 5, text: '「家族や友人にはまだ言わない方がいい」と口止めされた' }
+    ];
+
+    const CALC_PRESETS = {
+      mlm: { initial: 120000, monthly: 15000, annual: 3780, extra: 8000, months: 12, income: 3000 },
+      school: { initial: 450000, monthly: 12000, annual: 0, extra: 5000, months: 12, income: 10000 },
+      sub: { initial: 19800, monthly: 29800, annual: 0, extra: 3000, months: 12, income: 5000 },
+      reset: { initial: 0, monthly: 0, annual: 0, extra: 0, months: 12, income: 0 }
+    };
+
+    // ==================== STATE ====================
+    let state = {
+      activeTab: 'db',
+      searchQuery: '',
+      selectedCategory: 'all',
+      checkedIds: new Set(),
+      surveyLogs: [],
+      // 詐欺チェッカー連携状態
+      largeFont: false,
+      autoSpeak: false,
+      scamStep: 0,
+      scamAnswers: {},
+      lastScamResultText: ''
+    };
+
+    let costChart = null;
+    let surveyChart = null;
+    let toastTimer = null;
+
+    // ==================== HELPERS ====================
+    function formatYen(val) {
+      const n = Number.isFinite(val) ? Math.round(val) : 0;
+      return '¥' + n.toLocaleString('ja-JP');
+    }
+
+    function speakText(text) {
+      try {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const utt = new SpeechSynthesisUtterance(text);
+        utt.lang = 'ja-JP';
+        utt.rate = 0.92;
+        window.speechSynthesis.speak(utt);
+      } catch (e) {
+        // 非対応環境では無視
+      }
+    }
+
+    function updateAccessibilityControls() {
+      const root = document.getElementById('app-root');
+      const btnFont = document.getElementById('btn-font-toggle');
+      const btnSpeak = document.getElementById('btn-speak-toggle');
+      if (state.largeFont) {
+        root.classList.add('font-xl-mode');
+        btnFont.textContent = '文字：おおきめ';
+      } else {
+        root.classList.remove('font-xl-mode');
+        btnFont.textContent = '文字：ふつう';
+      }
+      btnSpeak.textContent = state.autoSpeak ? '音声：オン' : '音声：オフ';
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-msg');
+      if (!toast || !msgEl) return;
+      msgEl.textContent = msg;
+      toast.classList.remove('toast-exit');
+      toast.classList.add('toast-enter');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('toast-enter');
+        toast.classList.add('toast-exit');
+      }, 2800);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('クリップボードにコピーしました');
+        }).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('クリップボードにコピーしました');
+      } catch (e) {
+        showToast('コピーできませんでした');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function loadSurveyLogs() {
+      try {
+        const raw = localStorage.getItem('kanyu_check_survey_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) state.surveyLogs = parsed;
+        }
+      } catch (e) {
+        state.surveyLogs = [];
+      }
+    }
+
+    function saveSurveyLogs() {
+      try {
+        localStorage.setItem('kanyu_check_survey_v1', JSON.stringify(state.surveyLogs));
+      } catch (e) {}
+    }
+
+    function loadFamilyMemo() {
+      try {
+        const w = localStorage.getItem('riken_family_word');
+        const t = localStorage.getItem('riken_family_tel');
+        if (w) document.getElementById('input-family-word').value = w;
+        if (t) document.getElementById('input-family-tel').value = t;
+      } catch (e) {}
+    }
+
+    // ==================== TAB SWITCHING ====================
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const isActive = btn.dataset.tab === tabId;
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        btn.classList.toggle('border-blue-500', isActive);
+        btn.classList.toggle('border-transparent', !isActive);
+        if (btn.dataset.tab === 'scam') {
+          btn.classList.toggle('text-amber-200', isActive);
+          btn.classList.toggle('text-amber-300', !isActive);
+        } else {
+          btn.classList.toggle('text-white', isActive);
+          btn.classList.toggle('text-slate-400', !isActive);
+        }
+      });
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('active', panel.id === 'panel-' + tabId);
+      });
+      if (tabId === 'calc') updateCalculator();
+      if (tabId === 'check') renderSurveyChart();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== TAB 1: PUBLIC DB ====================
+    function renderDB() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const cat = state.selectedCategory;
+      const filtered = PUBLIC_RECORDS.filter(r => {
+        const matchCat = cat === 'all' || r.category === cat || r.subCategory === cat;
+        const hay = [r.name, r.category, r.subCategory || '', r.products, r.violations, r.authority, r.officialTerms].join(' ').toLowerCase();
+        const matchQ = !q || hay.includes(q);
+        return matchCat && matchQ;
+      });
+
+      const countEl = document.getElementById('db-count');
+      countEl.textContent = `表示件数：${filtered.length}件 / 全${PUBLIC_RECORDS.length}件（公的公表事例）`;
+
+      const listEl = document.getElementById('db-list');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="md:col-span-2 bg-white rounded-xl border border-slate-200 p-8 text-center space-y-3">
+            <p class="text-sm font-bold text-slate-700">該当する登録事例が見つかりませんでした。</p>
+            <p class="text-xs text-slate-500">消費者庁の公式検索サイトでは、国および都道府県の直近5年分の行政処分事例を全件検索できます。</p>
+            <a href="https://www.no-trouble.caa.go.jp/search/" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-600 text-white text-xs font-bold hover:bg-blue-700">
+              特定商取引法ガイドで検索する
+            </a>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(r => `
+        <article class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-4 hover:border-blue-300 transition-colors">
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-900 text-white">${r.category}</span>
+                ${r.subCategory ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700">${r.subCategory}</span>` : ''}
+              </div>
+              <span class="text-[11px] font-semibold text-slate-500">${r.date}</span>
+            </div>
+
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">${r.name}</h3>
+              <p class="text-xs text-slate-500 mt-0.5">処分・公表機関：${r.authority}</p>
+            </div>
+
+            <div class="bg-rose-50 border border-rose-100 rounded-lg p-2.5 text-xs">
+              <div class="font-bold text-rose-900 mb-0.5">公表された処分・措置内容</div>
+              <div class="text-rose-800">${r.action}</div>
+            </div>
+
+            <dl class="text-xs space-y-2 text-slate-700">
+              <div>
+                <dt class="font-bold text-slate-500">取扱商品・役務</dt>
+                <dd class="mt-0.5">${r.products}</dd>
+              </div>
+              <div>
+                <dt class="font-bold text-slate-500">公表された違反・事案概要</dt>
+                <dd class="mt-0.5 leading-relaxed">${r.violations}</dd>
+              </div>
+              <div class="bg-slate-50 rounded-lg p-2.5 border border-slate-100">
+                <dt class="font-bold text-slate-600 mb-0.5">公開規約・補足メモ</dt>
+                <dd class="text-slate-600 leading-relaxed">${r.officialTerms}</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 space-y-2.5">
+            <div class="flex flex-wrap gap-2">
+              ${r.sources.map(s => `
+                <a href="${s.url}" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:underline">
+                  <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                  <span>${s.label}</span>
+                </a>
+              `).join('')}
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-jump-tactic="${r.tacticId}"
+                      class="jump-tactic-btn flex-1 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-colors">
+                該当業態の手口を見る
+              </button>
+              <button type="button" data-jump-preset="${r.preset}"
+                      class="jump-calc-btn flex-1 px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition-colors">
+                費用を試算する
+              </button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ==================== TAB 2: SCAM CHECKER ====================
+    function renderScamQuiz() {
+      const quizContainer = document.getElementById('quiz-container');
+      const resultContainer = document.getElementById('result-container');
+      resultContainer.classList.add('hidden');
+      quizContainer.classList.remove('hidden');
+
+      const q = SCAM_QUESTIONS[state.scamStep];
+      document.getElementById('quiz-step-badge').textContent = `質問 ${state.scamStep + 1} / ${SCAM_QUESTIONS.length}`;
+      document.getElementById('quiz-question').textContent = q.text;
+      document.getElementById('quiz-back-wrap').classList.toggle('hidden', state.scamStep === 0);
+
+      const optionsEl = document.getElementById('quiz-options');
+      optionsEl.innerHTML = '';
+      q.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'scam-choice-btn w-full text-left px-4 py-3.5 rounded-xl border-2 border-blue-200 bg-blue-50 hover:bg-blue-100 hover:border-blue-500 font-bold text-slate-900 text-sm sm:text-base cursor-pointer';
+        btn.textContent = opt.label;
+        btn.addEventListener('click', () => {
+          state.scamAnswers[q.id] = opt.value;
+          if (state.scamStep < SCAM_QUESTIONS.length - 1) {
+            state.scamStep += 1;
+            renderScamQuiz();
+          } else {
+            evaluateScamResult();
+          }
+        });
+        optionsEl.appendChild(btn);
+      });
+
+      if (state.autoSpeak) speakText(q.text);
+    }
+
+    function evaluateScamResult() {
+      const ch = state.scamAnswers.channel;
+      const cl = state.scamAnswers.claim;
+      const ac = state.scamAnswers.action;
+
+      let res = {
+        level: 'high',
+        badge: '危険度：非常に高い（すぐ中断）',
+        title: 'ただちに電話を切るか、連絡を無視してください！',
+        patternName: '2026年急増中の「なりすまし・特殊詐欺」の特徴に一致します',
+        summary: '相手は公的機関や大手企業・家族のフリをして不安をあおり、お金や個人情報を奪おうとしています。相手が教えてきた番号やURLには絶対に連絡しないでください。',
+        donts: [
+          '言われた通りの口座へお金を振り込まない',
+          '届いたURLを開いたり、アプリを入れない',
+          'キャッシュカードや暗証番号を誰にも教えない・渡さない'
+        ],
+        dos: [
+          '今すぐ電話を切り、自分で調べた公式番号へかけ直す',
+          '警察相談専用窓口「#9110」または家族に相談する'
+        ],
+        sourceLabel: '警察庁 SOS47 特殊詐欺対策ページを見る ↗',
+        sourceUrl: 'https://www.npa.go.jp/bureau/safetylife/sos47/'
+      };
+
+      if (cl === 'arrest' || ac === 'video_url' || (ch === 'phone_official' && cl !== 'refund')) {
+        res.patternName = '【ニセ警察詐欺】警察官や検察官を名乗る最新の手口';
+        res.summary = '2026年に被害額が500億円を超えている「ニセ警察詐欺」です。「＋1」などの国際電話や偽装された警察番号からかけ、「口座が犯罪に使われた」「逮捕される」「サイトで逮捕状を見て」と脅して資産保護名目で振り込ませます。警察が電話やビデオ通話で送金を求めることは絶対にありません。';
+        res.sourceLabel = '政府広報オンライン：ニセ警察詐欺の解説を見る ↗';
+        res.sourceUrl = 'https://www.gov-online.go.jp/article/202610/entry-11718.html';
+      } else if (ch === 'sns_invest' || cl === 'profit') {
+        res.patternName = '【SNS型投資詐欺】有名人や先生を名乗る投資グループ';
+        res.summary = '2026年上半期で被害額797.9億円（1件平均1,362.5万円）と最大の被害が出ている手口です。偽の利益画面を見せて信用させ、出金しようとすると「保証金」「税金」「手数料」を次々と振り込ませます。';
+        res.sourceLabel = '警察庁：SNS型投資詐欺の解説を見る ↗';
+        res.sourceUrl = 'https://www.npa.go.jp/bureau/safetylife/sos47/case/sns-romance/investment/';
+      } else if (cl === 'refund' && ac === 'transfer') {
+        res.patternName = '【還付金詐欺】役所・大手を名乗るATM誘導';
+        res.summary = '「税金や医療費が戻る」と言ってATMへ誘導し、電話口で指示を出しながら犯人の口座へ振り込ませる詐欺です。ATMの操作でお金が戻ってくることは絶対にありません。';
+        res.sourceLabel = '政府広報オンライン：還付金詐欺の解説を見る ↗';
+        res.sourceUrl = 'https://www.gov-online.go.jp/article/202610/entry-11721.html';
+      } else if (ch === 'sms_web') {
+        res.patternName = '【偽サイト・偽SMS詐欺】警察や大手銀行そっくりの偽ページ誘導';
+        res.summary = 'ショートメールで「警察庁推奨アプリ」や「大手銀行・宅配の確認」のURLを送り、偽サイトへ誘導して個人情報や不正送金を狙う手口です。SMSのリンクからは絶対に開かないでください。';
+        res.sourceLabel = 'Impress Watch：偽の警察サイトの注意喚起を見る ↗';
+        res.sourceUrl = 'https://internet.watch.impress.co.jp/docs/column/dlis/2157108.html';
+      } else if (ch === 'family') {
+        res.patternName = '【オレオレ詐欺（家族なりすまし）】電話番号変更・緊急送金';
+        res.summary = '「携帯の番号が変わった」「今日中にお金が必要」と焦らせるのが特徴です。元の電話番号へこちらからかけ直すか、「家族の合言葉」を確認するまで絶対にお金を動かさないでください。';
+      } else if (ac === 'unsure') {
+        res.level = 'medium';
+        res.badge = '危険度：注意（必ず確認を）';
+        res.title = 'お金の話が出る前に、いったん電話・画面を閉じてください';
+        res.summary = 'まだ具体的な指示がなくても、相手が焦らせたり「誰にも言わないで」と口止めする場合は詐欺の可能性が高いです。一人で判断せず家族や「#9110」に確認しましょう。';
+      }
+
+      const quizContainer = document.getElementById('quiz-container');
+      const resultContainer = document.getElementById('result-container');
+      const resultBadge = document.getElementById('result-badge');
+      const resultTitle = document.getElementById('result-title');
+
+      quizContainer.classList.add('hidden');
+      resultContainer.classList.remove('hidden');
+
+      if (res.level === 'high') {
+        resultContainer.className = 'rounded-2xl border-4 border-red-600 bg-red-50 p-5 sm:p-6 shadow-md space-y-5';
+        resultBadge.className = 'inline-block px-3.5 py-1 rounded-full text-sm font-black bg-red-600 text-white';
+        resultTitle.className = 'text-xl sm:text-2xl font-black mt-2 text-red-900';
+      } else {
+        resultContainer.className = 'rounded-2xl border-4 border-amber-500 bg-amber-50 p-5 sm:p-6 shadow-md space-y-5';
+        resultBadge.className = 'inline-block px-3.5 py-1 rounded-full text-sm font-black bg-amber-500 text-white';
+        resultTitle.className = 'text-xl sm:text-2xl font-black mt-2 text-amber-950';
+      }
+
+      resultBadge.textContent = res.badge;
+      resultTitle.textContent = res.title;
+      document.getElementById('result-pattern-name').textContent = res.patternName;
+      document.getElementById('result-summary').textContent = res.summary;
+
+      const dontsEl = document.getElementById('result-donts');
+      dontsEl.innerHTML = res.donts.map(d => `<li>${d}</li>`).join('');
+      const dosEl = document.getElementById('result-dos');
+      dosEl.innerHTML = res.dos.map(d => `<li>${d}</li>`).join('');
+
+      const linkEl = document.getElementById('result-source-link');
+      linkEl.textContent = res.sourceLabel;
+      linkEl.href = res.sourceUrl;
+
+      state.lastScamResultText = `${res.badge}。${res.title}。${res.patternName}。${res.summary}`;
+      if (state.autoSpeak) speakText(state.lastScamResultText);
+    }
+
+    function resetScamQuiz() {
+      state.scamStep = 0;
+      state.scamAnswers = {};
+      renderScamQuiz();
+    }
+
+    // ==================== TAB 3: TACTICS ====================
+    function renderScamTrends() {
+      const container = document.getElementById('scam-trends-list');
+      container.innerHTML = SCAM_LATEST_TRENDS.map(t => `
+        <article class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex flex-col justify-between gap-3">
+          <div class="space-y-2.5">
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-black ${t.tagColor}">${t.tag}</span>
+            <h4 class="text-sm sm:text-base font-extrabold text-slate-900">${t.title}</h4>
+            <div class="bg-rose-50 border border-rose-200 rounded-lg p-2.5">
+              <p class="text-[11px] font-bold text-rose-800">▼ 犯人の決まり文句</p>
+              <p class="text-xs sm:text-sm font-bold text-rose-950 mt-0.5">${t.phrase}</p>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${t.truth}</p>
+          </div>
+          <div class="pt-2 border-t border-slate-100">
+            <a href="${t.sourceUrl}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-blue-700 underline hover:text-blue-500">
+              出典：${t.sourceTitle} ↗
+            </a>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function renderTactics() {
+      const container = document.getElementById('tactics-list');
+      container.innerHTML = TACTICS_DATA.map(t => `
+        <article id="${t.id}" class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">${t.title}</h3>
+            <span class="px-3 py-1 rounded-full text-xs font-extrabold ${t.badgeColor}">クーリング・オフ目安：${t.coolingOff}</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+            <div class="bg-slate-50 rounded-lg p-3.5 border border-slate-200">
+              <div class="font-extrabold text-slate-900 mb-2 flex items-center gap-1.5">
+                <i data-lucide="message-square-warning" class="w-4 h-4 text-amber-600"></i>
+                よくある誘い文句・導入パターン
+              </div>
+              <ul class="space-y-1.5 text-slate-700 list-disc pl-4 leading-relaxed">
+                ${t.phrases.map(p => `<li>${p}</li>`).join('')}
+              </ul>
+            </div>
+
+            <div class="space-y-3">
+              <div>
+                <div class="font-extrabold text-slate-900 mb-1">仕組みと費用の注意点</div>
+                <p class="text-slate-700 leading-relaxed">${t.mechanism}</p>
+              </div>
+              <div class="bg-blue-50 rounded-lg p-3 border border-blue-100">
+                <div class="font-extrabold text-blue-900 mb-1">特定商取引法・公的ルールのポイント</div>
+                <p class="text-blue-800 leading-relaxed text-xs">${t.lawPoint}</p>
+              </div>
+            </div>
+          </div>
+        </article>
+      `).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ==================== TAB 4: COST CALCULATOR ====================
+    function getNumVal(id) {
+      const el = document.getElementById(id);
+      const v = parseFloat(el ? el.value : '0');
+      return Number.isFinite(v) && v >= 0 ? v : 0;
+    }
+
+    function updateCalculator() {
+      const initial = getNumVal('in-initial');
+      const monthly = getNumVal('in-monthly');
+      const annual = getNumVal('in-annual');
+      const extra = getNumVal('in-extra');
+      const months = Math.max(1, Math.min(36, Math.round(getNumVal('in-months'))));
+      const income = getNumVal('in-income');
+
+      document.getElementById('lbl-initial').textContent = formatYen(initial);
+      document.getElementById('lbl-monthly').textContent = formatYen(monthly) + '/月';
+      document.getElementById('lbl-annual').textContent = formatYen(annual) + '/年';
+      document.getElementById('lbl-extra').textContent = formatYen(extra) + '/月';
+      document.getElementById('lbl-months').textContent = `${months}か月`;
+      document.getElementById('lbl-income').textContent = formatYen(income) + '/月';
+
+      const labels = [];
+      const cumCostSeries = [];
+      const cumIncomeSeries = [];
+      let totalAnnualPaid = 0;
+
+      for (let m = 1; m <= months; m++) {
+        labels.push(`${m}か月`);
+        const renewals = Math.floor(m / 12);
+        const c = initial + (monthly + extra) * m + annual * renewals;
+        const inc = income * m;
+        cumCostSeries.push(c);
+        cumIncomeSeries.push(inc);
+        if (m === months) totalAnnualPaid = annual * renewals;
+      }
+
+      const totalRecurring = monthly * months;
+      const totalExtra = extra * months;
+      const totalCost = initial + totalRecurring + totalAnnualPaid + totalExtra;
+      const totalIncome = income * months;
+      const netBalance = totalIncome - totalCost;
+      const monthlyAvg = totalCost / months;
+
+      const netMonthlyMargin = income - (monthly + extra + annual / 12);
+      let breakEvenText = '初期費用なし';
+      if (initial > 0) {
+        if (netMonthlyMargin > 0) {
+          const beMonths = Math.ceil(initial / netMonthlyMargin);
+          breakEvenText = `元を取る目安：約${beMonths}か月`;
+        } else {
+          breakEvenText = '回収不可（毎月の維持費が収益を上回っています）';
+        }
+      } else if (netMonthlyMargin < 0) {
+        breakEvenText = '毎月赤字が継続する試算';
+      } else {
+        breakEvenText = '初月から黒字・トントン';
+      }
+
+      document.getElementById('out-total-cost').textContent = formatYen(totalCost);
+      document.getElementById('out-monthly-avg').textContent = `月平均実質負担 ${formatYen(monthlyAvg)}`;
+
+      const netEl = document.getElementById('out-net-balance');
+      netEl.textContent = (netBalance >= 0 ? '+' : '') + formatYen(netBalance);
+      netEl.className = 'text-xl sm:text-2xl font-extrabold mt-1 ' + (netBalance >= 0 ? 'text-emerald-600' : 'text-rose-600');
+      document.getElementById('out-breakeven').textContent = breakEvenText;
+
+      document.getElementById('out-cost-breakdown').innerHTML = `
+        <div class="font-bold text-white mb-1">${months}か月間の支出内訳</div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-slate-300">
+          <div>初期費用：<span class="font-bold text-white">${formatYen(initial)}</span></div>
+          <div>月額・定期：<span class="font-bold text-white">${formatYen(totalRecurring)}</span></div>
+          <div>更新料計：<span class="font-bold text-white">${formatYen(totalAnnualPaid)}</span></div>
+          <div>隠れコスト：<span class="font-bold text-amber-300">${formatYen(totalExtra)}</span></div>
+        </div>
+      `;
+
+      const ctx = document.getElementById('cost-chart');
+      if (!ctx || typeof Chart === 'undefined') return;
+      if (costChart) {
+        costChart.data.labels = labels;
+        costChart.data.datasets[0].data = cumCostSeries;
+        costChart.data.datasets[1].data = cumIncomeSeries;
+        costChart.update();
+      } else {
+        costChart = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: '累計総支出（円）',
+                data: cumCostSeries,
+                borderColor: '#e11d48',
+                backgroundColor: 'rgba(225, 29, 72, 0.12)',
+                fill: true,
+                tension: 0.25,
+                borderWidth: 2.5
+              },
+              {
+                label: '累計想定収入（円）',
+                data: cumIncomeSeries,
+                borderColor: '#059669',
+                backgroundColor: 'rgba(5, 150, 105, 0.10)',
+                fill: true,
+                tension: 0.25,
+                borderWidth: 2.5
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { position: 'top', labels: { font: { size: 11 } } },
+              tooltip: {
+                callbacks: {
+                  label: c => `${c.dataset.label}: ${formatYen(c.parsed.y)}`
+                }
+              }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: {
+                  callback: v => '¥' + Number(v).toLocaleString('ja-JP'),
+                  font: { size: 10 }
+                }
+              },
+              x: { ticks: { maxTicksLimit: 8, font: { size: 10 } } }
+            }
+          }
+        });
+      }
+    }
+
+    function applyPreset(key) {
+      const p = CALC_PRESETS[key];
+      if (!p) return;
+      document.getElementById('in-initial').value = p.initial;
+      document.getElementById('in-monthly').value = p.monthly;
+      document.getElementById('in-annual').value = p.annual;
+      document.getElementById('in-extra').value = p.extra;
+      document.getElementById('in-months').value = p.months;
+      document.getElementById('in-income').value = p.income;
+      updateCalculator();
+    }
+
+    // ==================== TAB 5: CHECKLIST & SURVEY ====================
+    function renderChecklist() {
+      const container = document.getElementById('checklist-items');
+      container.innerHTML = CHECKLIST_ITEMS.map(item => `
+        <label class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer transition-colors">
+          <input type="checkbox" data-check-id="${item.id}" class="check-input mt-0.5 w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                 ${state.checkedIds.has(item.id) ? 'checked' : ''} />
+          <span class="text-xs sm:text-sm text-slate-800 leading-relaxed flex-1">${item.text}</span>
+          <span class="text-[11px] font-bold text-slate-400 shrink-0">+${item.weight}</span>
+        </label>
+      `).join('');
+      updateRiskScore();
+    }
+
+    function updateRiskScore() {
+      let score = 0;
+      CHECKLIST_ITEMS.forEach(item => {
+        if (state.checkedIds.has(item.id)) score += item.weight;
+      });
+      score = Math.min(100, score);
+
+      const scoreEl = document.getElementById('risk-score');
+      const barEl = document.getElementById('risk-bar');
+      const badgeEl = document.getElementById('risk-badge');
+      const adviceEl = document.getElementById('risk-advice');
+
+      scoreEl.textContent = String(score);
+      barEl.style.width = `${score}%`;
+
+      if (score === 0) {
+        barEl.className = 'h-full bg-emerald-500 transition-all duration-300';
+        badgeEl.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800';
+        badgeEl.textContent = '項目未選択';
+        adviceEl.textContent = '該当する項目にチェックを入れると、特定商取引法に基づく注意点と対処の目安が表示されます。';
+      } else if (score < 30) {
+        barEl.className = 'h-full bg-amber-500 transition-all duration-300';
+        badgeEl.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800';
+        badgeEl.textContent = '要確認レベル';
+        adviceEl.textContent = 'その場で即決せず、必ず契約書面（料金総額・解約条件・クーリング・オフ記載）を持ち帰って検討してください。実質費用シミュレーターで1年後の総額も確認しましょう。';
+      } else if (score < 60) {
+        barEl.className = 'h-full bg-orange-500 transition-all duration-300';
+        badgeEl.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-orange-100 text-orange-800';
+        badgeEl.textContent = '高リスク・要注意';
+        adviceEl.textContent = '特定商取引法上の問題行為に該当する要素が複数あります。契約前であればきっぱり断ることを強く推奨します。すでに契約済みの場合は、8日〜20日以内のクーリング・オフ期限を至急確認してください。';
+      } else {
+        barEl.className = 'h-full bg-rose-600 transition-all duration-300';
+        badgeEl.className = 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-rose-100 text-rose-800';
+        badgeEl.textContent = '極めて危険・即相談推奨';
+        adviceEl.textContent = '違法勧誘の疑いが非常に高い状態です。借入れや支払いは絶対に行わず、やり取りのLINE履歴・録音・書面を保存したうえで、消費者ホットライン「188（いやや！）」へ今すぐ相談してください。';
+      }
+    }
+
+    function renderSurveyChart() {
+      const total = state.surveyLogs.length;
+      document.getElementById('survey-total-lbl').textContent = `この端末での記録件数：${total}件`;
+
+      const channels = ['SNS・DM', 'マッチングアプリ', '知人・友人・職場', '電話・訪問', 'ネット広告・LINE'];
+      const counts = channels.map(ch => state.surveyLogs.filter(x => x.channel === ch).length);
+
+      const ctx = document.getElementById('survey-chart');
+      if (!ctx || typeof Chart === 'undefined') return;
+
+      if (surveyChart) {
+        surveyChart.data.datasets[0].data = counts;
+        surveyChart.update();
+      } else {
+        surveyChart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: channels,
+            datasets: [{
+              label: '記録件数',
+              data: counts,
+              backgroundColor: '#3b82f6',
+              borderRadius: 6
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { beginAtZero: true, ticks: { stepSize: 1, precision: 0, font: { size: 10 } } },
+              y: { ticks: { font: { size: 10 } } }
+            }
+          }
+        });
+      }
+    }
+
+    // ==================== MODAL ====================
+    function openModal() {
+      const m = document.getElementById('modal-contact');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeModal() {
+      const m = document.getElementById('modal-contact');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    // ==================== EVENT WIRING ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      loadSurveyLogs();
+      loadFamilyMemo();
+      updateAccessibilityControls();
+      renderDB();
+      renderScamQuiz();
+      renderScamTrends();
+      renderTactics();
+      renderChecklist();
+      updateCalculator();
+
+      // Accessibility toggles
+      document.getElementById('btn-font-toggle').addEventListener('click', () => {
+        state.largeFont = !state.largeFont;
+        updateAccessibilityControls();
+      });
+      document.getElementById('btn-speak-toggle').addEventListener('click', () => {
+        state.autoSpeak = !state.autoSpeak;
+        updateAccessibilityControls();
+        if (!state.autoSpeak) {
+          try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+        }
+      });
+
+      // Tabs
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Cross-module quick links
+      document.getElementById('btn-db-to-scam').addEventListener('click', () => switchTab('scam'));
+      document.getElementById('btn-check-to-scam').addEventListener('click', () => switchTab('scam'));
+      document.getElementById('btn-scam-to-calc').addEventListener('click', () => {
+        applyPreset('school');
+        switchTab('calc');
+      });
+
+      // Scam Checker Controls
+      document.getElementById('btn-quiz-back').addEventListener('click', () => {
+        if (state.scamStep > 0) {
+          state.scamStep -= 1;
+          renderScamQuiz();
+        }
+      });
+      document.getElementById('btn-quiz-reset').addEventListener('click', resetScamQuiz);
+      document.getElementById('btn-result-again').addEventListener('click', resetScamQuiz);
+      document.getElementById('btn-read-result').addEventListener('click', () => {
+        if (state.lastScamResultText) speakText(state.lastScamResultText);
+      });
+      document.getElementById('demo-police').addEventListener('click', () => {
+        state.scamAnswers = { channel: 'phone_official', claim: 'arrest', action: 'video_url' };
+        evaluateScamResult();
+      });
+      document.getElementById('demo-invest').addEventListener('click', () => {
+        state.scamAnswers = { channel: 'sns_invest', claim: 'profit', action: 'transfer' };
+        evaluateScamResult();
+      });
+      document.getElementById('demo-refund').addEventListener('click', () => {
+        state.scamAnswers = { channel: 'phone_official', claim: 'refund', action: 'transfer' };
+        evaluateScamResult();
+      });
+
+      // Family Memo
+      document.getElementById('btn-save-memo').addEventListener('click', () => {
+        const w = document.getElementById('input-family-word').value.trim();
+        const t = document.getElementById('input-family-tel').value.trim();
+        const st = document.getElementById('memo-status');
+        try {
+          localStorage.setItem('riken_family_word', w);
+          localStorage.setItem('riken_family_tel', t);
+          st.textContent = '✓ 保存しました';
+        } catch (e) {
+          st.textContent = '✓ この画面に表示しました（一時保存）';
+        }
+        showToast('家族の合言葉メモを保存しました');
+        setTimeout(() => { st.textContent = ''; }, 3000);
+      });
+
+      // DB Search
+      const searchInput = document.getElementById('db-search');
+      const clearBtn = document.getElementById('db-search-clear');
+      searchInput.addEventListener('input', e => {
+        state.searchQuery = e.target.value;
+        clearBtn.classList.toggle('hidden', !state.searchQuery);
+        renderDB();
+      });
+      clearBtn.addEventListener('click', () => {
+        state.searchQuery = '';
+        searchInput.value = '';
+        clearBtn.classList.add('hidden');
+        renderDB();
+      });
+
+      // DB Filters
+      document.getElementById('db-filter-group').addEventListener('click', e => {
+        const btn = e.target.closest('.db-filter-btn');
+        if (!btn) return;
+        state.selectedCategory = btn.dataset.cat;
+        document.querySelectorAll('.db-filter-btn').forEach(b => {
+          const active = b.dataset.cat === state.selectedCategory;
+          b.className = active
+            ? 'db-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-white transition-colors'
+            : 'db-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors';
+        });
+        renderDB();
+      });
+
+      // DB Card Jump Actions
+      document.getElementById('db-list').addEventListener('click', e => {
+        const tacticBtn = e.target.closest('.jump-tactic-btn');
+        if (tacticBtn) {
+          switchTab('tactics');
+          const target = document.getElementById(tacticBtn.dataset.jumpTactic);
+          if (target) setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
+          return;
+        }
+        const calcBtn = e.target.closest('.jump-calc-btn');
+        if (calcBtn) {
+          applyPreset(calcBtn.dataset.jumpPreset);
+          switchTab('calc');
+        }
+      });
+
+      // Calculator Inputs & Presets
+      ['in-initial', 'in-monthly', 'in-annual', 'in-extra', 'in-months', 'in-income'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updateCalculator);
+      });
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          applyPreset(btn.dataset.preset);
+          showToast('プリセットを適用しました');
+        });
+      });
+
+      // Checklist
+      document.getElementById('checklist-items').addEventListener('change', e => {
+        const cb = e.target.closest('.check-input');
+        if (!cb) return;
+        if (cb.checked) state.checkedIds.add(cb.dataset.checkId);
+        else state.checkedIds.delete(cb.dataset.checkId);
+        updateRiskScore();
+      });
+      document.getElementById('btn-reset-check').addEventListener('click', () => {
+        state.checkedIds.clear();
+        renderChecklist();
+        showToast('チェックをリセットしました');
+      });
+
+      // Survey
+      document.getElementById('survey-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const channel = document.getElementById('sv-channel').value;
+        const cost = document.getElementById('sv-cost').value;
+        state.surveyLogs.push({ channel, cost, at: new Date().toISOString() });
+        saveSurveyLogs();
+        renderSurveyChart();
+        showToast('体験ログを記録しました');
+      });
+      document.getElementById('btn-clear-survey').addEventListener('click', () => {
+        state.surveyLogs = [];
+        saveSurveyLogs();
+        renderSurveyChart();
+        showToast('記録を初期化しました');
+      });
+
+      // Modal
+      document.getElementById('btn-open-contact').addEventListener('click', openModal);
+      document.getElementById('btn-footer-contact').addEventListener('click', openModal);
+      document.getElementById('btn-close-modal').addEventListener('click', closeModal);
+      document.getElementById('btn-cancel-modal').addEventListener('click', closeModal);
+      document.getElementById('modal-contact').addEventListener('click', e => {
+        if (e.target.id === 'modal-contact') closeModal();
+      });
+
+      document.getElementById('correction-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const company = document.getElementById('cf-company').value.trim();
+        const detail = document.getElementById('cf-detail').value.trim();
+        const url = document.getElementById('cf-url').value.trim();
+        const report = [
+          '【勧誘＆詐欺チェックNAVI 情報訂正・削除リクエスト】',
+          `対象：${company}`,
+          `内容：${detail}`,
+          `根拠URL：${url || 'なし'}`,
+          `作成日時：${new Date().toLocaleString('ja-JP')}`
+        ].join('\n');
+        copyText(report);
+        e.target.reset();
+        closeModal();
+      });
+
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+<!-- riken-access-counter -->
+<script>(function(){try{var d=new Date();var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));var day=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-day+3);var f=new Date(Date.UTC(t.getUTCFullYear(),0,4));var w=1+Math.round(((t-f)/864e5-3+((f.getUTCDay()+6)%7))/7);var k=location.pathname.replace(/^\\/my-website\\//,'').replace(/[^a-zA-Z0-9_-]+/g,'_')+'__'+t.getUTCFullYear()+'W'+('0'+w).slice(-2);fetch('https://abacus.jasoncameron.dev/hit/riken-my-website/'+k,{mode:'no-cors',keepalive:true});}catch(e){}})();</script></body>
+</html>

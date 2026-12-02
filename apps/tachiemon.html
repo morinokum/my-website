@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>タチエモン v5｜中央TV（MP4＆スライド）搭載・簡易ゆっくりムービーメーカー</title>
+  <title>タチエモン v6｜フリー動画自動収集＆映画メーカー搭載・簡易ゆっくりムービーメーカー</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -27,10 +27,10 @@
         <div>
           <h1 class="text-lg font-bold tracking-tight text-white leading-tight flex items-center gap-2">
             タチエモン
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/40">v5</span>
-            <span class="text-xs font-medium text-slate-400">中央TV（MP4動画＆スライド）搭載・簡易YMM</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-gradient-to-r from-sky-500/30 to-fuchsia-500/30 text-sky-200 border border-sky-400/50">v6</span>
+            <span class="text-xs font-medium text-slate-400">フリー動画自動収集＆映画メーカー搭載・簡易YMM</span>
           </h1>
-          <p class="text-xs text-slate-400">話者の真ん中にテレビを搭載！MP4動画や自作スライドを映しながらキャラが解説＆MP4書き出し</p>
+          <p class="text-xs text-slate-400">フリー動画を自動収集して映画を作成！シネマモード・中央TV・スライド・立ち絵掛け合いをMP4書き出し</p>
         </div>
       </div>
 
@@ -51,8 +51,9 @@
   <!-- Toast notification -->
   <div id="toast" class="fixed bottom-4 right-4 z-50 hidden bg-slate-800 border border-sky-500/50 text-white px-4 py-2.5 rounded-xl shadow-xl text-sm"></div>
 
-  <!-- Hidden video element for TV MP4 playback -->
+  <!-- Hidden video elements for TV MP4 and per-scene Movie Clip playback -->
   <video id="tvVideoEl" class="hidden" playsinline muted loop></video>
+  <video id="sceneVideoEl" class="hidden" playsinline muted loop crossorigin="anonymous"></video>
 
   <!-- Koutei Scanner Import Modal -->
   <div id="kouteiImportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
@@ -138,7 +139,7 @@
 
         <label class="flex items-center gap-2 text-slate-300 cursor-pointer">
           <input id="fbIncludeEnv" type="checkbox" checked class="rounded" />
-          <span>環境情報（v5・画面比率・表示モード・TV設定・ブラウザ情報）を自動添付する</span>
+          <span>環境情報（v6・画面比率・表示モード・シネマ設定・TV設定・ブラウザ情報）を自動添付する</span>
         </label>
       </div>
 
@@ -177,8 +178,9 @@
         <div class="flex flex-wrap items-center justify-between gap-1.5">
           <div class="flex flex-wrap items-center gap-1.5">
             <span class="text-xs text-slate-400 mr-1">表示:</span>
-            <button data-mode="single" class="mode-btn px-2.5 py-1 rounded-lg text-xs bg-slate-800 text-slate-300 border border-slate-700 cursor-pointer">👤 1人（話者切替）</button>
-            <button data-mode="duo" class="mode-btn px-2.5 py-1 rounded-lg text-xs bg-indigo-500/25 text-indigo-200 border border-indigo-400/60 font-semibold cursor-pointer">🎭 掛け合い（2人並び）</button>
+            <button data-mode="single" class="mode-btn px-2 py-1 rounded-lg text-xs bg-slate-800 text-slate-300 border border-slate-700 cursor-pointer">👤 1人</button>
+            <button data-mode="duo" class="mode-btn px-2 py-1 rounded-lg text-xs bg-indigo-500/25 text-indigo-200 border border-indigo-400/60 font-semibold cursor-pointer">🎭 掛け合い</button>
+            <button data-mode="cinema" class="mode-btn px-2 py-1 rounded-lg text-xs bg-slate-800 text-slate-300 border border-slate-700 cursor-pointer" title="立ち絵なし・フリー動画を全画面でつないで映画を作成">🎬 映画</button>
           </div>
           <button id="btnToggleTvQuick" class="px-2.5 py-1 rounded-lg text-xs bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 font-semibold cursor-pointer" title="話者の真ん中にテレビを表示/非表示">
             📺 中央TV: ON
@@ -249,7 +251,7 @@
           </p>
           <div id="downloadReadyBox" class="hidden mt-2.5 flex items-center justify-between gap-2">
             <span class="text-xs text-slate-300">書き出し完了！</span>
-            <a id="btnManualDownload" href="#" download="tachiemon_v5_movie.mp4" class="px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs">⬇ もう一度保存</a>
+            <a id="btnManualDownload" href="#" download="tachiemon_v6_movie.mp4" class="px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs">⬇ もう一度保存</a>
           </div>
         </div>
       </div>
@@ -277,11 +279,12 @@
     <section class="lg:col-span-7 flex flex-col gap-3">
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex-1 flex flex-col gap-3">
         <!-- Tabs -->
-        <div class="grid grid-cols-4 gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
-          <button id="tabTimeline" class="tab-btn py-1.5 rounded-lg text-xs font-semibold bg-sky-500 text-slate-950 cursor-pointer">🎬 台本タイムライン</button>
-          <button id="tabTv" class="tab-btn py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white cursor-pointer">📺 TV・スライド</button>
-          <button id="tabChars" class="tab-btn py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white cursor-pointer">🐰 立ち絵差し替え</button>
-          <button id="tabLinks" class="tab-btn py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white cursor-pointer">📚 無料差分サイト</button>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
+          <button id="tabTimeline" class="tab-btn py-1.5 px-1 rounded-lg text-[11px] font-semibold bg-sky-500 text-slate-950 cursor-pointer">🎬 台本</button>
+          <button id="tabMovie" class="tab-btn py-1.5 px-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white cursor-pointer">🎞️ 映画・フリー動画</button>
+          <button id="tabTv" class="tab-btn py-1.5 px-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white cursor-pointer">📺 TV・スライド</button>
+          <button id="tabChars" class="tab-btn py-1.5 px-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white cursor-pointer">🐰 立ち絵</button>
+          <button id="tabLinks" class="tab-btn py-1.5 px-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white cursor-pointer">📚 素材リンク</button>
         </div>
 
         <!-- Panel 1: YMM-style Timeline -->
@@ -290,18 +293,221 @@
             <p class="text-slate-300">
               セリフごとに<strong>話者・表情・エフェクト・TV画面（MP4/スライド）</strong>を切り替えて解説動画を作成できます。
             </p>
-            <div class="flex flex-wrap items-center gap-2">
-              <button id="btnOpenKouteiImport" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold cursor-pointer">
-                📥 工程スキャナー連携
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="btnQuickAutoCollect" class="px-2.5 py-1.5 rounded-lg bg-fuchsia-500 hover:bg-fuchsia-400 text-white font-bold cursor-pointer" title="台本の全シーンからフリー動画を自動収集して割り当て">
+                ✨ 全シーン動画自動収集
               </button>
-              <button id="btnAddLine" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold cursor-pointer">
-                ＋ セリフ行を追加
+              <button id="btnOpenKouteiImport" class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold cursor-pointer">
+                📥 工程連携
+              </button>
+              <button id="btnAddLine" class="px-2.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold cursor-pointer">
+                ＋ シーン追加
               </button>
             </div>
           </div>
 
           <div id="timelineList" class="flex flex-col gap-2.5 max-h-[540px] overflow-y-auto pr-1">
             <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Panel 1.5: Movie Maker & Free Stock Video Collector (v6 NEW) -->
+        <div id="panelMovie" class="hidden flex-col gap-3 text-xs max-h-[600px] overflow-y-auto pr-1">
+          <!-- Cinema Production Controls -->
+          <div class="bg-slate-950 border border-fuchsia-500/35 rounded-xl p-3 flex flex-col gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-bold text-fuchsia-300 text-sm">🎬 シネマ（映画）モード設定</span>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button id="btnActivateCinemaWide" class="px-2.5 py-1 rounded-lg bg-fuchsia-500 hover:bg-fuchsia-400 text-white font-bold text-[11px] cursor-pointer">
+                  🎬 映画モード(16:9)にする
+                </button>
+                <button id="btnLoadMovieSample" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 font-semibold text-[11px] cursor-pointer">
+                  📝 映画サンプル台本
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label class="block text-slate-400 mb-1">カラーフィルター</label>
+                <select id="selCinemaFilter" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white">
+                  <option value="cinematic">🎞️ シネマティック（映画風）</option>
+                  <option value="none">✨ オリジナル（フィルターなし）</option>
+                  <option value="noir">🖤 モノクロ映画（ノワール）</option>
+                  <option value="retro">📻 昭和レトロフィルム</option>
+                  <option value="cyber">💠 サイバーパンク（青強調）</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">映画字幕スタイル</label>
+                <select id="selCinemaSubStyle" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white">
+                  <option value="cinema">🎬 映画字幕（影付き・枠なし）</option>
+                  <option value="ymm">📺 ゆっくり枠あり</option>
+                  <option value="none">🚫 字幕なし</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-4 pt-1">
+              <label class="flex items-center gap-1.5 cursor-pointer text-slate-200">
+                <input id="chkCinemaLetterbox" type="checkbox" checked class="rounded" />
+                上下の黒帯（シネマスコープ）
+              </label>
+              <label class="flex items-center gap-1.5 cursor-pointer text-slate-200">
+                <input id="chkCinemaFade" type="checkbox" checked class="rounded" />
+                シーン間の暗転フェード
+              </label>
+              <label class="flex items-center gap-1.5 cursor-pointer text-slate-200">
+                <input id="chkCinemaGrain" type="checkbox" checked class="rounded" />
+                フィルム粒子（グレイン）
+              </label>
+            </div>
+
+            <!-- Title Card & End Credits Auto-Generator -->
+            <div class="pt-2 border-t border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <!-- Opening Title Card -->
+              <div class="bg-slate-900/70 border border-slate-800 rounded-lg p-2.5 flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-1">
+                  <label class="flex items-center gap-1.5 font-semibold text-amber-300 cursor-pointer">
+                    <input id="chkTitleCard" type="checkbox" checked class="rounded" />
+                    🎬 オープニングタイトル
+                  </label>
+                  <button id="btnPreviewTitle" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-amber-200 border border-amber-500/40 cursor-pointer">確認</button>
+                </div>
+                <input id="inpMovieTitle" type="text" value="NEON HORIZON" placeholder="映画タイトル" class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1 text-white text-[11px] font-bold" />
+                <div class="flex gap-1.5">
+                  <input id="inpMovieSubtitle" type="text" value="A RIKEN KOGYO FILM" placeholder="サブタイトル / 制作名" class="flex-1 bg-slate-950 border border-slate-700 rounded px-2 py-1 text-slate-200 text-[11px]" />
+                  <input id="inpTitleDur" type="number" min="1" max="10" step="0.5" value="3.0" class="w-14 bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-white text-[11px] text-right" title="タイトル表示秒数" />
+                  <span class="text-[10px] text-slate-400 self-center">秒</span>
+                </div>
+              </div>
+
+              <!-- End Credits Roll -->
+              <div class="bg-slate-900/70 border border-slate-800 rounded-lg p-2.5 flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-1">
+                  <label class="flex items-center gap-1.5 font-semibold text-sky-300 cursor-pointer">
+                    <input id="chkEndRoll" type="checkbox" checked class="rounded" />
+                    📜 エンドロール自動生成
+                  </label>
+                  <div class="flex items-center gap-1">
+                    <input id="inpEndRollDur" type="number" min="3" max="30" step="1" value="6" class="w-12 bg-slate-950 border border-slate-700 rounded px-1 py-0.5 text-white text-[10px] text-right" title="エンドロール秒数" />
+                    <span class="text-[10px] text-slate-400">秒</span>
+                    <button id="btnPreviewEndRoll" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-sky-200 border border-sky-500/40 cursor-pointer">確認</button>
+                  </div>
+                </div>
+                <textarea id="txtEndRollCredits" rows="3" class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1 text-slate-200 text-[10px] leading-snug" placeholder="1行ごとにクレジットを入力">監督・制作
+リ研工業
+
+映像素材
+Wikimedia Commons / Pexels / Pixabay
+
+制作ツール
+タチエモン v6 シネマ完全版
+
+THE END</textarea>
+              </div>
+            </div>
+
+            <!-- Movie BGM Track -->
+            <div class="pt-2 border-t border-slate-800 flex flex-col gap-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-semibold text-emerald-300">🎵 映画BGMトラック（全シーン通し再生＆MP4ミックス）</span>
+                <div class="flex items-center gap-1.5">
+                  <label class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-semibold cursor-pointer">
+                    📁 BGM選択 (MP3/WAV)
+                    <input id="inpBgmAudio" type="file" accept="audio/*" class="hidden" />
+                  </label>
+                  <button id="btnClearBgm" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white cursor-pointer">解除</button>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+                <span id="bgmStatus" class="truncate max-w-[260px]">BGM未選択</span>
+                <div class="flex items-center gap-2">
+                  <span>音量:</span>
+                  <input id="rngBgmVolume" type="range" min="0" max="1" step="0.05" value="0.35" class="w-24" />
+                  <span id="bgmVolumeLabel" class="font-mono w-8 text-right">35%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Free Stock Video Auto Collector -->
+          <div class="bg-slate-950 border border-sky-500/35 rounded-xl p-3 flex flex-col gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-bold text-sky-300 text-sm">🔍 フリー動画パーツ 自動収集エンジン</span>
+              <span class="text-[11px] text-slate-400">APIキー不要でもWikimediaで即動作</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label class="block text-slate-400 mb-1">取得ソース</label>
+                <select id="selStockProvider" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white">
+                  <option value="auto">🚀 自動（登録API優先 → Wikimedia）</option>
+                  <option value="wikimedia">🌐 Wikimedia Commons（キー不要）</option>
+                  <option value="pexels">🎥 Pexels API（高品質・要無料キー）</option>
+                  <option value="pixabay">🎬 Pixabay API（豊富・要無料キー）</option>
+                </select>
+              </div>
+              <div class="flex items-end">
+                <button id="btnAutoCollectAll" class="w-full py-1.5 px-3 rounded-lg bg-gradient-to-r from-sky-500 to-fuchsia-500 hover:from-sky-400 hover:to-fuchsia-400 text-white font-bold cursor-pointer shadow">
+                  ✨ 全シーンのフリー動画を自動収集！
+                </button>
+              </div>
+            </div>
+
+            <div id="collectProgressBox" class="hidden bg-slate-900 border border-sky-500/40 rounded-lg px-3 py-2 text-[11px] text-sky-200 flex items-center justify-between gap-2">
+              <span id="collectProgressText">収集中...</span>
+              <span id="collectProgressCount" class="font-mono text-sky-300">0/0</span>
+            </div>
+
+            <!-- API Key Settings (Saved in localStorage) -->
+            <details class="bg-slate-900/70 border border-slate-800 rounded-lg p-2.5">
+              <summary class="cursor-pointer font-semibold text-amber-300 select-none">🔑 Pexels / Pixabay 無料APIキー設定（ブラウザ内に安全保存）</summary>
+              <div class="mt-2.5 flex flex-col gap-2">
+                <p class="text-[11px] text-slate-400 leading-relaxed">
+                  無料キーを登録すると、映画品質のHDフリー動画が大量にヒットします。キーはお使いのブラウザ（localStorage）にのみ保存されます。
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div>
+                    <div class="flex items-center justify-between mb-1">
+                      <label class="text-slate-300 font-semibold">Pexels API Key</label>
+                      <a href="https://www.pexels.com/api/" target="_blank" rel="noopener noreferrer" class="text-[10px] text-sky-400 hover:underline">無料取得 ↗</a>
+                    </div>
+                    <input id="inpPexelsKey" type="password" placeholder="PexelsのAPIキーを貼り付け" class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-white text-[11px]" />
+                  </div>
+                  <div>
+                    <div class="flex items-center justify-between mb-1">
+                      <label class="text-slate-300 font-semibold">Pixabay API Key</label>
+                      <a href="https://pixabay.com/api/docs/" target="_blank" rel="noopener noreferrer" class="text-[10px] text-sky-400 hover:underline">無料取得 ↗</a>
+                    </div>
+                    <input id="inpPixabayKey" type="password" placeholder="PixabayのAPIキーを貼り付け" class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-white text-[11px]" />
+                  </div>
+                </div>
+                <div class="flex justify-end gap-2">
+                  <button id="btnSaveApiKeys" class="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] cursor-pointer">💾 キーを保存</button>
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <!-- Manual Stock Video Search & Local Batch Import -->
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-col gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-bold text-slate-200">🔎 キーワードでフリー動画を探す / ローカル一括追加</span>
+              <label class="px-2.5 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/40 font-semibold cursor-pointer">
+                📁 手元MP4を一括追加（複数OK）
+                <input id="inpBatchLocalVideos" type="file" accept="video/mp4,video/webm,video/*" multiple class="hidden" />
+              </label>
+            </div>
+
+            <div class="flex gap-1.5">
+              <input id="inpManualStockQuery" type="text" placeholder="日本語OK（例：夜景、雨の街、宇宙、海、走る、森、工場）" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white focus:outline-none focus:border-sky-500" />
+              <button id="btnManualStockSearch" class="px-3.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold cursor-pointer">検索</button>
+            </div>
+            <div id="manualSearchMeta" class="text-[11px] text-slate-400">日本語キーワードは自動で英語に変換して検索します。</div>
+            <div id="manualStockResults" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[220px] overflow-y-auto">
+              <!-- Search results populated by JS -->
+            </div>
           </div>
         </div>
 
@@ -541,10 +747,10 @@
 
   <footer class="border-t border-slate-800/80 bg-slate-900/60 px-4 py-2.5 text-[11px] text-slate-400">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <span>タチエモン v5 ｜ 制作：リ研工業</span>
+      <span>タチエモン v6（映画メーカー＆フリー動画自動収集）｜ 制作：リ研工業</span>
       <span>
         不具合・機能リクエストは AIエージェント「あかね」へ直通 →
-        <a href="mailto:neo862731@gmail.com?subject=%E3%80%90%E3%82%BF%E3%83%81%E3%82%A8%E3%83%A2%E3%83%B3v5%E3%80%91%E4%BF%AE%E6%AD%A3%E3%83%BB%E6%A9%9F%E8%83%BD%E3%83%AA%E3%82%AF%E3%82%A8%E3%82%B9%E3%83%88" class="text-amber-300 hover:text-amber-200 underline font-medium">neo862731@gmail.com</a>
+        <a href="mailto:neo862731@gmail.com?subject=%E3%80%90%E3%82%BF%E3%83%81%E3%82%A8%E3%83%A2%E3%83%B3v6%E3%80%91%E4%BF%AE%E6%AD%A3%E3%83%BB%E6%A9%9F%E8%83%BD%E3%83%AA%E3%82%AF%E3%82%A8%E3%82%B9%E3%83%88" class="text-amber-300 hover:text-amber-200 underline font-medium">neo862731@gmail.com</a>
       </span>
     </div>
   </footer>
@@ -641,6 +847,32 @@
       autoBlink: true,
       bounceEnabled: true,
       charScale: 0.85,
+      // Cinema / Movie Maker state (v6)
+      cinemaFilter: 'cinematic', // 'none' | 'cinematic' | 'noir' | 'retro' | 'cyber'
+      cinemaLetterbox: true,
+      cinemaFade: true,
+      cinemaGrain: true,
+      cinemaSubStyle: 'cinema', // 'cinema' | 'ymm' | 'none'
+      titleCardEnabled: true,
+      movieTitle: 'NEON HORIZON',
+      movieSubtitle: 'A RIKEN KOGYO FILM',
+      titleCardDur: 3.0,
+      endRollEnabled: true,
+      endRollDur: 6.0,
+      endRollCredits: '監督・制作\nリ研工業\n\n映像素材\nWikimedia Commons / Pexels / Pixabay\n\n制作ツール\nタチエモン v6 シネマ完全版\n\nTHE END',
+      cinemaPhase: 'scene', // 'title' | 'scene' | 'endroll'
+      phaseStartMs: 0,
+      phaseDurationMs: 3000,
+      sceneStartMs: 0,
+      sceneDurationMs: 3500,
+      sceneVideoUrl: null,
+      sceneVideoReady: false,
+      stockProvider: 'auto',
+      pexelsKey: '',
+      pixabayKey: '',
+      bgmUrl: null,
+      bgmName: '',
+      bgmVolume: 0.35,
       // Central TV & Slides state
       tvEnabled: true,
       tvMode: 'slide', // 'slide' | 'video'
@@ -655,7 +887,7 @@
       slides: [
         {
           id: 's1',
-          title: 'タチエモン v5 爆誕！',
+          title: 'タチエモン v6 爆誕！',
           body: '・話者の真ん中にテレビを搭載📺\n・ソフト不要！ブラウザだけで完結\n・MP4動画＆スライド解説に対応',
           theme: 'dark',
           layout: 'standard',
@@ -752,6 +984,11 @@
     const canvas = document.getElementById('videoCanvas');
     const ctx = canvas.getContext('2d');
     const tvVideoEl = document.getElementById('tvVideoEl');
+    const sceneVideoEl = document.getElementById('sceneVideoEl');
+    let bgmAudioEl = null;
+    let bgmAudioSource = null;
+    let bgmGainNode = null;
+    let bgmAudioCtx = null;
     const timelineList = document.getElementById('timelineList');
     const slideListEl = document.getElementById('slideList');
     const toastEl = document.getElementById('toast');
@@ -795,6 +1032,8 @@
         state.currentFx = line.fx;
         state.currentPose = line.pose || 'auto';
         state.currentSpeaker = line.speaker || state.charPreset;
+        state.cinemaPhase = 'scene';
+        loadLineClipIntoPlayer(line, false);
       }
     }
 
@@ -825,15 +1064,20 @@
       const duoRow = document.getElementById('duoConfigRow');
       const badge = document.getElementById('charBadge');
       document.querySelectorAll('.mode-btn').forEach(b => {
-        b.className = 'mode-btn px-2.5 py-1 rounded-lg text-xs bg-slate-800 text-slate-300 border border-slate-700 cursor-pointer';
+        b.className = 'mode-btn px-2 py-1 rounded-lg text-xs bg-slate-800 text-slate-300 border border-slate-700 cursor-pointer';
       });
       const activeBtn = document.querySelector(`.mode-btn[data-mode="${mode}"]`);
       if (activeBtn) {
-        activeBtn.className = 'mode-btn px-2.5 py-1 rounded-lg text-xs bg-indigo-500/25 text-indigo-200 border border-indigo-400/60 font-semibold cursor-pointer';
+        activeBtn.className = mode === 'cinema'
+          ? 'mode-btn px-2 py-1 rounded-lg text-xs bg-fuchsia-500/25 text-fuchsia-200 border border-fuchsia-400/70 font-semibold cursor-pointer'
+          : 'mode-btn px-2 py-1 rounded-lg text-xs bg-indigo-500/25 text-indigo-200 border border-indigo-400/60 font-semibold cursor-pointer';
       }
       if (mode === 'duo') {
         duoRow.classList.remove('hidden');
         badge.textContent = '掛け合い（2人並び）';
+      } else if (mode === 'cinema') {
+        duoRow.classList.add('hidden');
+        badge.textContent = '🎬 映画（シネマ）モード';
       } else {
         duoRow.classList.add('hidden');
         badge.textContent = (CHAR_META[state.charPreset] || CHAR_META.rabbit).badge;
@@ -996,6 +1240,7 @@
       if (!state.tvEnabled) return { show: false };
       const target = (activeLine && activeLine.tvTarget) ? activeLine.tvTarget : 'auto';
       if (target === 'off') return { show: false };
+      if (target === 'clip') return { show: true, kind: 'clip' };
       if (target === 'video') return { show: true, kind: 'video' };
       if (target.startsWith('slide:')) {
         const sIdx = parseInt(target.split(':')[1], 10);
@@ -1092,7 +1337,29 @@
       targetCtx.fillStyle = '#020617';
       targetCtx.fillRect(x, y, tvW, tvH);
 
-      if (spec.kind === 'video') {
+      if (spec.kind === 'clip') {
+        if (state.sceneVideoReady && sceneVideoEl.readyState >= 2 && sceneVideoEl.videoWidth > 0) {
+          const vw = sceneVideoEl.videoWidth;
+          const vh = sceneVideoEl.videoHeight;
+          const scale = Math.max(tvW / vw, tvH / vh);
+          const dw = vw * scale;
+          const dh = vh * scale;
+          try {
+            targetCtx.drawImage(sceneVideoEl, x + (tvW - dw) / 2, y + (tvH - dh) / 2, dw, dh);
+          } catch (e) {}
+        } else {
+          targetCtx.fillStyle = '#0f172a';
+          targetCtx.fillRect(x, y, tvW, tvH);
+          targetCtx.fillStyle = '#94a3b8';
+          targetCtx.font = `bold ${Math.max(13, Math.round(tvW * 0.045))}px sans-serif`;
+          targetCtx.textAlign = 'center';
+          targetCtx.textBaseline = 'middle';
+          targetCtx.fillText('🎞️ この行の動画クリップ未設定', cx, cy - 8);
+          targetCtx.font = `${Math.max(11, Math.round(tvW * 0.032))}px sans-serif`;
+          targetCtx.fillStyle = '#64748b';
+          targetCtx.fillText('「✨ 全シーン動画自動収集」で取得できます', cx, cy + 18);
+        }
+      } else if (spec.kind === 'video') {
         if (state.tvVideoReady && tvVideoEl.readyState >= 2 && tvVideoEl.videoWidth > 0) {
           const vw = tvVideoEl.videoWidth;
           const vh = tvVideoEl.videoHeight;
@@ -1283,14 +1550,299 @@
       }
     }
 
+    function getCinemaFilterCss(filterKey) {
+      if (filterKey === 'cinematic') return 'contrast(1.12) saturate(1.16) sepia(0.12)';
+      if (filterKey === 'noir') return 'grayscale(1) contrast(1.26) brightness(0.94)';
+      if (filterKey === 'retro') return 'sepia(0.45) contrast(1.06) brightness(0.95)';
+      if (filterKey === 'cyber') return 'contrast(1.2) saturate(1.35) hue-rotate(14deg)';
+      return 'none';
+    }
+
+    function drawCinemaSubtitle(targetCtx, w, h, text) {
+      if (!text || state.cinemaSubStyle === 'none') return;
+      if (state.cinemaSubStyle === 'ymm') {
+        drawSubtitle(targetCtx, w, h, text);
+        return;
+      }
+      targetCtx.save();
+      const fontSize = state.aspect === 'shorts' ? 34 : 30;
+      targetCtx.font = `700 ${fontSize}px 'Hiragino Mincho ProN', 'Yu Mincho', 'Hiragino Kaku Gothic ProN', serif`;
+      targetCtx.textAlign = 'center';
+      targetCtx.textBaseline = 'middle';
+      const maxWidth = w * 0.84;
+      const lines = wrapCanvasText(targetCtx, text, maxWidth).slice(0, 3);
+      const lineHeight = fontSize * 1.38;
+      const barH = state.cinemaLetterbox ? Math.round(h * (state.aspect === 'shorts' ? 0.10 : 0.12)) : 0;
+      const baseBottom = state.cinemaLetterbox ? (h - barH - 18) : (h - 44);
+      const startY = baseBottom - (lines.length - 1) * lineHeight;
+
+      targetCtx.shadowColor = 'rgba(0,0,0,0.92)';
+      targetCtx.shadowBlur = 10;
+      targetCtx.shadowOffsetY = 2;
+
+      lines.forEach((ln, idx) => {
+        const y = startY + idx * lineHeight;
+        targetCtx.strokeStyle = 'rgba(0, 0, 0, 0.85)';
+        targetCtx.lineWidth = 6;
+        targetCtx.lineJoin = 'round';
+        targetCtx.strokeText(ln, w / 2, y);
+        targetCtx.fillStyle = '#fefce8';
+        targetCtx.fillText(ln, w / 2, y);
+      });
+      targetCtx.restore();
+    }
+
+    let grainCanvas = null;
+    function drawFilmGrain(targetCtx, w, h) {
+      if (!state.cinemaGrain) return;
+      if (!grainCanvas) {
+        grainCanvas = document.createElement('canvas');
+        grainCanvas.width = 160;
+        grainCanvas.height = 90;
+      }
+      const gCtx = grainCanvas.getContext('2d');
+      const imgData = gCtx.createImageData(grainCanvas.width, grainCanvas.height);
+      const data = imgData.data;
+      for (let i = 0; i < data.length; i += 4) {
+        const v = (Math.random() * 255) | 0;
+        data[i] = v;
+        data[i + 1] = v;
+        data[i + 2] = v;
+        data[i + 3] = 22;
+      }
+      gCtx.putImageData(imgData, 0, 0);
+      targetCtx.save();
+      targetCtx.globalAlpha = 0.28;
+      targetCtx.drawImage(grainCanvas, 0, 0, w, h);
+      targetCtx.restore();
+    }
+
+    function drawTitleCardFrame(w, h) {
+      ctx.fillStyle = '#03050a';
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle moody glow
+      const g = ctx.createRadialGradient(w / 2, h / 2, 20, w / 2, h / 2, Math.max(w, h) * 0.6);
+      g.addColorStop(0, 'rgba(56, 189, 248, 0.14)');
+      g.addColorStop(1, 'rgba(0, 0, 0, 0.95)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+
+      let progress = 0.5;
+      if (state.isPlaying || state.isRendering) {
+        progress = Math.min(1, Math.max(0, (performance.now() - state.phaseStartMs) / Math.max(500, state.phaseDurationMs)));
+      }
+      let alpha = 1;
+      if (state.isPlaying || state.isRendering) {
+        if (progress < 0.25) alpha = progress / 0.25;
+        else if (progress > 0.78) alpha = Math.max(0, (1 - progress) / 0.22);
+      }
+      const zoom = 1 + progress * 0.06;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(w / 2, h / 2);
+      ctx.scale(zoom, zoom);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      // Decorative thin cinematic lines
+      ctx.strokeStyle = 'rgba(253, 224, 71, 0.55)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.22, -56);
+      ctx.lineTo(w * 0.22, -56);
+      ctx.moveTo(-w * 0.22, 58);
+      ctx.lineTo(w * 0.22, 58);
+      ctx.stroke();
+
+      const titleFont = state.aspect === 'shorts' ? 50 : 64;
+      ctx.font = `900 ${titleFont}px 'Hiragino Mincho ProN', 'Yu Mincho', serif`;
+      ctx.fillStyle = '#fefce8';
+      ctx.shadowColor = 'rgba(253, 224, 71, 0.35)';
+      ctx.shadowBlur = 18;
+      ctx.fillText(state.movieTitle || 'UNTITLED MOVIE', 0, -8, w * 0.85);
+
+      ctx.shadowBlur = 0;
+      const subFont = state.aspect === 'shorts' ? 20 : 22;
+      ctx.font = `600 ${subFont}px 'Inter', 'Hiragino Kaku Gothic ProN', sans-serif`;
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText((state.movieSubtitle || '').toUpperCase(), 0, 34, w * 0.82);
+      ctx.restore();
+
+      drawFilmGrain(ctx, w, h);
+      if (state.cinemaLetterbox) {
+        const barH = Math.round(h * (state.aspect === 'shorts' ? 0.10 : 0.12));
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, w, barH);
+        ctx.fillRect(0, h - barH, w, barH);
+      }
+    }
+
+    function drawEndRollFrame(w, h) {
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, w, h);
+
+      const lines = (state.endRollCredits || '').split('\n');
+      const lineH = state.aspect === 'shorts' ? 42 : 38;
+      const totalH = lines.length * lineH;
+
+      let progress = 0.45;
+      if (state.isPlaying || state.isRendering) {
+        progress = Math.min(1, Math.max(0, (performance.now() - state.phaseStartMs) / Math.max(1000, state.phaseDurationMs)));
+      }
+      const startY = h * 0.88 - progress * (totalH + h * 0.78);
+
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      lines.forEach((ln, idx) => {
+        const y = startY + idx * lineH;
+        if (y < -60 || y > h + 60) return;
+        const trimmed = ln.trim();
+        const isHeading = trimmed === 'THE END' || trimmed.endsWith('：') || (idx > 0 && lines[idx - 1].trim() === '' && trimmed.length <= 14) || idx === 0;
+        if (trimmed === 'THE END') {
+          ctx.font = `900 ${state.aspect === 'shorts' ? 42 : 46}px 'Hiragino Mincho ProN', serif`;
+          ctx.fillStyle = '#fef08a';
+        } else if (isHeading) {
+          ctx.font = `700 ${state.aspect === 'shorts' ? 22 : 20}px 'Hiragino Kaku Gothic ProN', sans-serif`;
+          ctx.fillStyle = '#94a3b8';
+        } else {
+          ctx.font = `700 ${state.aspect === 'shorts' ? 30 : 28}px 'Hiragino Mincho ProN', serif`;
+          ctx.fillStyle = '#f8fafc';
+        }
+        ctx.fillText(trimmed, w / 2, y, w * 0.86);
+      });
+      ctx.restore();
+
+      // Fade out at very end
+      if ((state.isPlaying || state.isRendering) && progress > 0.88) {
+        const a = Math.min(1, (progress - 0.88) / 0.12);
+        ctx.fillStyle = `rgba(0,0,0,${a.toFixed(3)})`;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      drawFilmGrain(ctx, w, h);
+      if (state.cinemaLetterbox) {
+        const barH = Math.round(h * (state.aspect === 'shorts' ? 0.10 : 0.12));
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, w, barH);
+        ctx.fillRect(0, h - barH, w, barH);
+      }
+    }
+
+    function playCinemaPhase(phaseName, durationSec) {
+      return new Promise((resolve) => {
+        if (playbackAbort) { resolve(); return; }
+        state.cinemaPhase = phaseName;
+        state.phaseStartMs = performance.now();
+        state.phaseDurationMs = Math.max(500, durationSec * 1000);
+        setTimeout(() => {
+          resolve();
+        }, state.phaseDurationMs);
+      });
+    }
+
+    function renderCinemaFrame(w, h, activeLine) {
+      if (state.cinemaPhase === 'title') {
+        drawTitleCardFrame(w, h);
+        return;
+      }
+      if (state.cinemaPhase === 'endroll') {
+        drawEndRollFrame(w, h);
+        return;
+      }
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, w, h);
+
+      // Draw full-bleed scene clip video (or TV video fallback, or background)
+      const videoSource = (state.sceneVideoReady && sceneVideoEl.readyState >= 2 && sceneVideoEl.videoWidth > 0)
+        ? sceneVideoEl
+        : (state.tvVideoReady && tvVideoEl.readyState >= 2 && tvVideoEl.videoWidth > 0 ? tvVideoEl : null);
+
+      ctx.save();
+      ctx.filter = getCinemaFilterCss(state.cinemaFilter);
+      if (videoSource) {
+        const vw = videoSource.videoWidth;
+        const vh = videoSource.videoHeight;
+        const scale = Math.max(w / vw, h / vh);
+        const dw = vw * scale;
+        const dh = vh * scale;
+        try {
+          ctx.drawImage(videoSource, (w - dw) / 2, (h - dh) / 2, dw, dh);
+        } catch (e) {
+          drawBackground(ctx, w, h);
+        }
+      } else {
+        drawBackground(ctx, w, h);
+        ctx.filter = 'none';
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = `bold ${state.aspect === 'shorts' ? 28 : 32}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🎬 シーン動画が未設定です', w / 2, h * 0.44);
+        ctx.font = `${state.aspect === 'shorts' ? 20 : 22}px sans-serif`;
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText('「✨ 全シーン動画自動収集」または「🎞️ 映画・フリー動画」から取得', w / 2, h * 0.51);
+      }
+      ctx.restore();
+
+      drawFilmGrain(ctx, w, h);
+
+      // Subtle cinematic vignette
+      const vig = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.max(w, h) * 0.72);
+      vig.addColorStop(0, 'rgba(0,0,0,0)');
+      vig.addColorStop(1, 'rgba(0,0,0,0.45)');
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, w, h);
+
+      // Scene fade-in / fade-out during playback or rendering
+      if (state.cinemaFade && (state.isPlaying || state.isRendering) && state.sceneStartMs > 0) {
+        const elapsed = performance.now() - state.sceneStartMs;
+        const dur = Math.max(600, state.sceneDurationMs || 3500);
+        const fadeMs = Math.min(450, dur * 0.22);
+        let blackAlpha = 0;
+        if (elapsed < fadeMs) {
+          blackAlpha = 1 - (elapsed / fadeMs);
+        } else if (elapsed > dur - fadeMs) {
+          blackAlpha = Math.min(1, (elapsed - (dur - fadeMs)) / fadeMs);
+        }
+        if (blackAlpha > 0.01) {
+          ctx.fillStyle = `rgba(0,0,0,${blackAlpha.toFixed(3)})`;
+          ctx.fillRect(0, 0, w, h);
+        }
+      }
+
+      // Cinemascope letterbox black bars
+      if (state.cinemaLetterbox) {
+        const barH = Math.round(h * (state.aspect === 'shorts' ? 0.10 : 0.12));
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, w, barH);
+        ctx.fillRect(0, h - barH, w, barH);
+      }
+
+      const sub = (state.isPlaying || state.isRendering)
+        ? state.currentSubtitle
+        : (activeLine ? activeLine.text : '');
+      drawCinemaSubtitle(ctx, w, h, sub);
+    }
+
     function renderVideoFrame() {
       const w = canvas.width;
       const h = canvas.height;
-      drawBackground(ctx, w, h);
 
       const activeLine = (state.isPlaying || state.isRendering)
         ? (state.lines[state.activeLineIndex] || state.lines[0])
         : (state.lines[state.selectedPreviewIndex] || state.lines[0]);
+
+      if (state.viewMode === 'cinema') {
+        renderCinemaFrame(w, h, activeLine);
+        return;
+      }
+
+      drawBackground(ctx, w, h);
       const speakerPreset = (activeLine && activeLine.speaker) ? activeLine.speaker : state.charPreset;
       const bounceY = (state.isMouthOpen && state.bounceEnabled) ? state.bounceOffset : 0;
 
@@ -1433,7 +1985,8 @@
     function buildTvTargetOptions(selected) {
       let html = `
         <option value="auto" ${selected === 'auto' || !selected ? 'selected' : ''}>📺 共通TV設定</option>
-        <option value="video" ${selected === 'video' ? 'selected' : ''}>🎞️ MP4動画</option>
+        <option value="clip" ${selected === 'clip' ? 'selected' : ''}>🎬 この行のフリー動画</option>
+        <option value="video" ${selected === 'video' ? 'selected' : ''}>🎞️ 共通MP4動画</option>
         <option value="off" ${selected === 'off' ? 'selected' : ''}>🚫 TV非表示</option>
       `;
       state.slides.forEach((s, idx) => {
@@ -1510,11 +2063,48 @@
             </label>
             <span class="audio-label text-[11px] text-slate-400 truncate max-w-[220px]"></span>
           </div>
+          <!-- Per-Scene Free Stock Video Clip Bar (v6) -->
+          <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t border-slate-800/80 text-[11px]">
+            <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+              <span class="clip-badge px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-fuchsia-300 truncate max-w-[210px]"></span>
+              <input type="text" class="line-clip-query w-28 bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5 text-[11px] text-sky-200" placeholder="動画検索語" title="このシーンの動画検索キーワード（日本語OK）" />
+              <button class="line-clip-search px-2 py-0.5 rounded bg-sky-500/20 hover:bg-sky-500/35 text-sky-300 border border-sky-500/40 cursor-pointer" title="このキーワードでフリー動画を自動取得">🔍 取得</button>
+              <button class="line-clip-next px-2 py-0.5 rounded bg-fuchsia-500/20 hover:bg-fuchsia-500/35 text-fuchsia-200 border border-fuchsia-500/40 cursor-pointer" title="別の候補カットに切り替え">🔄 別カット</button>
+            </div>
+            <div class="flex items-center gap-1">
+              <label class="px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 cursor-pointer" title="手元のMP4/WebMをこのシーンに設定">
+                📁 MP4
+                <input type="file" accept="video/mp4,video/webm,video/*" class="line-clip-file hidden" />
+              </label>
+              <a class="line-clip-dl hidden px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-300" target="_blank" rel="noopener noreferrer" title="元動画URLを開く/保存">↗</a>
+              <button class="line-clip-clear px-1.5 py-0.5 rounded bg-slate-800 hover:bg-rose-600 text-slate-400 hover:text-white cursor-pointer" title="このシーンの動画を解除">✕</button>
+            </div>
+          </div>
         `;
 
         const ta = card.querySelector('.line-text');
         ta.value = line.text;
         card.querySelector('.audio-label').textContent = line.audioName ? `🔊 ${line.audioName}` : '音声なし（自動口パク）';
+        const clipBadge = card.querySelector('.clip-badge');
+        const candCount = (line.clipCandidates && line.clipCandidates.length) ? line.clipCandidates.length : 0;
+        if (line.clipUrl) {
+          const idxLabel = candCount > 1 ? ` (${(line.clipCandidateIndex || 0) + 1}/${candCount})` : '';
+          clipBadge.textContent = `🎞️ ${line.clipName || '動画セット済'}${idxLabel}`;
+        } else {
+          clipBadge.textContent = '🎞️ 動画未設定';
+          clipBadge.className = 'clip-badge px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-500 truncate max-w-[210px]';
+        }
+        const qInput = card.querySelector('.line-clip-query');
+        qInput.value = line.clipQuery || '';
+        const dlLink = card.querySelector('.line-clip-dl');
+        if (line.clipRemoteUrl) {
+          dlLink.href = line.clipRemoteUrl;
+          dlLink.classList.remove('hidden');
+        }
+        const btnNext = card.querySelector('.line-clip-next');
+        if (candCount <= 1) {
+          btnNext.classList.add('opacity-40');
+        }
 
         card.addEventListener('click', (e) => {
           if (e.target.closest('button')) return;
@@ -1607,6 +2197,56 @@
           });
         });
 
+        qInput.addEventListener('input', (e) => {
+          line.clipQuery = e.target.value;
+        });
+        card.querySelector('.line-clip-search').addEventListener('click', async () => {
+          const queryText = (line.clipQuery || '').trim() || line.text;
+          await fetchAndAssignClipForLine(idx, queryText);
+        });
+        card.querySelector('.line-clip-next').addEventListener('click', async () => {
+          if (!line.clipCandidates || line.clipCandidates.length <= 1) {
+            showToast('他の候補がありません。「🔍 取得」で検索してください');
+            return;
+          }
+          line.clipCandidateIndex = ((line.clipCandidateIndex || 0) + 1) % line.clipCandidates.length;
+          await applyCandidateToLine(line, line.clipCandidates[line.clipCandidateIndex], idx === state.selectedPreviewIndex);
+          renderTimeline();
+          showToast(`シーン#${idx + 1} を候補 ${line.clipCandidateIndex + 1}/${line.clipCandidates.length} に切り替えました`);
+        });
+        card.querySelector('.line-clip-file').addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          if (line.clipUrl && line.clipUrl.startsWith('blob:')) {
+            try { URL.revokeObjectURL(line.clipUrl); } catch (err) {}
+          }
+          line.clipUrl = URL.createObjectURL(file);
+          line.clipRemoteUrl = null;
+          line.clipName = file.name;
+          line.clipCandidates = [];
+          line.clipCandidateIndex = 0;
+          if (state.viewMode !== 'cinema' && line.tvTarget === 'auto') {
+            line.tvTarget = 'clip';
+          }
+          syncPreviewToLine(idx);
+          renderTimeline();
+          showToast(`シーン#${idx + 1} に ${file.name} を設定しました`);
+        });
+        card.querySelector('.line-clip-clear').addEventListener('click', () => {
+          if (line.clipUrl && line.clipUrl.startsWith('blob:')) {
+            try { URL.revokeObjectURL(line.clipUrl); } catch (err) {}
+          }
+          line.clipUrl = null;
+          line.clipRemoteUrl = null;
+          line.clipName = '';
+          line.clipCandidates = [];
+          line.clipCandidateIndex = 0;
+          if (idx === state.selectedPreviewIndex) {
+            loadLineClipIntoPlayer(line, false);
+          }
+          renderTimeline();
+        });
+
         timelineList.appendChild(card);
       });
     }
@@ -1637,7 +2277,10 @@
         state.currentFx = line.fx;
         state.currentPose = line.pose || 'auto';
         state.currentSpeaker = line.speaker || state.charPreset;
+        state.sceneStartMs = performance.now();
+        state.sceneDurationMs = Math.max(500, (line.duration || 3) * 1000);
         ensureTvVideoPlayback(line, audioCtx, destNode);
+        loadLineClipIntoPlayer(line, true);
 
         if (line.audioUrl) {
           const audio = new Audio(line.audioUrl);
@@ -1703,6 +2346,7 @@
         playbackAbort = true;
         if (activeAudioEl) { activeAudioEl.pause(); activeAudioEl = null; }
         if (state.tvVideoReady) { tvVideoEl.pause(); }
+        stopSceneAndBgmPlayback();
         state.isPlaying = false;
         state.isMouthOpen = false;
         document.getElementById('btnPlayTimeline').textContent = '▶ タイムライン再生';
@@ -1722,16 +2366,27 @@
       try {
         aCtx = new (window.AudioContext || window.webkitAudioContext)();
       } catch (e) {}
+      startBgmPlayback(aCtx, null);
 
+      if (state.viewMode === 'cinema' && state.titleCardEnabled && !playbackAbort) {
+        await playCinemaPhase('title', state.titleCardDur);
+      }
+      state.cinemaPhase = 'scene';
       for (let i = 0; i < state.lines.length; i++) {
         if (playbackAbort) break;
         state.activeLineIndex = i;
         renderTimeline();
         await playSingleLine(state.lines[i], aCtx, null);
       }
+      if (state.viewMode === 'cinema' && state.endRollEnabled && !playbackAbort) {
+        if (sceneVideoEl) sceneVideoEl.pause();
+        await playCinemaPhase('endroll', state.endRollDur);
+      }
+      state.cinemaPhase = 'scene';
 
       if (state.tvVideoReady) { tvVideoEl.pause(); }
-      if (aCtx && aCtx !== tvVideoAudioCtx) { try { aCtx.close(); } catch (e) {} }
+      stopSceneAndBgmPlayback();
+      if (aCtx && aCtx !== tvVideoAudioCtx && aCtx !== bgmAudioCtx) { try { aCtx.close(); } catch (e) {} }
       state.isPlaying = false;
       state.isMouthOpen = false;
       syncPreviewToLine(state.selectedPreviewIndex);
@@ -1798,7 +2453,10 @@
       const chunks = [];
       recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
 
-      const totalDur = state.lines.reduce((acc, l) => acc + l.duration, 0);
+      const extraDur = state.viewMode === 'cinema'
+        ? ((state.titleCardEnabled ? state.titleCardDur : 0) + (state.endRollEnabled ? state.endRollDur : 0))
+        : 0;
+      const totalDur = state.lines.reduce((acc, l) => acc + l.duration, 0) + extraDur;
       let elapsed = 0;
       const progTimer = setInterval(() => {
         elapsed += 0.1;
@@ -1811,7 +2469,8 @@
         clearInterval(progTimer);
         osc.stop();
         if (state.tvVideoReady) { tvVideoEl.pause(); }
-        if (aCtx !== tvVideoAudioCtx) { try { aCtx.close(); } catch (e) {} }
+        stopSceneAndBgmPlayback();
+        if (aCtx !== tvVideoAudioCtx && aCtx !== bgmAudioCtx) { try { aCtx.close(); } catch (e) {} }
         state.isRendering = false;
         state.isMouthOpen = false;
         renderTabWarn.classList.add('hidden');
@@ -1821,7 +2480,7 @@
 
         const blob = new Blob(chunks, { type: chosen.mime || `video/${chosen.ext}` });
         const url = URL.createObjectURL(blob);
-        const filename = `tachiemon_v5_movie.${chosen.ext}`;
+        const filename = state.viewMode === 'cinema' ? `tachiemon_v6_cinema.${chosen.ext}` : `tachiemon_v6_movie.${chosen.ext}`;
         btnManualDownload.href = url;
         btnManualDownload.download = filename;
         downloadReadyBox.classList.remove('hidden');
@@ -1835,13 +2494,23 @@
         renderTimeline();
       };
 
+      startBgmPlayback(aCtx, dest);
       recorder.start(200);
+      if (state.viewMode === 'cinema' && state.titleCardEnabled && !playbackAbort) {
+        await playCinemaPhase('title', state.titleCardDur);
+      }
+      state.cinemaPhase = 'scene';
       for (let i = 0; i < state.lines.length; i++) {
         if (playbackAbort) break;
         state.activeLineIndex = i;
         renderTimeline();
         await playSingleLine(state.lines[i], aCtx, dest);
       }
+      if (state.viewMode === 'cinema' && state.endRollEnabled && !playbackAbort) {
+        if (sceneVideoEl) sceneVideoEl.pause();
+        await playCinemaPhase('endroll', state.endRollDur);
+      }
+      state.cinemaPhase = 'scene';
       recorder.stop();
     }
 
@@ -1852,15 +2521,16 @@
       const bodyText = document.getElementById('fbBody').value.trim() || '（詳細未入力）';
       const includeEnv = document.getElementById('fbIncludeEnv').checked;
 
-      const subject = `【タチエモンv5 / ${cat}】${title}`;
-      let body = `あかね宛（タチエモンv5 自動修正・機能追加リクエスト）\n\n`;
+      const subject = `【タチエモンv6 / ${cat}】${title}`;
+      let body = `あかね宛（タチエモンv6 自動修正・機能追加リクエスト）\n\n`;
       body += `■ 種別: ${cat}\n`;
       body += `■ 概要: ${title}\n\n`;
       body += `■ 詳細・再現手順:\n${bodyText}\n`;
 
       if (includeEnv) {
         body += `\n--- 環境情報 ---\n`;
-        body += `バージョン: タチエモン v5\n`;
+        body += `バージョン: タチエモン v6\n`;
+        body += `シネマ設定: filter=${state.cinemaFilter}, letterbox=${state.cinemaLetterbox}, fade=${state.cinemaFade}\n`;
         body += `画面比率: ${state.aspect}\n`;
         body += `表示モード: ${state.viewMode} (左:${state.duoLeft} / 右:${state.duoRight})\n`;
         body += `中央TV: ${state.tvEnabled ? 'ON (' + state.tvMode + ')' : 'OFF'} / スライド数:${state.slides.length}\n`;
@@ -1935,7 +2605,8 @@
     document.querySelectorAll('.mode-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         setViewMode(btn.dataset.mode);
-        showToast(btn.dataset.mode === 'duo' ? '掛け合い（2人並び）モードに切り替えました' : '1人表示（話者切替）モードに切り替えました');
+        const mLabel = btn.dataset.mode === 'cinema' ? '映画（シネマ）モード' : (btn.dataset.mode === 'duo' ? '掛け合い（2人並び）モード' : '1人表示（話者切替）モード');
+        showToast(`${mLabel}に切り替えました`);
       });
     });
 
@@ -2199,6 +2870,7 @@
 
     const tabs = [
       { btn: 'tabTimeline', panel: 'panelTimeline' },
+      { btn: 'tabMovie', panel: 'panelMovie' },
       { btn: 'tabTv', panel: 'panelTv' },
       { btn: 'tabChars', panel: 'panelChars' },
       { btn: 'tabLinks', panel: 'panelLinks' }
@@ -2206,11 +2878,11 @@
     tabs.forEach(t => {
       document.getElementById(t.btn).addEventListener('click', () => {
         tabs.forEach(x => {
-          document.getElementById(x.btn).className = 'tab-btn py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white cursor-pointer';
+          document.getElementById(x.btn).className = 'tab-btn py-1.5 px-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white cursor-pointer';
           document.getElementById(x.panel).classList.add('hidden');
           document.getElementById(x.panel).classList.remove('flex');
         });
-        document.getElementById(t.btn).className = 'tab-btn py-1.5 rounded-lg text-xs font-semibold bg-sky-500 text-slate-950 cursor-pointer';
+        document.getElementById(t.btn).className = 'tab-btn py-1.5 px-1 rounded-lg text-[11px] font-semibold bg-sky-500 text-slate-950 cursor-pointer';
         document.getElementById(t.panel).classList.remove('hidden');
         document.getElementById(t.panel).classList.add('flex');
       });
@@ -2411,7 +3083,711 @@
       }
     });
 
+
+    // ==================== v6: FREE STOCK VIDEO AUTO COLLECTOR & MOVIE MAKER ====================
+    const JP_EN_SCENE_DICT = [
+      ['サイバーパンク', 'cyberpunk neon city'],
+      ['ネオン', 'neon city night'],
+      ['夜景', 'night city lights'],
+      ['夜の街', 'city night street'],
+      ['夜空', 'night sky stars'],
+      ['星空', 'starry night sky'],
+      ['宇宙船', 'spaceship space'],
+      ['宇宙', 'outer space galaxy'],
+      ['銀河', 'galaxy stars'],
+      ['地球', 'earth space'],
+      ['惑星', 'planet space'],
+      ['ロボット', 'robot technology'],
+      ['工場', 'factory machinery'],
+      ['町工場', 'workshop metal'],
+      ['機械', 'industrial machine'],
+      ['パソコン', 'computer coding'],
+      ['プログラム', 'coding screen'],
+      ['データ', 'digital data'],
+      ['未来', 'futuristic city'],
+      ['雨', 'rain street'],
+      ['雷', 'lightning storm'],
+      ['雪', 'snow winter'],
+      ['桜', 'cherry blossom'],
+      ['紅葉', 'autumn leaves'],
+      ['京都', 'kyoto japan temple'],
+      ['神社', 'japanese shrine'],
+      ['寺', 'japanese temple'],
+      ['東京', 'tokyo city'],
+      ['日本', 'japan street'],
+      ['朝日', 'sunrise morning'],
+      ['夕焼け', 'sunset sky'],
+      ['夕日', 'sunset ocean'],
+      ['青空', 'blue sky clouds'],
+      ['雲', 'clouds sky timelapse'],
+      ['海', 'ocean waves'],
+      ['波', 'ocean waves'],
+      ['砂浜', 'beach ocean'],
+      ['川', 'river water nature'],
+      ['滝', 'waterfall nature'],
+      ['森', 'forest trees nature'],
+      ['山', 'mountain landscape'],
+      ['花', 'flowers blooming'],
+      ['花火', 'fireworks night'],
+      ['炎', 'fire flames'],
+      ['火', 'fire flames'],
+      ['爆発', 'explosion fire'],
+      ['煙', 'smoke dark'],
+      ['走る', 'person running'],
+      ['歩く', 'person walking'],
+      ['車', 'car driving road'],
+      ['ドライブ', 'driving car highway'],
+      ['電車', 'train railway'],
+      ['新幹線', 'bullet train'],
+      ['飛行機', 'airplane sky'],
+      ['猫', 'cat'],
+      ['犬', 'dog'],
+      ['うさぎ', 'rabbit'],
+      ['鳥', 'bird flying'],
+      ['魚', 'fish underwater'],
+      ['コーヒー', 'coffee cafe'],
+      ['カフェ', 'coffee shop'],
+      ['料理', 'cooking food'],
+      ['ラーメン', 'ramen food'],
+      ['本', 'reading book'],
+      ['時計', 'clock time'],
+      ['音楽', 'music concert'],
+      ['ピアノ', 'piano music'],
+      ['ギター', 'guitar music'],
+      ['ダンス', 'dancing'],
+      ['スポーツ', 'sports action'],
+      ['映画', 'cinema film'],
+      ['テレビ', 'television screen'],
+      ['解説', 'presentation technology'],
+      ['動画', 'video editing'],
+      ['街', 'city street'],
+      ['道', 'road journey'],
+      ['光', 'light bokeh'],
+      ['闇', 'dark shadow'],
+      ['希望', 'sunrise light'],
+      ['旅', 'travel landscape'],
+      ['冒険', 'adventure mountain'],
+      ['戦い', 'action dramatic'],
+      ['平和', 'peaceful nature'],
+      ['笑顔', 'happy smiling'],
+      ['涙', 'rain window']
+    ];
+
+    function translateQueryToEnglish(rawText) {
+      const text = (rawText || '').trim();
+      if (!text) return 'cinematic landscape';
+      // If already mostly ASCII/English, use directly
+      if (/^[a-zA-Z0-9\s\-_]+$/.test(text)) {
+        return text;
+      }
+      const matched = [];
+      for (const [jp, en] of JP_EN_SCENE_DICT) {
+        if (text.includes(jp) && !matched.includes(en)) {
+          matched.push(en);
+          if (matched.length >= 2) break;
+        }
+      }
+      if (matched.length > 0) {
+        return matched.join(' ');
+      }
+      // Fallback generic cinematic keywords by mood hints
+      if (text.includes('夜') || text.includes('暗')) return 'night city';
+      if (text.includes('空') || text.includes('風')) return 'sky clouds';
+      if (text.includes('水') || text.includes('青')) return 'ocean water';
+      return 'cinematic nature landscape';
+    }
+
+    function loadSavedApiKeys() {
+      try {
+        state.pexelsKey = localStorage.getItem('tachiemon_pexels_key') || '';
+        state.pixabayKey = localStorage.getItem('tachiemon_pixabay_key') || '';
+        document.getElementById('inpPexelsKey').value = state.pexelsKey;
+        document.getElementById('inpPixabayKey').value = state.pixabayKey;
+      } catch (e) {}
+    }
+
+    async function searchPexelsVideos(enQuery) {
+      if (!state.pexelsKey) return [];
+      const orientation = state.aspect === 'shorts' ? 'portrait' : 'landscape';
+      const url = `https://api.pexels.com/videos/search?query=${encodeURIComponent(enQuery)}&per_page=8&orientation=${orientation}`;
+      const res = await fetch(url, { headers: { Authorization: state.pexelsKey } });
+      if (!res.ok) throw new Error(`Pexels API HTTP ${res.status}`);
+      const data = await res.json();
+      const items = [];
+      for (const v of (data.videos || [])) {
+        const files = (v.video_files || []).filter(f => f.file_type === 'video/mp4' && f.link);
+        // Prefer HD (720p-1080p) so browser playback & canvas export stay fast
+        files.sort((a, b) => Math.abs((a.width || 1280) - 1280) - Math.abs((b.width || 1280) - 1280));
+        const chosen = files[0];
+        if (!chosen) continue;
+        items.push({
+          source: 'Pexels',
+          title: `Pexels #${v.id} (${enQuery})`,
+          url: chosen.link,
+          thumb: v.image || '',
+          pageUrl: v.url || chosen.link,
+          duration: v.duration || 8,
+          width: chosen.width || 1280,
+          height: chosen.height || 720
+        });
+      }
+      return items;
+    }
+
+    async function searchPixabayVideos(enQuery) {
+      if (!state.pixabayKey) return [];
+      const url = `https://pixabay.com/api/videos/?key=${encodeURIComponent(state.pixabayKey)}&q=${encodeURIComponent(enQuery)}&per_page=8`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`Pixabay API HTTP ${res.status}`);
+      const data = await res.json();
+      const items = [];
+      for (const hit of (data.hits || [])) {
+        const vid = hit.videos && (hit.videos.medium || hit.videos.small || hit.videos.large);
+        if (!vid || !vid.url) continue;
+        items.push({
+          source: 'Pixabay',
+          title: (hit.tags || enQuery).split(',').slice(0, 2).join(', '),
+          url: vid.url,
+          thumb: vid.thumbnail || '',
+          pageUrl: hit.pageURL || vid.url,
+          duration: hit.duration || 8,
+          width: vid.width || 1280,
+          height: vid.height || 720
+        });
+      }
+      return items;
+    }
+
+    async function searchWikimediaVideos(enQuery) {
+      const searchStr = `filetype:video ${enQuery}`;
+      const apiUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(searchStr)}&gsrlimit=10&prop=videoinfo&viprop=url|mime|size|duration|thumburl&iiurlwidth=320&format=json&origin=*`;
+      const res = await fetch(apiUrl);
+      if (!res.ok) throw new Error(`Wikimedia API HTTP ${res.status}`);
+      const data = await res.json();
+      const pages = data.query && data.query.pages ? Object.values(data.query.pages) : [];
+      const items = [];
+      for (const p of pages) {
+        const info = p.videoinfo && p.videoinfo[0];
+        if (!info || !info.url) continue;
+        const mime = (info.mime || '').toLowerCase();
+        if (!mime.includes('webm') && !mime.includes('mp4') && !mime.includes('ogg')) continue;
+        // Skip huge files (> 45MB) to keep browser smooth
+        if (info.size && info.size > 45 * 1024 * 1024) continue;
+        const cleanTitle = (p.title || '').replace(/^File:/i, '').replace(/\.[^.]+$/, '');
+        items.push({
+          source: 'Wikimedia',
+          title: cleanTitle.slice(0, 36),
+          url: info.url,
+          thumb: info.thumburl || '',
+          pageUrl: info.descriptionurl || info.url,
+          duration: info.duration ? Math.round(info.duration) : 10,
+          width: info.width || 1280,
+          height: info.height || 720
+        });
+      }
+      return items;
+    }
+
+    async function searchStockVideos(rawQuery) {
+      const enQuery = translateQueryToEnglish(rawQuery);
+      const prov = state.stockProvider || 'auto';
+      let results = [];
+      let usedProvider = '';
+
+      const tryList = [];
+      if (prov === 'pexels') tryList.push('pexels');
+      else if (prov === 'pixabay') tryList.push('pixabay');
+      else if (prov === 'wikimedia') tryList.push('wikimedia');
+      else {
+        if (state.pexelsKey) tryList.push('pexels');
+        if (state.pixabayKey) tryList.push('pixabay');
+        tryList.push('wikimedia');
+      }
+
+      for (const p of tryList) {
+        try {
+          if (p === 'pexels') results = await searchPexelsVideos(enQuery);
+          else if (p === 'pixabay') results = await searchPixabayVideos(enQuery);
+          else if (p === 'wikimedia') results = await searchWikimediaVideos(enQuery);
+          if (results.length > 0) {
+            usedProvider = p;
+            break;
+          }
+        } catch (err) {
+          console.warn(`Stock search error (${p}):`, err);
+        }
+      }
+
+      // If Wikimedia returned empty for multi-word query, retry with first word
+      if (results.length === 0 && enQuery.includes(' ') && tryList.includes('wikimedia')) {
+        try {
+          const singleWord = enQuery.split(/\s+/)[0];
+          results = await searchWikimediaVideos(singleWord);
+          if (results.length > 0) usedProvider = 'wikimedia';
+        } catch (err) {}
+      }
+
+      return { enQuery, usedProvider, results };
+    }
+
+    async function resolvePlayableBlobUrl(remoteUrl) {
+      try {
+        const res = await fetch(remoteUrl, { mode: 'cors' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const blob = await res.blob();
+        return { url: URL.createObjectURL(blob), corsSafe: true };
+      } catch (e) {
+        // Fallback: direct URL (may still work with crossOrigin="anonymous" if CDN allows)
+        return { url: remoteUrl, corsSafe: false };
+      }
+    }
+
+    function loadLineClipIntoPlayer(line, autoPlay) {
+      if (!line || !line.clipUrl) {
+        state.sceneVideoUrl = null;
+        state.sceneVideoReady = false;
+        sceneVideoEl.pause();
+        sceneVideoEl.removeAttribute('src');
+        sceneVideoEl.load();
+        return;
+      }
+      if (state.sceneVideoUrl === line.clipUrl && state.sceneVideoReady) {
+        if (autoPlay) {
+          try { sceneVideoEl.currentTime = line.clipStart || 0; } catch (e) {}
+          sceneVideoEl.play().catch(() => {});
+        }
+        return;
+      }
+      state.sceneVideoUrl = line.clipUrl;
+      state.sceneVideoReady = false;
+      sceneVideoEl.crossOrigin = 'anonymous';
+      sceneVideoEl.src = line.clipUrl;
+      sceneVideoEl.muted = true;
+      sceneVideoEl.loop = true;
+      sceneVideoEl.onloadeddata = () => {
+        state.sceneVideoReady = true;
+        try { sceneVideoEl.currentTime = line.clipStart || 0; } catch (e) {}
+        if (autoPlay || state.viewMode === 'cinema') {
+          sceneVideoEl.play().catch(() => {});
+        }
+      };
+      sceneVideoEl.onerror = () => {
+        state.sceneVideoReady = false;
+      };
+    }
+
+    async function applyCandidateToLine(line, candidate, loadPreview) {
+      if (!candidate) return;
+      if (line.clipUrl && line.clipUrl.startsWith('blob:')) {
+        try { URL.revokeObjectURL(line.clipUrl); } catch (e) {}
+      }
+      const resolved = await resolvePlayableBlobUrl(candidate.url);
+      line.clipUrl = resolved.url;
+      line.clipRemoteUrl = candidate.url;
+      line.clipName = `${candidate.source}: ${candidate.title}`;
+      line.clipCorsSafe = resolved.corsSafe;
+      if (state.viewMode !== 'cinema' && (!line.tvTarget || line.tvTarget === 'auto')) {
+        line.tvTarget = 'clip';
+      }
+      if (loadPreview) {
+        loadLineClipIntoPlayer(line, false);
+      }
+    }
+
+    async function fetchAndAssignClipForLine(idx, rawQuery) {
+      const line = state.lines[idx];
+      if (!line) return false;
+      showToast(`シーン#${idx + 1} のフリー動画を検索中...`);
+      const { enQuery, results } = await searchStockVideos(rawQuery);
+      line.clipQuery = rawQuery.slice(0, 20);
+      if (results.length === 0) {
+        showToast(`「${enQuery}」のフリー動画が見つかりませんでした（別の語句をお試しください）`);
+        return false;
+      }
+      line.clipCandidates = results;
+      line.clipCandidateIndex = 0;
+      await applyCandidateToLine(line, results[0], idx === state.selectedPreviewIndex);
+      renderTimeline();
+      showToast(`シーン#${idx + 1} に「${results[0].source}」の動画をセットしました（候補${results.length}件）`);
+      return true;
+    }
+
+    async function autoCollectAllScenes() {
+      const box = document.getElementById('collectProgressBox');
+      const txt = document.getElementById('collectProgressText');
+      const cnt = document.getElementById('collectProgressCount');
+      box.classList.remove('hidden');
+      const total = state.lines.length;
+      let successCount = 0;
+
+      for (let i = 0; i < total; i++) {
+        const line = state.lines[i];
+        const rawQ = (line.clipQuery || '').trim() || line.text;
+        const enQ = translateQueryToEnglish(rawQ);
+        txt.textContent = `シーン #${i + 1} を検索中: "${enQ}" ...`;
+        cnt.textContent = `${i + 1}/${total}`;
+        try {
+          const { results } = await searchStockVideos(rawQ);
+          if (results.length > 0) {
+            line.clipQuery = enQ;
+            line.clipCandidates = results;
+            // Pick varied index if multiple scenes share similar query
+            const pickIdx = i % results.length;
+            line.clipCandidateIndex = pickIdx;
+            await applyCandidateToLine(line, results[pickIdx], i === state.selectedPreviewIndex);
+            successCount++;
+          }
+        } catch (err) {
+          console.warn(err);
+        }
+        renderTimeline();
+      }
+
+      txt.textContent = `完了！ ${successCount}/${total} シーンにフリー動画をセットしました`;
+      if (successCount > 0) {
+        syncPreviewToLine(state.selectedPreviewIndex);
+        showToast(`✨ ${successCount}シーンのフリー動画を自動収集しました！`);
+      } else {
+        showToast('動画を取得できませんでした。ネットワーク接続またはAPIキーをご確認ください');
+      }
+    }
+
+    function startBgmPlayback(audioCtx, destNode) {
+      if (!state.bgmUrl) return;
+      if (!bgmAudioEl) {
+        bgmAudioEl = new Audio();
+        bgmAudioEl.loop = true;
+      }
+      if (bgmAudioEl.src !== state.bgmUrl) {
+        bgmAudioEl.src = state.bgmUrl;
+      }
+      bgmAudioEl.currentTime = 0;
+      bgmAudioEl.volume = state.bgmVolume;
+
+      if (audioCtx) {
+        try {
+          if (!bgmAudioSource || bgmAudioCtx !== audioCtx) {
+            bgmAudioCtx = audioCtx;
+            bgmAudioSource = audioCtx.createMediaElementSource(bgmAudioEl);
+            bgmGainNode = audioCtx.createGain();
+            bgmGainNode.gain.value = state.bgmVolume;
+            bgmAudioSource.connect(bgmGainNode);
+            bgmGainNode.connect(audioCtx.destination);
+          }
+          if (destNode && bgmGainNode) {
+            try { bgmGainNode.connect(destNode); } catch (e) {}
+          }
+          bgmAudioEl.volume = 1.0;
+          if (bgmGainNode) bgmGainNode.gain.value = state.bgmVolume;
+        } catch (e) {}
+      }
+      bgmAudioEl.play().catch(() => {});
+    }
+
+    function stopSceneAndBgmPlayback() {
+      if (sceneVideoEl && !sceneVideoEl.paused) {
+        sceneVideoEl.pause();
+      }
+      if (bgmAudioEl && !bgmAudioEl.paused) {
+        bgmAudioEl.pause();
+      }
+    }
+
+    // v6 UI Event Listeners
+    document.getElementById('btnQuickAutoCollect').addEventListener('click', autoCollectAllScenes);
+    document.getElementById('btnAutoCollectAll').addEventListener('click', autoCollectAllScenes);
+
+    document.getElementById('btnActivateCinemaWide').addEventListener('click', () => {
+      setViewMode('cinema');
+      setAspectRatioProgrammatic('wide');
+      syncPreviewToLine(state.selectedPreviewIndex);
+      showToast('🎬 映画（シネマ）モード・横型16:9に切り替えました！');
+    });
+
+    document.getElementById('btnLoadMovieSample').addEventListener('click', () => {
+      const now = Date.now();
+      state.lines = [
+        {
+          id: `mv_${now}_1`,
+          speaker: 'rabbit',
+          text: '2099年、雨の降り続くネオンの街から物語は始まる——。',
+          duration: 4.0,
+          fx: 'none',
+          pose: 'auto',
+          tvTarget: 'clip',
+          clipQuery: '夜の街 雨',
+          clipCandidates: [],
+          clipCandidateIndex: 0,
+          clipUrl: null,
+          clipRemoteUrl: null,
+          clipName: '',
+          audioUrl: null,
+          audioName: ''
+        },
+        {
+          id: `mv_${now}_2`,
+          speaker: 'pom',
+          text: '深い森の奥に眠る、失われた古代のメッセージ。',
+          duration: 4.0,
+          fx: 'none',
+          pose: 'auto',
+          tvTarget: 'clip',
+          clipQuery: '森 光',
+          clipCandidates: [],
+          clipCandidateIndex: 0,
+          clipUrl: null,
+          clipRemoteUrl: null,
+          clipName: '',
+          audioUrl: null,
+          audioName: ''
+        },
+        {
+          id: `mv_${now}_3`,
+          speaker: 'hakushaku',
+          text: '果てしない海を越え、僕たちは新しい世界へ旅立った。',
+          duration: 4.0,
+          fx: 'none',
+          pose: 'auto',
+          tvTarget: 'clip',
+          clipQuery: '海 波',
+          clipCandidates: [],
+          clipCandidateIndex: 0,
+          clipUrl: null,
+          clipRemoteUrl: null,
+          clipName: '',
+          audioUrl: null,
+          audioName: ''
+        },
+        {
+          id: `mv_${now}_4`,
+          speaker: 'rabbit',
+          text: 'そして夜明けの光が、すべての謎を解き明かす。',
+          duration: 4.5,
+          fx: 'none',
+          pose: 'auto',
+          tvTarget: 'clip',
+          clipQuery: '朝日 宇宙',
+          clipCandidates: [],
+          clipCandidateIndex: 0,
+          clipUrl: null,
+          clipRemoteUrl: null,
+          clipName: '',
+          audioUrl: null,
+          audioName: ''
+        }
+      ];
+      setViewMode('cinema');
+      setAspectRatioProgrammatic('wide');
+      syncPreviewToLine(0);
+      renderTimeline();
+      showToast('📝 映画サンプル台本（4シーン）を読み込みました！「✨ 全シーン動画自動収集」を押してみてね');
+    });
+
+    document.getElementById('selCinemaFilter').addEventListener('change', (e) => {
+      state.cinemaFilter = e.target.value;
+    });
+    document.getElementById('selCinemaSubStyle').addEventListener('change', (e) => {
+      state.cinemaSubStyle = e.target.value;
+    });
+    document.getElementById('chkCinemaLetterbox').addEventListener('change', (e) => {
+      state.cinemaLetterbox = e.target.checked;
+    });
+    document.getElementById('chkCinemaFade').addEventListener('change', (e) => {
+      state.cinemaFade = e.target.checked;
+    });
+    document.getElementById('selStockProvider').addEventListener('change', (e) => {
+      state.stockProvider = e.target.value;
+    });
+
+    document.getElementById('btnSaveApiKeys').addEventListener('click', () => {
+      state.pexelsKey = document.getElementById('inpPexelsKey').value.trim();
+      state.pixabayKey = document.getElementById('inpPixabayKey').value.trim();
+      try {
+        localStorage.setItem('tachiemon_pexels_key', state.pexelsKey);
+        localStorage.setItem('tachiemon_pixabay_key', state.pixabayKey);
+        showToast('🔑 APIキーをブラウザに保存しました！');
+      } catch (e) {
+        showToast('APIキーをメモリにセットしました');
+      }
+    });
+
+    document.getElementById('inpBgmAudio').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (state.bgmUrl) {
+        try { URL.revokeObjectURL(state.bgmUrl); } catch (err) {}
+      }
+      state.bgmUrl = URL.createObjectURL(file);
+      state.bgmName = file.name;
+      document.getElementById('bgmStatus').textContent = `🎵 ${file.name}`;
+      showToast(`BGM「${file.name}」を設定しました`);
+    });
+    document.getElementById('btnClearBgm').addEventListener('click', () => {
+      if (state.bgmUrl) {
+        try { URL.revokeObjectURL(state.bgmUrl); } catch (err) {}
+      }
+      state.bgmUrl = null;
+      state.bgmName = '';
+      if (bgmAudioEl) bgmAudioEl.pause();
+      document.getElementById('bgmStatus').textContent = 'BGM未選択';
+      showToast('BGMを解除しました');
+    });
+    document.getElementById('rngBgmVolume').addEventListener('input', (e) => {
+      state.bgmVolume = parseFloat(e.target.value);
+      document.getElementById('bgmVolumeLabel').textContent = `${Math.round(state.bgmVolume * 100)}%`;
+      if (bgmGainNode) bgmGainNode.gain.value = state.bgmVolume;
+      else if (bgmAudioEl) bgmAudioEl.volume = state.bgmVolume;
+    });
+
+    // Manual Stock Video Search
+    async function runManualStockSearch() {
+      const q = document.getElementById('inpManualStockQuery').value.trim();
+      if (!q) {
+        showToast('検索キーワードを入力してください');
+        return;
+      }
+      const metaEl = document.getElementById('manualSearchMeta');
+      const resEl = document.getElementById('manualStockResults');
+      metaEl.textContent = 'フリー動画を検索中...';
+      resEl.innerHTML = '';
+
+      const { enQuery, usedProvider, results } = await searchStockVideos(q);
+      if (results.length === 0) {
+        metaEl.textContent = `「${q}」→ "${enQuery}" で動画が見つかりませんでした。別の語句やPexels/Pixabay APIキー設定をお試しください。`;
+        return;
+      }
+      metaEl.textContent = `「${q}」→ "${enQuery}"（${usedProvider} / ${results.length}件ヒット）`;
+
+      results.forEach((item) => {
+        const card = document.createElement('div');
+        card.className = 'p-2 rounded-lg bg-slate-900 border border-slate-800 flex flex-col gap-1.5';
+        card.innerHTML = `
+          <div class="flex items-center gap-2">
+            ${item.thumb ? `<img src="${item.thumb}" class="w-16 h-10 object-cover rounded bg-slate-950 shrink-0" alt="" />` : `<div class="w-16 h-10 rounded bg-slate-950 flex items-center justify-center text-slate-500 shrink-0">🎞️</div>`}
+            <div class="min-w-0 flex-1">
+              <div class="text-[11px] font-semibold text-white truncate">${item.title}</div>
+              <div class="text-[10px] text-slate-400">${item.source} ・ 約${item.duration}秒</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button class="btn-set-cur flex-1 py-1 rounded bg-fuchsia-500/20 hover:bg-fuchsia-500/35 text-fuchsia-200 border border-fuchsia-500/40 text-[10px] font-bold cursor-pointer">選択中の行にセット</button>
+            <button class="btn-add-scene flex-1 py-1 rounded bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 border border-sky-500/40 text-[10px] font-bold cursor-pointer">＋ 新シーンに追加</button>
+          </div>
+        `;
+        card.querySelector('.btn-set-cur').addEventListener('click', async () => {
+          const idx = state.selectedPreviewIndex || 0;
+          const line = state.lines[idx];
+          if (!line) return;
+          line.clipQuery = q;
+          line.clipCandidates = results;
+          line.clipCandidateIndex = results.indexOf(item);
+          await applyCandidateToLine(line, item, true);
+          renderTimeline();
+          showToast(`シーン#${idx + 1} に「${item.title}」をセットしました`);
+        });
+        card.querySelector('.btn-add-scene').addEventListener('click', async () => {
+          const newLine = {
+            id: 'l' + Date.now() + Math.random().toString(36).slice(2, 5),
+            speaker: state.charPreset,
+            text: `${q}のシーン`,
+            duration: Math.min(8, Math.max(2.5, item.duration || 4)),
+            fx: 'none',
+            pose: 'auto',
+            tvTarget: 'clip',
+            clipQuery: q,
+            clipCandidates: results,
+            clipCandidateIndex: results.indexOf(item),
+            clipUrl: null,
+            clipRemoteUrl: null,
+            clipName: '',
+            audioUrl: null,
+            audioName: ''
+          };
+          state.lines.push(newLine);
+          const newIdx = state.lines.length - 1;
+          await applyCandidateToLine(newLine, item, true);
+          syncPreviewToLine(newIdx);
+          renderTimeline();
+          showToast(`新しいシーン#${newIdx + 1} として追加しました`);
+        });
+        resEl.appendChild(card);
+      });
+    }
+
+    document.getElementById('btnManualStockSearch').addEventListener('click', runManualStockSearch);
+    document.getElementById('inpManualStockQuery').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') runManualStockSearch();
+    });
+
+    // Batch Local MP4/WebM Import
+    document.getElementById('inpBatchLocalVideos').addEventListener('change', (e) => {
+      const files = Array.from(e.target.files || []);
+      if (files.length === 0) return;
+      files.forEach((file, i) => {
+        const url = URL.createObjectURL(file);
+        state.lines.push({
+          id: 'loc_' + Date.now() + '_' + i,
+          speaker: state.charPreset,
+          text: file.name.replace(/\.[^.]+$/, ''),
+          duration: 4.0,
+          fx: 'none',
+          pose: 'auto',
+          tvTarget: 'clip',
+          clipQuery: '',
+          clipCandidates: [],
+          clipCandidateIndex: 0,
+          clipUrl: url,
+          clipRemoteUrl: null,
+          clipName: file.name,
+          audioUrl: null,
+          audioName: ''
+        });
+      });
+      setViewMode('cinema');
+      syncPreviewToLine(state.lines.length - files.length);
+      renderTimeline();
+      showToast(`📁 ${files.length}本の動画ファイルをシーンとして一括追加しました！`);
+      e.target.value = '';
+    });
+
+    document.getElementById('chkCinemaGrain').addEventListener('change', (e) => {
+      state.cinemaGrain = e.target.checked;
+    });
+    document.getElementById('chkTitleCard').addEventListener('change', (e) => {
+      state.titleCardEnabled = e.target.checked;
+    });
+    document.getElementById('inpMovieTitle').addEventListener('input', (e) => {
+      state.movieTitle = e.target.value;
+    });
+    document.getElementById('inpMovieSubtitle').addEventListener('input', (e) => {
+      state.movieSubtitle = e.target.value;
+    });
+    document.getElementById('inpTitleDur').addEventListener('change', (e) => {
+      state.titleCardDur = Math.max(1, parseFloat(e.target.value) || 3.0);
+    });
+    document.getElementById('btnPreviewTitle').addEventListener('click', () => {
+      setViewMode('cinema');
+      state.cinemaPhase = 'title';
+      showToast('🎬 オープニングタイトルをプレビュー中（台本をクリックでシーンに戻ります）');
+    });
+
+    document.getElementById('chkEndRoll').addEventListener('change', (e) => {
+      state.endRollEnabled = e.target.checked;
+    });
+    document.getElementById('inpEndRollDur').addEventListener('change', (e) => {
+      state.endRollDur = Math.max(3, parseFloat(e.target.value) || 6.0);
+    });
+    document.getElementById('txtEndRollCredits').addEventListener('input', (e) => {
+      state.endRollCredits = e.target.value;
+    });
+    document.getElementById('btnPreviewEndRoll').addEventListener('click', () => {
+      setViewMode('cinema');
+      state.cinemaPhase = 'endroll';
+      showToast('📜 エンドロールをプレビュー中（台本をクリックでシーンに戻ります）');
+    });
+
     window.onload = () => {
+      loadSavedApiKeys();
       loadSampleTvVideo(false);
       setViewMode('duo');
       setCharacterPreset('rabbit');
@@ -2425,6 +3801,6 @@
     };
   </script>
 <!-- riken-access-counter -->
-<script>(function(){try{var d=new Date();var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));var day=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-day+3);var f=new Date(Date.UTC(t.getUTCFullYear(),0,4));var w=1+Math.round(((t-f)/864e5-3+((f.getUTCDay()+6)%7))/7);var k=location.pathname.replace(/^\/my-website\//,'').replace(/[^a-zA-Z0-9_-]+/g,'_')+'__'+t.getUTCFullYear()+'W'+('0'+w).slice(-2);fetch('https://abacus.jasoncameron.dev/hit/riken-my-website/'+k,{mode:'no-cors',keepalive:true});}catch(e){}})();</script>
+<script>(function(){try{var d=new Date();var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));var day=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-day+3);var f=new Date(Date.UTC(t.getUTCFullYear(),0,4));var w=1+Math.round(((t-f)/864e5-3+((f.getUTCDay()+6)%7))/7);var k=location.pathname.replace(/^\\/my-website\\//,'').replace(/[^a-zA-Z0-9_-]+/g,'_')+'__'+t.getUTCFullYear()+'W'+('0'+w).slice(-2);fetch('https://abacus.jasoncameron.dev/hit/riken-my-website/'+k,{mode:'no-cors',keepalive:true});}catch(e){}})();</script>
 </body>
 </html>

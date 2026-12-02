@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>タチエモン v7｜立ち絵反転・Googleドライブ保存・自動セーブ搭載・簡易ゆっくりムービーメーカー</title>
+  <title>タチエモン v8｜WEB版VOICEVOX連携＆クレジット自動表示搭載・簡易ゆっくりムービーメーカー</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
@@ -33,10 +33,10 @@
         <div>
           <h1 class="text-lg font-bold tracking-tight text-white leading-tight flex items-center gap-2">
             タチエモン
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-gradient-to-r from-emerald-500/30 via-sky-500/30 to-fuchsia-500/30 text-emerald-200 border border-emerald-400/50">v7</span>
-            <span class="text-xs font-medium text-slate-400">立ち絵反転・Drive保存・自動セーブ搭載・簡易YMM</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-gradient-to-r from-emerald-500/30 via-sky-500/30 to-fuchsia-500/30 text-emerald-200 border border-emerald-400/50">v8</span>
+            <span class="text-xs font-medium text-slate-400">WEB版VOICEVOX連携・クレジット自動表示・簡易YMM</span>
           </h1>
-          <p class="text-xs text-slate-400">立ち絵反転・Googleドライブ保存・自動セーブ対応！シネマモード・中央TV・立ち絵掛け合いをMP4書き出し</p>
+          <p class="text-xs text-slate-400">WEB版VOICEVOX API音声生成＆クレジット自動表示を搭載！軽量ブラウザ完結でMP4書き出し＆Drive保存</p>
         </div>
       </div>
 
@@ -247,7 +247,7 @@
 
         <label class="flex items-center gap-2 text-slate-300 cursor-pointer">
           <input id="fbIncludeEnv" type="checkbox" checked class="rounded" />
-          <span>環境情報（v7・画面比率・表示モード・立ち絵反転・シネマ設定・TV設定・ブラウザ情報）を自動添付する</span>
+          <span>環境情報（v8・画面比率・表示モード・立ち絵反転・シネマ設定・TV設定・ブラウザ情報）を自動添付する</span>
         </label>
       </div>
 
@@ -367,7 +367,7 @@
             <span class="text-xs text-slate-300">書き出し完了！</span>
             <div class="flex flex-wrap items-center gap-1.5">
               <button id="btnOpenDriveAfterRender" type="button" class="px-3 py-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs cursor-pointer">☁️ Googleドライブへ保存</button>
-              <a id="btnManualDownload" href="#" download="tachiemon_v7_movie.mp4" class="px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs">⬇ もう一度保存</a>
+              <a id="btnManualDownload" href="#" download="tachiemon_v8_movie.mp4" class="px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs">⬇ もう一度保存</a>
             </div>
           </div>
         </div>
@@ -399,9 +399,10 @@
     <section class="lg:col-span-7 flex flex-col gap-3">
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex-1 flex flex-col gap-3">
         <!-- Tabs -->
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
           <button id="tabTimeline" class="tab-btn py-1.5 px-1 rounded-lg text-[11px] font-semibold bg-sky-500 text-slate-950 cursor-pointer">🎬 台本</button>
-          <button id="tabMovie" class="tab-btn py-1.5 px-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white cursor-pointer">🎞️ 映画・フリー動画</button>
+          <button id="tabVoicevox" class="tab-btn py-1.5 px-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white cursor-pointer">🎙️ VOICEVOX</button>
+          <button id="tabMovie" class="tab-btn py-1.5 px-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white cursor-pointer">🎞️ 映画・動画</button>
           <button id="tabTv" class="tab-btn py-1.5 px-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white cursor-pointer">📺 TV・スライド</button>
           <button id="tabChars" class="tab-btn py-1.5 px-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white cursor-pointer">🐰 立ち絵</button>
           <button id="tabLinks" class="tab-btn py-1.5 px-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white cursor-pointer">📚 素材リンク</button>
@@ -414,6 +415,9 @@
               セリフごとに<strong>話者・表情・エフェクト・TV画面（MP4/スライド）</strong>を切り替えて解説動画を作成できます。
             </p>
             <div class="flex flex-wrap items-center gap-1.5">
+              <button id="btnQuickVoicevoxAll" class="px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold cursor-pointer" title="WEB版VOICEVOX APIで全セリフの音声を自動生成">
+                🎙️ 全セリフ音声生成
+              </button>
               <button id="btnQuickAutoCollect" class="px-2.5 py-1.5 rounded-lg bg-fuchsia-500 hover:bg-fuchsia-400 text-white font-bold cursor-pointer" title="台本の全シーンからフリー動画を自動収集して割り当て">
                 ✨ 全シーン動画自動収集
               </button>
@@ -426,8 +430,186 @@
             </div>
           </div>
 
+          <div id="voicevoxQuickProgress" class="hidden bg-emerald-500/10 border border-emerald-500/40 rounded-xl p-2.5 flex items-center justify-between gap-2 text-[11px]">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping shrink-0"></span>
+              <span id="voicevoxQuickProgressText" class="text-emerald-200 font-semibold truncate">VOICEVOX音声を生成中...</span>
+            </div>
+            <button id="btnAbortVoicevoxQuick" type="button" class="shrink-0 px-2 py-0.5 rounded bg-rose-500/20 hover:bg-rose-500/40 text-rose-200 border border-rose-500/40 cursor-pointer">■ 中断</button>
+          </div>
+
           <div id="timelineList" class="flex flex-col gap-2.5 max-h-[540px] overflow-y-auto pr-1">
             <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Panel 1.2: WEB版VOICEVOX API & 自動クレジット (v8 NEW) -->
+        <div id="panelVoicevox" class="hidden flex-col gap-3 text-xs max-h-[600px] overflow-y-auto pr-1">
+          <!-- API Connection Card -->
+          <div class="bg-slate-950 border border-emerald-500/40 rounded-xl p-3 flex flex-col gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-bold text-emerald-300 text-sm">🎙️ WEB版VOICEVOX API 連携（軽量クラウド生成）</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-200 border border-emerald-500/40">ソフト不要・PC負荷ゼロ</span>
+            </div>
+            <p class="text-[11px] text-slate-300 leading-relaxed">
+              ローカルに重いVOICEVOX本体を起動せず、非公式 <a href="https://voicevox.su-shiki.com/su-shikiapis/" target="_blank" rel="noopener noreferrer" class="text-emerald-300 underline hover:text-emerald-200">WEB版VOICEVOX API (tts.quest)</a> へテキストを送信してWAV/MP3を直接取得します。APIキー空欄でも低速APIで動作します。
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] text-slate-400 mb-1">API接続モード</label>
+                <select id="selVoicevoxMode" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white">
+                  <option value="auto" selected>🚀 自動（キーあり→高速 / なし→低速）</option>
+                  <option value="fast">⚡ 高速APIのみ（要無料APIキー）</option>
+                  <option value="slow">🐢 低速APIのみ（APIキー不要）</option>
+                </select>
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="text-[11px] text-slate-400">無料APIキー（任意・ブラウザ内保存）</label>
+                  <a href="https://voicevox.su-shiki.com/su-shikiapis/" target="_blank" rel="noopener noreferrer" class="text-[10px] text-emerald-300 hover:underline">無料取得 ↗</a>
+                </div>
+                <div class="flex items-center gap-1">
+                  <input id="inpVoicevoxKey" type="text" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" placeholder="空欄なら低速APIで動作" class="secret-mask flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-emerald-200 focus:outline-none focus:border-emerald-400" />
+                  <button type="button" class="btn-toggle-mask px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] cursor-pointer" data-target="inpVoicevoxKey" title="表示/非表示">👁️</button>
+                  <button id="btnSaveVoicevoxKey" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[11px] cursor-pointer">保存</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-800/80">
+              <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-300">
+                <label class="flex items-center gap-1.5">
+                  話速 <input id="rngVvSpeed" type="range" min="0.5" max="2.0" step="0.05" value="1.1" class="w-16" />
+                  <span id="lblVvSpeed" class="text-emerald-300 font-mono w-8">1.10</span>
+                </label>
+                <label class="flex items-center gap-1.5">
+                  ピッチ <input id="rngVvPitch" type="range" min="-0.15" max="0.15" step="0.01" value="0" class="w-16" />
+                  <span id="lblVvPitch" class="text-emerald-300 font-mono w-9">0.00</span>
+                </label>
+                <label class="flex items-center gap-1.5">
+                  抑揚 <input id="rngVvIntonation" type="range" min="0.5" max="2.0" step="0.05" value="1.0" class="w-16" />
+                  <span id="lblVvIntonation" class="text-emerald-300 font-mono w-8">1.00</span>
+                </label>
+              </div>
+              <button id="btnCheckVvPoints" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 text-[11px] cursor-pointer">
+                📊 残ポイント確認
+              </button>
+            </div>
+            <div id="vvPointsStatus" class="hidden text-[11px] text-sky-300 bg-sky-500/10 border border-sky-500/30 rounded-lg px-2.5 py-1.5"></div>
+          </div>
+
+          <!-- Character -> VOICEVOX Speaker Mapping -->
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-col gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-bold text-amber-300">🎭 立ち絵キャラ別の標準VOICEVOX話者</span>
+              <button id="btnFetchVvSpeakers" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-200 border border-slate-700 text-[11px] cursor-pointer">
+                🔄 最新話者一覧を取得
+              </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+              <label class="flex items-center justify-between gap-2 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5">
+                <span class="font-semibold text-pink-200 shrink-0">🐰 ウサギ</span>
+                <select id="selVvCharRabbit" class="vv-char-select flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded px-2 py-1 text-white" data-char="rabbit"></select>
+              </label>
+              <label class="flex items-center justify-between gap-2 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5">
+                <span class="font-semibold text-amber-200 shrink-0">🐱 猫</span>
+                <select id="selVvCharCat" class="vv-char-select flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded px-2 py-1 text-white" data-char="cat"></select>
+              </label>
+              <label class="flex items-center justify-between gap-2 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5">
+                <span class="font-semibold text-rose-200 shrink-0">🌹 伯爵</span>
+                <select id="selVvCharHakushaku" class="vv-char-select flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded px-2 py-1 text-white" data-char="hakushaku"></select>
+              </label>
+              <label class="flex items-center justify-between gap-2 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5">
+                <span class="font-semibold text-emerald-200 shrink-0">🥔 ポム</span>
+                <select id="selVvCharPom" class="vv-char-select flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded px-2 py-1 text-white" data-char="pom"></select>
+              </label>
+              <label class="sm:col-span-2 flex items-center justify-between gap-2 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5">
+                <span class="font-semibold text-sky-200 shrink-0">🖼️ カスタム立ち絵</span>
+                <select id="selVvCharCustom" class="vv-char-select flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded px-2 py-1 text-white" data-char="custom"></select>
+              </label>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
+              <label class="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+                <input id="chkVvSkipExisting" type="checkbox" checked class="rounded" />
+                <span>すでに音声がある行はスキップ</span>
+              </label>
+              <div class="flex items-center gap-1.5">
+                <button id="btnVvBatchGenerate" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs cursor-pointer">
+                  🎙️ 全セリフの音声を一括生成
+                </button>
+                <button id="btnVvBatchAbort" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/40 text-rose-200 border border-rose-500/40 font-semibold text-xs cursor-pointer">
+                  ■ 中断
+                </button>
+              </div>
+            </div>
+            <div id="vvBatchStatus" class="hidden text-[11px] text-emerald-200 bg-emerald-500/10 border border-emerald-500/30 rounded-lg px-2.5 py-1.5"></div>
+          </div>
+
+          <!-- Auto Credit Display Card -->
+          <div class="bg-slate-950 border border-sky-500/40 rounded-xl p-3 flex flex-col gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-bold text-sky-300 text-sm">📜 クレジット自動表示機能（VOICEVOX規約対応）</span>
+              <label class="flex items-center gap-1.5 text-emerald-300 font-semibold cursor-pointer">
+                <input id="chkCreditOverlay" type="checkbox" checked class="rounded" />
+                <span>動画画面に表示</span>
+              </label>
+            </div>
+            <p class="text-[11px] text-slate-400 leading-relaxed">
+              台本で使われているVOICEVOX話者を自動検出し、プレビュー＆MP4動画の画面端へクレジットを自動描画します。YouTube概要欄用のテキストコピーや映画エンドロール反映もワンクリックです。
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
+              <div>
+                <label class="block text-slate-400 mb-1">表示位置</label>
+                <select id="selCreditPosition" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white">
+                  <option value="top-right" selected>右上（おすすめ）</option>
+                  <option value="top-left">左上</option>
+                  <option value="bottom-right">右下</option>
+                  <option value="bottom-left">左下</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">デザイン</label>
+                <select id="selCreditStyle" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white">
+                  <option value="badge" selected>半透明黒バッジ</option>
+                  <option value="shadow">白文字（影付き）</option>
+                  <option value="pill">ミニマル角丸枠</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">文字サイズ: <span id="lblCreditFontSize" class="text-sky-300 font-mono">16px</span></label>
+                <input id="rngCreditFontSize" type="range" min="12" max="26" step="1" value="16" class="w-full mt-1" />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 text-[11px]">
+              <label class="flex items-center gap-1.5 text-slate-300 cursor-pointer">
+                <input id="chkCreditIncludePlanned" type="checkbox" checked class="rounded" />
+                <span>音声未生成のセリフの話者もクレジットに反映する</span>
+              </label>
+            </div>
+
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">追加クレジット（立ち絵・BGMなど任意・改行OK）</label>
+              <input id="inpCreditExtra" type="text" placeholder="例：立ち絵：リ研工業 / BGM：リ研工業" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-sky-400" />
+            </div>
+
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                <span class="text-[11px] text-slate-300 font-semibold">自動生成クレジット（概要欄コピペ用）</span>
+                <div class="flex items-center gap-1.5">
+                  <button id="btnCopyCredits" type="button" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 border border-sky-500/40 text-[11px] font-semibold cursor-pointer">
+                    📋 概要欄用にコピー
+                  </button>
+                  <button id="btnSyncCreditsToEndroll" type="button" class="px-2.5 py-1 rounded-lg bg-fuchsia-500/20 hover:bg-fuchsia-500/35 text-fuchsia-200 border border-fuchsia-500/40 text-[11px] font-semibold cursor-pointer">
+                    📜 エンドロールへ反映
+                  </button>
+                </div>
+              </div>
+              <textarea id="txtCreditPreview" rows="3" readonly class="w-full bg-slate-900/90 border border-slate-800 rounded-lg p-2 text-[11px] text-emerald-200 font-mono leading-relaxed"></textarea>
+            </div>
           </div>
         </div>
 
@@ -522,7 +704,7 @@
 Wikimedia Commons / Pexels / Pixabay
 
 制作ツール
-タチエモン v7 シネマ＆ドライブ連携版
+タチエモン v8 シネマ＆ドライブ連携版
 
 THE END</textarea>
               </div>
@@ -873,7 +1055,7 @@ THE END</textarea>
 
   <footer class="border-t border-slate-800/80 bg-slate-900/60 px-4 py-2.5 text-[11px] text-slate-400">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <span>タチエモン v7（立ち絵反転・Drive保存・自動セーブ搭載）｜ 制作：リ研工業</span>
+      <span>タチエモン v8（立ち絵反転・Drive保存・自動セーブ搭載）｜ 制作：リ研工業</span>
       <span>
         不具合・機能リクエストは AIエージェント「あかね」へ直通 →
         <a href="mailto:neo862731@gmail.com?subject=%E3%80%90%E3%82%BF%E3%83%81%E3%82%A8%E3%83%A2%E3%83%B3v7%E3%80%91%E4%BF%AE%E6%AD%A3%E3%83%BB%E6%A9%9F%E8%83%BD%E3%83%AA%E3%82%AF%E3%82%A8%E3%82%B9%E3%83%88" class="text-amber-300 hover:text-amber-200 underline font-medium">neo862731@gmail.com</a>
@@ -969,6 +1151,27 @@ THE END</textarea>
       driveClientId: '',
       driveFolderId: '',
       driveAutoUpload: false,
+      // WEB版VOICEVOX API & Auto Credit state (v8)
+      voicevoxMode: 'auto', // 'auto' | 'fast' | 'slow'
+      voicevoxApiKey: '',
+      voicevoxSpeed: 1.1,
+      voicevoxPitch: 0.0,
+      voicevoxIntonation: 1.0,
+      voicevoxCharMap: {
+        rabbit: 3,    // ずんだもん（ノーマル）
+        cat: 2,       // 四国めたん（ノーマル）
+        hakushaku: 13,// 青山龍星（ノーマル）
+        pom: 8,       // 春日部つむぎ（ノーマル）
+        custom: 3     // ずんだもん（ノーマル）
+      },
+      creditEnabled: true,
+      creditIncludePlanned: true,
+      creditPosition: 'top-right',
+      creditStyle: 'badge',
+      creditFontSize: 16,
+      creditExtra: '',
+      voicevoxBusy: false,
+      voicevoxAbort: false,
       customImages: {
         open_closed: null,
         open_open: null,
@@ -993,7 +1196,7 @@ THE END</textarea>
       titleCardDur: 3.0,
       endRollEnabled: true,
       endRollDur: 6.0,
-      endRollCredits: '監督・制作\nリ研工業\n\n映像素材\nWikimedia Commons / Pexels / Pixabay\n\n制作ツール\nタチエモン v7 シネマ＆ドライブ連携版\n\nTHE END',
+      endRollCredits: '監督・制作\nリ研工業\n\n映像素材\nWikimedia Commons / Pexels / Pixabay\n\n制作ツール\nタチエモン v8 シネマ＆ドライブ連携版\n\nTHE END',
       cinemaPhase: 'scene', // 'title' | 'scene' | 'endroll'
       phaseStartMs: 0,
       phaseDurationMs: 3000,
@@ -1021,7 +1224,7 @@ THE END</textarea>
       slides: [
         {
           id: 's1',
-          title: 'タチエモン v7 爆誕！',
+          title: 'タチエモン v8 爆誕！',
           body: '・話者の真ん中にテレビを搭載📺\n・ソフト不要！ブラウザだけで完結\n・MP4動画＆スライド解説に対応',
           theme: 'dark',
           layout: 'standard',
@@ -1967,6 +2170,7 @@ THE END</textarea>
         ? state.currentSubtitle
         : (activeLine ? activeLine.text : '');
       drawCinemaSubtitle(ctx, w, h, sub);
+      if (typeof drawCreditOverlay === 'function') drawCreditOverlay(ctx, w, h);
     }
 
     function renderVideoFrame() {
@@ -2066,6 +2270,7 @@ THE END</textarea>
         ? state.currentSubtitle
         : (activeLine ? activeLine.text : '');
       drawSubtitle(ctx, w, h, sub);
+      if (typeof drawCreditOverlay === 'function') drawCreditOverlay(ctx, w, h);
     }
 
     function animate() {
@@ -2196,12 +2401,21 @@ THE END</textarea>
             </div>
           </div>
           <textarea rows="2" class="line-text w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-sky-500"></textarea>
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] text-emerald-300 cursor-pointer">
-              🎙️ 音声ファイル (WAV/MP3)
-              <input type="file" accept="audio/*" class="line-audio hidden" />
-            </label>
-            <span class="audio-label text-[11px] text-slate-400 truncate max-w-[220px]"></span>
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" class="line-vv-gen inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-500/50 text-[11px] text-emerald-200 font-semibold cursor-pointer" title="WEB版VOICEVOX APIでこのセリフの音声を自動生成">
+                🎙️ VOICEVOX生成
+              </button>
+              <select class="line-vv-speaker bg-slate-900 border border-slate-700 rounded px-1.5 py-1 text-[10px] text-emerald-200 max-w-[140px]" title="この行のVOICEVOX話者（省略時はキャラ設定に従う）">
+                ${typeof buildLineVoicevoxOptions === 'function' ? buildLineVoicevoxOptions(line.vvSpeaker) : '<option value="">キャラ設定に従う</option>'}
+              </select>
+              <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] text-slate-300 cursor-pointer" title="手元のWAV/MP3ファイルを読み込み">
+                📁 WAV/MP3
+                <input type="file" accept="audio/*" class="line-audio hidden" />
+              </label>
+              <button type="button" class="line-vv-play ${line.audioUrl ? '' : 'hidden'} px-2 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 border border-sky-500/40 text-[11px] text-sky-200 cursor-pointer" title="この行の音声を試聴">▶ 試聴</button>
+            </div>
+            <span class="audio-label text-[11px] text-slate-400 truncate max-w-[200px]"></span>
           </div>
           <!-- Per-Scene Free Stock Video Clip Bar (v6) -->
           <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t border-slate-800/80 text-[11px]">
@@ -2261,6 +2475,25 @@ THE END</textarea>
         card.querySelector('.line-speaker').addEventListener('change', (e) => {
           line.speaker = e.target.value;
           syncPreviewToLine(idx);
+          if (typeof updateCreditPreviewUi === 'function') updateCreditPreviewUi();
+        });
+        card.querySelector('.line-vv-speaker').addEventListener('change', (e) => {
+          line.vvSpeaker = e.target.value === '' ? null : parseInt(e.target.value, 10);
+          if (typeof updateCreditPreviewUi === 'function') updateCreditPreviewUi();
+        });
+        card.querySelector('.line-vv-gen').addEventListener('click', async () => {
+          if (typeof generateVoicevoxForLine === 'function') {
+            await generateVoicevoxForLine(idx);
+          }
+        });
+        card.querySelector('.line-vv-play').addEventListener('click', () => {
+          if (!line.audioUrl) return;
+          try {
+            if (activeAudioEl) { activeAudioEl.pause(); activeAudioEl = null; }
+            const previewAudio = new Audio(line.audioUrl);
+            activeAudioEl = previewAudio;
+            previewAudio.play().catch(() => {});
+          } catch (err) {}
         });
         card.querySelector('.line-tv').addEventListener('change', (e) => {
           line.tvTarget = e.target.value;
@@ -2298,6 +2531,9 @@ THE END</textarea>
             fx: line.fx,
             pose: line.pose || 'auto',
             tvTarget: line.tvTarget || 'auto',
+            vvSpeaker: line.vvSpeaker !== undefined ? line.vvSpeaker : null,
+            vvSpeakerName: '',
+            audioSource: '',
             audioUrl: null,
             audioName: ''
           };
@@ -2329,10 +2565,13 @@ THE END</textarea>
           tempAudio.addEventListener('loadedmetadata', () => {
             line.audioUrl = url;
             line.audioName = file.name;
+            line.audioSource = 'local';
+            line.vvSpeakerName = '';
             if (tempAudio.duration && isFinite(tempAudio.duration)) {
               line.duration = Math.max(0.8, Math.round(tempAudio.duration * 10) / 10);
             }
             renderTimeline();
+            if (typeof updateCreditPreviewUi === 'function') updateCreditPreviewUi();
             showToast(`${file.name} を読み込みました（${line.duration}秒）`);
           });
         });
@@ -2620,7 +2859,7 @@ THE END</textarea>
 
         const blob = new Blob(chunks, { type: chosen.mime || `video/${chosen.ext}` });
         const url = URL.createObjectURL(blob);
-        const filename = state.viewMode === 'cinema' ? `tachiemon_v7_cinema.${chosen.ext}` : `tachiemon_v7_movie.${chosen.ext}`;
+        const filename = state.viewMode === 'cinema' ? `tachiemon_v8_cinema.${chosen.ext}` : `tachiemon_v8_movie.${chosen.ext}`;
         state.lastExportedBlob = blob;
         state.lastExportedFilename = filename;
         updateDriveFileStatusUi();
@@ -2678,7 +2917,7 @@ THE END</textarea>
 
       if (includeEnv) {
         body += `\n--- 環境情報 ---\n`;
-        body += `バージョン: タチエモン v7\n`;
+        body += `バージョン: タチエモン v8\n`;
         body += `立ち絵反転: 左=${state.flipLeft ? 'ON' : 'OFF'} / 右=${state.flipRight ? 'ON' : 'OFF'} / 1人=${state.flipSingle ? 'ON' : 'OFF'}\n`;
         body += `シネマ設定: filter=${state.cinemaFilter}, letterbox=${state.cinemaLetterbox}, fade=${state.cinemaFade}\n`;
         body += `画面比率: ${state.aspect}\n`;
@@ -3020,6 +3259,7 @@ THE END</textarea>
 
     const tabs = [
       { btn: 'tabTimeline', panel: 'panelTimeline' },
+      { btn: 'tabVoicevox', panel: 'panelVoicevox' },
       { btn: 'tabMovie', panel: 'panelMovie' },
       { btn: 'tabTv', panel: 'panelTv' },
       { btn: 'tabChars', panel: 'panelChars' },
@@ -3938,8 +4178,10 @@ THE END</textarea>
 
 
     // ==================== v7: 立ち絵反転・Googleドライブ保存・自動セーブ・パスワード誤爆修正 ====================
-    const AUTOSAVE_KEY = 'tachiemon_v7_autosave';
-    const DRIVE_SETTINGS_KEY = 'tachiemon_v7_drive_settings';
+    const AUTOSAVE_KEY = 'tachiemon_v8_autosave';
+    const AUTOSAVE_LEGACY_KEY = 'tachiemon_v7_autosave';
+    const VOICEVOX_KEY_STORAGE = 'tachiemon_voicevox_key';
+    const DRIVE_SETTINGS_KEY = 'tachiemon_v8_drive_settings';
     let autoSaveTimer = null;
     let isRestoringAutoSave = false;
     let driveAccessToken = null;
@@ -4080,7 +4322,7 @@ THE END</textarea>
       if (typeof window.showSaveFilePicker === 'function') {
         try {
           const handle = await window.showSaveFilePicker({
-            suggestedName: state.lastExportedFilename || 'tachiemon_v7_movie.mp4',
+            suggestedName: state.lastExportedFilename || 'tachiemon_v8_movie.mp4',
             types: [{ description: 'MP4 Video', accept: { 'video/mp4': ['.mp4'], 'video/webm': ['.webm'] } }]
           });
           const writable = await handle.createWritable();
@@ -4096,7 +4338,7 @@ THE END</textarea>
       const url = URL.createObjectURL(state.lastExportedBlob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = state.lastExportedFilename || 'tachiemon_v7_movie.mp4';
+      a.download = state.lastExportedFilename || 'tachiemon_v8_movie.mp4';
       a.click();
       showToast('⬇ MP4をダウンロードしました（Googleドライブフォルダへ保存してください）');
     }
@@ -4111,7 +4353,7 @@ THE END</textarea>
         const url = URL.createObjectURL(state.lastExportedBlob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = state.lastExportedFilename || 'tachiemon_v7_movie.mp4';
+        a.download = state.lastExportedFilename || 'tachiemon_v8_movie.mp4';
         a.click();
       }
       window.open(driveUrl, '_blank', 'noopener,noreferrer');
@@ -4194,7 +4436,7 @@ THE END</textarea>
           const res = await performDriveMultipartUpload(
             token,
             state.lastExportedBlob,
-            state.lastExportedFilename || 'tachiemon_v7_movie.mp4',
+            state.lastExportedFilename || 'tachiemon_v8_movie.mp4',
             state.driveFolderId
           );
           const link = res.webViewLink || (res.id ? `https://drive.google.com/file/d/${res.id}/view` : 'https://drive.google.com/drive/my-drive');
@@ -4251,7 +4493,7 @@ THE END</textarea>
 
     function buildAutoSavePayload() {
       return {
-        version: 'v7',
+        version: 'v8',
         savedAt: new Date().toISOString(),
         charPreset: state.charPreset,
         viewMode: state.viewMode,
@@ -4285,6 +4527,17 @@ THE END</textarea>
         tvScale: state.tvScale,
         tvVideoLoop: state.tvVideoLoop,
         tvVideoAudio: state.tvVideoAudio,
+        voicevoxMode: state.voicevoxMode,
+        voicevoxSpeed: state.voicevoxSpeed,
+        voicevoxPitch: state.voicevoxPitch,
+        voicevoxIntonation: state.voicevoxIntonation,
+        voicevoxCharMap: { ...state.voicevoxCharMap },
+        creditEnabled: state.creditEnabled,
+        creditIncludePlanned: state.creditIncludePlanned,
+        creditPosition: state.creditPosition,
+        creditStyle: state.creditStyle,
+        creditFontSize: state.creditFontSize,
+        creditExtra: state.creditExtra,
         activeSlideIndex: state.activeSlideIndex,
         slides: state.slides.map(s => ({
           id: s.id,
@@ -4302,6 +4555,7 @@ THE END</textarea>
           fx: l.fx,
           pose: l.pose,
           tvTarget: l.tvTarget,
+          vvSpeaker: l.vvSpeaker !== undefined ? l.vvSpeaker : null,
           clipQuery: l.clipQuery || '',
           clipName: l.clipRemoteUrl ? (l.clipName || '') : '',
           clipRemoteUrl: l.clipRemoteUrl || null,
@@ -4390,6 +4644,9 @@ THE END</textarea>
       setChk('chkTvLoop', state.tvVideoLoop);
       setChk('chkTvAudio', state.tvVideoAudio);
 
+      // VOICEVOX & Credit controls (v8)
+      if (typeof syncVoicevoxAndCreditUi === 'function') syncVoicevoxAndCreditUi();
+
       setCharacterPreset(state.charPreset || 'rabbit');
       setViewMode(state.viewMode || 'duo');
       updateTvUiSync();
@@ -4401,7 +4658,7 @@ THE END</textarea>
 
     function restoreProjectAutoSave() {
       try {
-        const raw = localStorage.getItem(AUTOSAVE_KEY);
+        const raw = localStorage.getItem(AUTOSAVE_KEY) || localStorage.getItem(AUTOSAVE_LEGACY_KEY);
         if (!raw) return false;
         const data = JSON.parse(raw);
         if (!data || !Array.isArray(data.lines) || data.lines.length === 0) return false;
@@ -4442,6 +4699,20 @@ THE END</textarea>
         state.tvVideoLoop = data.tvVideoLoop !== undefined ? !!data.tvVideoLoop : true;
         state.tvVideoAudio = !!data.tvVideoAudio;
 
+        if (data.voicevoxMode) state.voicevoxMode = data.voicevoxMode;
+        if (typeof data.voicevoxSpeed === 'number') state.voicevoxSpeed = data.voicevoxSpeed;
+        if (typeof data.voicevoxPitch === 'number') state.voicevoxPitch = data.voicevoxPitch;
+        if (typeof data.voicevoxIntonation === 'number') state.voicevoxIntonation = data.voicevoxIntonation;
+        if (data.voicevoxCharMap && typeof data.voicevoxCharMap === 'object') {
+          state.voicevoxCharMap = { ...state.voicevoxCharMap, ...data.voicevoxCharMap };
+        }
+        if (data.creditEnabled !== undefined) state.creditEnabled = !!data.creditEnabled;
+        if (data.creditIncludePlanned !== undefined) state.creditIncludePlanned = !!data.creditIncludePlanned;
+        if (data.creditPosition) state.creditPosition = data.creditPosition;
+        if (data.creditStyle) state.creditStyle = data.creditStyle;
+        if (typeof data.creditFontSize === 'number') state.creditFontSize = data.creditFontSize;
+        if (data.creditExtra !== undefined) state.creditExtra = data.creditExtra;
+
         if (Array.isArray(data.slides) && data.slides.length > 0) {
           state.slides = data.slides.map((s, idx) => ({
             id: s.id || `s${idx + 1}`,
@@ -4463,6 +4734,9 @@ THE END</textarea>
           fx: l.fx || 'none',
           pose: l.pose || 'auto',
           tvTarget: l.tvTarget || 'auto',
+          vvSpeaker: l.vvSpeaker !== undefined ? l.vvSpeaker : null,
+          vvSpeakerName: '',
+          audioSource: '',
           clipQuery: l.clipQuery || '',
           clipCandidates: Array.isArray(l.clipCandidates) ? l.clipCandidates : [],
           clipCandidateIndex: l.clipCandidateIndex || 0,
@@ -4489,7 +4763,7 @@ THE END</textarea>
 
     // ページ上のあらゆる入力・変更操作で自動セーブを予約（検索窓・APIキー・モーダル入力は除外）
     const AUTO_SAVE_IGNORE_IDS = new Set([
-      'inpManualStockQuery', 'inpPexelsKey', 'inpPixabayKey',
+      'inpManualStockQuery', 'inpPexelsKey', 'inpPixabayKey', 'inpVoicevoxKey',
       'inpDriveClientId', 'inpDriveFolderId', 'chkAutoUploadDrive',
       'txtKouteiJsonPaste', 'fbTitle', 'fbDetail'
     ]);
@@ -4520,9 +4794,670 @@ THE END</textarea>
       window.location.reload();
     });
 
+
+    // =========================================================================
+    // v8 NEW: WEB版VOICEVOX API 連携 & クレジット自動表示エンジン
+    // =========================================================================
+    const DEFAULT_VOICEVOX_SPEAKERS = [
+      { id: 3,  charName: 'ずんだもん', styleName: 'ノーマル' },
+      { id: 1,  charName: 'ずんだもん', styleName: 'あまあま' },
+      { id: 7,  charName: 'ずんだもん', styleName: 'ツンツン' },
+      { id: 5,  charName: 'ずんだもん', styleName: 'セクシー' },
+      { id: 2,  charName: '四国めたん', styleName: 'ノーマル' },
+      { id: 0,  charName: '四国めたん', styleName: 'あまあま' },
+      { id: 6,  charName: '四国めたん', styleName: 'ツンツン' },
+      { id: 8,  charName: '春日部つむぎ', styleName: 'ノーマル' },
+      { id: 10, charName: '雨晴はう', styleName: 'ノーマル' },
+      { id: 9,  charName: '波音リツ', styleName: 'ノーマル' },
+      { id: 11, charName: '玄野武宏', styleName: 'ノーマル' },
+      { id: 13, charName: '青山龍星', styleName: 'ノーマル' },
+      { id: 14, charName: '冥鳴ひまり', styleName: 'ノーマル' },
+      { id: 20, charName: 'もち子さん', styleName: 'ノーマル' },
+      { id: 29, charName: 'No.7', styleName: 'ノーマル' },
+      { id: 47, charName: 'ナースロボ＿タイプＴ', styleName: 'ノーマル' }
+    ];
+
+    let voicevoxSpeakerCatalog = DEFAULT_VOICEVOX_SPEAKERS.slice();
+
+    function findVoicevoxSpeakerInfo(speakerId) {
+      const idNum = Number(speakerId);
+      const found = voicevoxSpeakerCatalog.find(s => Number(s.id) === idNum);
+      if (found) return found;
+      return { id: idNum, charName: `話者ID:${idNum}`, styleName: '' };
+    }
+
+    function resolveVoicevoxSpeakerIdForLine(line) {
+      if (line && line.vvSpeaker !== null && line.vvSpeaker !== undefined && line.vvSpeaker !== '') {
+        return Number(line.vvSpeaker);
+      }
+      const charKey = (line && line.speaker) ? line.speaker : 'rabbit';
+      const mapped = state.voicevoxCharMap && state.voicevoxCharMap[charKey];
+      return (mapped !== undefined && mapped !== null) ? Number(mapped) : 3;
+    }
+
+    function buildLineVoicevoxOptions(selectedId) {
+      const hasOverride = selectedId !== null && selectedId !== undefined && selectedId !== '';
+      let opts = `<option value="" ${!hasOverride ? 'selected' : ''}>キャラ設定に従う</option>`;
+      voicevoxSpeakerCatalog.forEach(s => {
+        const sel = (hasOverride && Number(selectedId) === Number(s.id)) ? 'selected' : '';
+        const label = s.styleName ? `${s.charName}（${s.styleName}）` : s.charName;
+        opts += `<option value="${s.id}" ${sel}>${label}</option>`;
+      });
+      return opts;
+    }
+
+    function populateVoicevoxCharSelects() {
+      document.querySelectorAll('.vv-char-select').forEach(sel => {
+        const charKey = sel.dataset.char;
+        const currentId = (state.voicevoxCharMap && state.voicevoxCharMap[charKey] !== undefined)
+          ? Number(state.voicevoxCharMap[charKey])
+          : 3;
+        sel.innerHTML = '';
+        voicevoxSpeakerCatalog.forEach(s => {
+          const opt = document.createElement('option');
+          opt.value = String(s.id);
+          opt.textContent = s.styleName ? `${s.charName}（${s.styleName}）` : s.charName;
+          if (Number(s.id) === currentId) opt.selected = true;
+          sel.appendChild(opt);
+        });
+      });
+    }
+
+    function loadVoicevoxKeyFromStorage() {
+      try {
+        state.voicevoxApiKey = localStorage.getItem(VOICEVOX_KEY_STORAGE) || '';
+      } catch (e) {
+        state.voicevoxApiKey = '';
+      }
+      const inp = document.getElementById('inpVoicevoxKey');
+      if (inp) inp.value = state.voicevoxApiKey;
+    }
+
+    function syncVoicevoxAndCreditUi() {
+      const setVal = (id, val) => { const el = document.getElementById(id); if (el && val !== undefined) el.value = val; };
+      const setChk = (id, val) => { const el = document.getElementById(id); if (el && val !== undefined) el.checked = !!val; };
+      setVal('selVoicevoxMode', state.voicevoxMode || 'auto');
+      setVal('rngVvSpeed', state.voicevoxSpeed);
+      setVal('rngVvPitch', state.voicevoxPitch);
+      setVal('rngVvIntonation', state.voicevoxIntonation);
+      const lblSp = document.getElementById('lblVvSpeed');
+      if (lblSp) lblSp.textContent = Number(state.voicevoxSpeed || 1.1).toFixed(2);
+      const lblPi = document.getElementById('lblVvPitch');
+      if (lblPi) lblPi.textContent = Number(state.voicevoxPitch || 0).toFixed(2);
+      const lblIn = document.getElementById('lblVvIntonation');
+      if (lblIn) lblIn.textContent = Number(state.voicevoxIntonation || 1.0).toFixed(2);
+
+      populateVoicevoxCharSelects();
+
+      setChk('chkCreditOverlay', state.creditEnabled);
+      setChk('chkCreditIncludePlanned', state.creditIncludePlanned);
+      setVal('selCreditPosition', state.creditPosition || 'top-right');
+      setVal('selCreditStyle', state.creditStyle || 'badge');
+      setVal('rngCreditFontSize', state.creditFontSize || 16);
+      const lblFs = document.getElementById('lblCreditFontSize');
+      if (lblFs) lblFs.textContent = `${state.creditFontSize || 16}px`;
+      setVal('inpCreditExtra', state.creditExtra || '');
+
+      updateCreditPreviewUi();
+    }
+
+    // --- クレジット自動収集＆描画 ---
+    function collectActiveCreditLines() {
+      const voiceCredits = [];
+      const seen = new Set();
+
+      state.lines.forEach(line => {
+        if (!line || !(line.text || '').trim()) return;
+        const isVvGenerated = line.audioSource === 'voicevox' && !!line.vvSpeakerName;
+        if (isVvGenerated) {
+          const entry = line.vvSpeakerName.startsWith('VOICEVOX:')
+            ? line.vvSpeakerName
+            : `VOICEVOX:${line.vvSpeakerName}`;
+          if (!seen.has(entry)) {
+            seen.add(entry);
+            voiceCredits.push(entry);
+          }
+        } else if (state.creditIncludePlanned && line.audioSource !== 'local') {
+          const spId = resolveVoicevoxSpeakerIdForLine(line);
+          const info = findVoicevoxSpeakerInfo(spId);
+          const entry = `VOICEVOX:${info.charName}`;
+          if (!seen.has(entry)) {
+            seen.add(entry);
+            voiceCredits.push(entry);
+          }
+        }
+      });
+
+      const extraLines = (state.creditExtra || '')
+        .split(/\r?\n/)
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      return { voiceCredits, extraLines };
+    }
+
+    function buildDescriptionCreditText() {
+      const { voiceCredits, extraLines } = collectActiveCreditLines();
+      const blocks = [];
+      if (voiceCredits.length > 0) {
+        blocks.push('■ 音声クレジット\n' + voiceCredits.join('\n'));
+      }
+      if (extraLines.length > 0) {
+        blocks.push('■ 素材・制作クレジット\n' + extraLines.join('\n'));
+      }
+      if (blocks.length === 0) {
+        return '（VOICEVOX話者または追加クレジットを設定すると自動生成されます）';
+      }
+      return blocks.join('\n\n');
+    }
+
+    function updateCreditPreviewUi() {
+      const ta = document.getElementById('txtCreditPreview');
+      if (ta) {
+        ta.value = buildDescriptionCreditText();
+      }
+    }
+
+    function drawCreditOverlay(targetCtx, w, h) {
+      if (!state.creditEnabled) return;
+      const { voiceCredits, extraLines } = collectActiveCreditLines();
+      const lines = [];
+      if (voiceCredits.length > 0) {
+        // 画面上ではコンパクトにまとめる（最大2名ずつ1行に）
+        for (let i = 0; i < voiceCredits.length; i += 2) {
+          lines.push(voiceCredits.slice(i, i + 2).join(' / '));
+        }
+      }
+      extraLines.forEach(l => lines.push(l));
+      if (lines.length === 0) return;
+
+      const fontSize = Math.max(12, Math.min(28, Number(state.creditFontSize) || 16));
+      const lineH = Math.round(fontSize * 1.42);
+      const padX = Math.round(fontSize * 0.7);
+      const padY = Math.round(fontSize * 0.45);
+      const marginX = Math.round(w * 0.025);
+      let marginY = Math.round(h * 0.025);
+
+      // 映画モードの黒帯がある場合は黒帯の内側に収める
+      if (state.viewMode === 'cinema' && state.cinemaLetterbox) {
+        const barH = Math.round(h * (state.aspect === 'shorts' ? 0.10 : 0.12));
+        marginY = Math.max(marginY, barH + 12);
+      }
+
+      targetCtx.save();
+      targetCtx.font = `600 ${fontSize}px 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif`;
+      targetCtx.textBaseline = 'top';
+
+      let maxW = 0;
+      lines.forEach(t => {
+        const mw = targetCtx.measureText(t).width;
+        if (mw > maxW) maxW = mw;
+      });
+
+      const boxW = Math.min(w - marginX * 2, maxW + padX * 2);
+      const boxH = lines.length * lineH + padY * 2 - Math.round(fontSize * 0.3);
+
+      const pos = state.creditPosition || 'top-right';
+      const isRight = pos.endsWith('right');
+      const isBottom = pos.startsWith('bottom');
+
+      const x = isRight ? (w - marginX - boxW) : marginX;
+      const y = isBottom ? (h - marginY - boxH) : marginY;
+
+      const style = state.creditStyle || 'badge';
+      if (style === 'badge' || style === 'pill') {
+        const r = style === 'pill' ? Math.min(18, boxH / 2) : 8;
+        targetCtx.beginPath();
+        if (typeof targetCtx.roundRect === 'function') {
+          targetCtx.roundRect(x, y, boxW, boxH, r);
+        } else {
+          targetCtx.rect(x, y, boxW, boxH);
+        }
+        targetCtx.fillStyle = style === 'pill' ? 'rgba(15, 23, 42, 0.72)' : 'rgba(2, 6, 23, 0.62)';
+        targetCtx.fill();
+        if (style === 'pill') {
+          targetCtx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+          targetCtx.lineWidth = 1.5;
+          targetCtx.stroke();
+        }
+      }
+
+      targetCtx.textAlign = isRight ? 'right' : 'left';
+      const textX = isRight ? (x + boxW - padX) : (x + padX);
+      if (style === 'shadow') {
+        targetCtx.shadowColor = 'rgba(0, 0, 0, 0.92)';
+        targetCtx.shadowBlur = 6;
+        targetCtx.shadowOffsetX = 1;
+        targetCtx.shadowOffsetY = 1;
+      }
+      targetCtx.fillStyle = 'rgba(248, 250, 252, 0.94)';
+      lines.forEach((t, i) => {
+        targetCtx.fillText(t, textX, y + padY + i * lineH, boxW - padX * 2);
+      });
+      targetCtx.restore();
+    }
+
+    // --- WEB版VOICEVOX API 呼び出し ---
+    function sleepMs(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    async function synthesizeViaFastApi(text, speakerId, apiKey) {
+      const params = new URLSearchParams({
+        key: apiKey,
+        speaker: String(speakerId),
+        pitch: String(Number(state.voicevoxPitch || 0)),
+        intonationScale: String(Number(state.voicevoxIntonation || 1.0)),
+        speed: String(Number(state.voicevoxSpeed || 1.1)),
+        text: text
+      });
+      const url = `https://deprecatedapis.tts.quest/v2/voicevox/audio/?${params.toString()}`;
+      const res = await fetch(url);
+      if (!res.ok) {
+        const errText = await res.text().catch(() => '');
+        if (errText.includes('invalidApiKey')) throw new Error('VOICEVOX APIキーが無効です');
+        if (errText.includes('notEnoughPoints')) throw new Error('APIポイントが不足しています（24時間で回復します）');
+        throw new Error(`高速APIエラー (${res.status}): ${errText || '音声合成に失敗しました'}`);
+      }
+      const ctype = (res.headers.get('content-type') || '').toLowerCase();
+      if (ctype.includes('text') || ctype.includes('json')) {
+        const msg = await res.text();
+        if (msg.includes('invalidApiKey')) throw new Error('VOICEVOX APIキーが無効です');
+        if (msg.includes('notEnoughPoints')) throw new Error('APIポイントが不足しています');
+        throw new Error(`高速API応答エラー: ${msg.slice(0, 120)}`);
+      }
+      const blob = await res.blob();
+      if (!blob || blob.size < 256) throw new Error('音声データが空でした');
+      return blob;
+    }
+
+    async function synthesizeViaSlowApi(text, speakerId) {
+      const params = new URLSearchParams({
+        speaker: String(speakerId),
+        text: text
+      });
+      const url = `https://api.tts.quest/v3/voicevox/synthesis?${params.toString()}`;
+      const res = await fetch(url);
+      if (!res.ok) {
+        throw new Error(`低速APIエラー (${res.status})：混雑中または連続アクセス制限です`);
+      }
+      const data = await res.json();
+      if (!data || !data.success) {
+        const reason = data && (data.errorMessage || data.retryAfter)
+          ? `（${data.errorMessage || `約${data.retryAfter}秒後に再試行`}）`
+          : '';
+        throw new Error(`低速APIで生成できませんでした${reason}`);
+      }
+
+      // audioStatusUrl をポーリングして合成完了を待つ
+      const statusUrl = data.audioStatusUrl;
+      const downloadUrl = data.mp3DownloadUrl || data.wavDownloadUrl;
+      if (!downloadUrl) throw new Error('音声ダウンロードURLが取得できませんでした');
+
+      if (statusUrl) {
+        for (let attempt = 0; attempt < 30; attempt++) {
+          if (state.voicevoxAbort) throw new Error('中断されました');
+          try {
+            const stRes = await fetch(statusUrl);
+            if (stRes.ok) {
+              const st = await stRes.json();
+              if (st.isAudioReady) break;
+              if (st.isAudioError) throw new Error('サーバー側で音声合成エラーが発生しました');
+            }
+          } catch (pollErr) {
+            if (pollErr.message && pollErr.message.includes('サーバー側')) throw pollErr;
+          }
+          await sleepMs(900);
+        }
+      }
+
+      const audioRes = await fetch(downloadUrl);
+      if (!audioRes.ok) throw new Error(`音声ダウンロード失敗 (${audioRes.status})`);
+      const blob = await audioRes.blob();
+      if (!blob || blob.size < 256) throw new Error('取得した音声データが空でした');
+      return blob;
+    }
+
+    function measureAudioDuration(blobUrl) {
+      return new Promise((resolve) => {
+        const a = new Audio(blobUrl);
+        let settled = false;
+        const done = (dur) => {
+          if (settled) return;
+          settled = true;
+          resolve(dur);
+        };
+        a.addEventListener('loadedmetadata', () => {
+          if (a.duration && isFinite(a.duration)) {
+            done(Math.max(0.8, Math.round(a.duration * 10) / 10));
+          } else {
+            done(null);
+          }
+        });
+        a.addEventListener('error', () => done(null));
+        setTimeout(() => done(null), 4000);
+      });
+    }
+
+    async function generateVoicevoxForLine(idx, silent = false) {
+      const line = state.lines[idx];
+      if (!line) return false;
+      const cleanText = (line.text || '').trim();
+      if (!cleanText) {
+        if (!silent) showToast(`シーン#${idx + 1} のセリフが空です`);
+        return false;
+      }
+
+      const speakerId = resolveVoicevoxSpeakerIdForLine(line);
+      const spInfo = findVoicevoxSpeakerInfo(speakerId);
+      const apiKey = (state.voicevoxApiKey || '').trim();
+      const useFast = (state.voicevoxMode === 'fast') || (state.voicevoxMode === 'auto' && apiKey.length > 0);
+
+      if (state.voicevoxMode === 'fast' && !apiKey) {
+        showToast('⚠️ 高速APIモードには無料APIキーの入力が必要です（「🎙️ VOICEVOX」タブ）');
+        return false;
+      }
+
+      if (!silent) {
+        showToast(`🎙️ シーン#${idx + 1} を${useFast ? '高速' : '低速'}VOICEVOX APIで生成中...`);
+      }
+
+      try {
+        const blob = useFast
+          ? await synthesizeViaFastApi(cleanText, speakerId, apiKey)
+          : await synthesizeViaSlowApi(cleanText, speakerId);
+
+        if (line.audioUrl && line.audioUrl.startsWith('blob:')) {
+          try { URL.revokeObjectURL(line.audioUrl); } catch (e) {}
+        }
+        const blobUrl = URL.createObjectURL(blob);
+        const dur = await measureAudioDuration(blobUrl);
+        line.audioUrl = blobUrl;
+        line.audioName = `VV:${spInfo.charName}`;
+        line.audioSource = 'voicevox';
+        line.vvSpeakerName = `VOICEVOX:${spInfo.charName}`;
+        if (dur) line.duration = dur;
+
+        renderTimeline();
+        updateCreditPreviewUi();
+        if (!silent) {
+          showToast(`✅ シーン#${idx + 1} 音声生成完了（${spInfo.charName} / ${line.duration}秒）`);
+        }
+        return true;
+      } catch (err) {
+        if (!silent) {
+          showToast(`❌ シーン#${idx + 1} 生成失敗: ${err.message || err}`);
+        }
+        throw err;
+      }
+    }
+
+    async function batchGenerateVoicevoxAll() {
+      if (state.voicevoxBusy) {
+        showToast('すでにVOICEVOX音声を一括生成中です');
+        return;
+      }
+      const skipExisting = document.getElementById('chkVvSkipExisting')?.checked ?? true;
+      const targets = [];
+      state.lines.forEach((line, idx) => {
+        if (!(line.text || '').trim()) return;
+        if (skipExisting && line.audioUrl) return;
+        targets.push(idx);
+      });
+
+      if (targets.length === 0) {
+        showToast('生成対象のセリフがありません（すべて音声設定済みです）');
+        return;
+      }
+
+      const apiKey = (state.voicevoxApiKey || '').trim();
+      const useFast = (state.voicevoxMode === 'fast') || (state.voicevoxMode === 'auto' && apiKey.length > 0);
+      if (state.voicevoxMode === 'fast' && !apiKey) {
+        showToast('⚠️ 高速APIモードには無料APIキーが必要です');
+        return;
+      }
+
+      state.voicevoxBusy = true;
+      state.voicevoxAbort = false;
+
+      const quickBar = document.getElementById('voicevoxQuickProgress');
+      const quickTxt = document.getElementById('voicevoxQuickProgressText');
+      const batchStatus = document.getElementById('vvBatchStatus');
+      const btnAbort = document.getElementById('btnVvBatchAbort');
+
+      if (quickBar) quickBar.classList.remove('hidden');
+      if (batchStatus) batchStatus.classList.remove('hidden');
+      if (btnAbort) btnAbort.classList.remove('hidden');
+
+      let okCount = 0;
+      let failCount = 0;
+
+      for (let i = 0; i < targets.length; i++) {
+        if (state.voicevoxAbort) break;
+        const lineIdx = targets[i];
+        const msg = `🎙️ ${useFast ? '高速' : '低速'}APIで生成中 (${i + 1}/${targets.length}) — シーン#${lineIdx + 1}`;
+        if (quickTxt) quickTxt.textContent = msg;
+        if (batchStatus) batchStatus.textContent = msg;
+
+        try {
+          const ok = await generateVoicevoxForLine(lineIdx, true);
+          if (ok) okCount++;
+        } catch (err) {
+          failCount++;
+          if (batchStatus) batchStatus.textContent = `⚠️ シーン#${lineIdx + 1} でエラー: ${err.message}`;
+        }
+
+        if (i < targets.length - 1 && !state.voicevoxAbort) {
+          // レート制限回避の待機
+          await sleepMs(useFast ? 500 : 2500);
+        }
+      }
+
+      state.voicevoxBusy = false;
+      const doneMsg = state.voicevoxAbort
+        ? `⏹ 中断しました（完了 ${okCount}件 / 失敗 ${failCount}件）`
+        : `✅ 一括生成完了（成功 ${okCount}件${failCount > 0 ? ` / 失敗 ${failCount}件` : ''}）`;
+
+      if (quickBar) quickBar.classList.add('hidden');
+      if (btnAbort) btnAbort.classList.add('hidden');
+      if (batchStatus) batchStatus.textContent = doneMsg;
+      updateCreditPreviewUi();
+      showToast(doneMsg);
+    }
+
+    async function fetchLatestVoicevoxSpeakers() {
+      const apiKey = (state.voicevoxApiKey || '').trim();
+      const url = apiKey
+        ? `https://deprecatedapis.tts.quest/v2/voicevox/speakers/?key=${encodeURIComponent(apiKey)}`
+        : 'https://deprecatedapis.tts.quest/v2/voicevox/speakers/';
+      showToast('🔄 VOICEVOX話者一覧を取得中...');
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const list = await res.json();
+        if (!Array.isArray(list) || list.length === 0) throw new Error('話者一覧が空でした');
+        const parsed = [];
+        list.forEach(item => {
+          if (item && Array.isArray(item.styles)) {
+            item.styles.forEach(st => {
+              parsed.push({ id: st.id, charName: item.name, styleName: st.name });
+            });
+          } else if (typeof item === 'string') {
+            // 簡易配列形式にも対応
+            const m = item.match(/^(.+?)[:：](.+)$/);
+            parsed.push({
+              id: parsed.length,
+              charName: m ? m[1] : item,
+              styleName: m ? m[2] : ''
+            });
+          }
+        });
+        if (parsed.length > 0) {
+          voicevoxSpeakerCatalog = parsed;
+          populateVoicevoxCharSelects();
+          renderTimeline();
+          updateCreditPreviewUi();
+          showToast(`✅ ${parsed.length}件の話者スタイルを読み込みました！`);
+        }
+      } catch (err) {
+        showToast(`⚠️ 話者一覧の取得に失敗（標準16話者を使用します）: ${err.message}`);
+      }
+    }
+
+    async function checkVoicevoxRemainingPoints() {
+      const apiKey = (state.voicevoxApiKey || '').trim();
+      const box = document.getElementById('vvPointsStatus');
+      if (!apiKey) {
+        showToast('残ポイント確認には高速APIキーを入力・保存してください');
+        return;
+      }
+      if (box) {
+        box.classList.remove('hidden');
+        box.textContent = '📊 残ポイントを確認中...';
+      }
+      try {
+        const res = await fetch(`https://deprecatedapis.tts.quest/v2/api/?key=${encodeURIComponent(apiKey)}`);
+        const data = await res.json();
+        if (data && data.isApiKeyValid) {
+          const pts = Number(data.points || 0).toLocaleString();
+          const msg = `✅ 有効なAPIキー｜残りポイント: ${pts} pt`;
+          if (box) box.textContent = msg;
+          showToast(msg);
+        } else {
+          const msg = '❌ APIキーが無効か確認できませんでした';
+          if (box) box.textContent = msg;
+          showToast(msg);
+        }
+      } catch (err) {
+        const msg = `⚠️ 確認に失敗しました: ${err.message}`;
+        if (box) box.textContent = msg;
+      }
+    }
+
+    function syncCreditsToCinemaEndroll() {
+      const { voiceCredits, extraLines } = collectActiveCreditLines();
+      if (voiceCredits.length === 0 && extraLines.length === 0) {
+        showToast('反映するクレジットがありません');
+        return;
+      }
+      const sectionLines = [];
+      if (voiceCredits.length > 0) {
+        sectionLines.push('音声合成');
+        sectionLines.push(...voiceCredits);
+      }
+      if (extraLines.length > 0) {
+        if (sectionLines.length > 0) sectionLines.push('');
+        sectionLines.push('素材クレジット');
+        sectionLines.push(...extraLines);
+      }
+      const creditBlock = sectionLines.join('\n');
+      let current = state.endRollCredits || '';
+      // 既存の「音声合成」ブロックを置き換え、なければTHE ENDの直前に挿入
+      const markerStart = '--- VOICEVOX CREDITS ---';
+      const markerEnd = '------------------------';
+      const regex = new RegExp(`${markerStart}[\\s\\S]*?${markerEnd}\\n*`, 'g');
+      current = current.replace(regex, '').trim();
+      const inserted = `${markerStart}\n${creditBlock}\n${markerEnd}`;
+      if (current.includes('THE END')) {
+        current = current.replace('THE END', `${inserted}\n\nTHE END`);
+      } else {
+        current = current ? `${current}\n\n${inserted}` : inserted;
+      }
+      state.endRollCredits = current;
+      const endRollEl = document.getElementById('txtEndRollCredits');
+      if (endRollEl) endRollEl.value = current;
+      scheduleAutoSave();
+      showToast('📜 映画モードのエンドロールにクレジットを反映しました！');
+    }
+
+    function bindVoicevoxAndCreditEvents() {
+      document.getElementById('selVoicevoxMode')?.addEventListener('change', (e) => {
+        state.voicevoxMode = e.target.value;
+      });
+      document.getElementById('btnSaveVoicevoxKey')?.addEventListener('click', () => {
+        const val = (document.getElementById('inpVoicevoxKey')?.value || '').trim();
+        state.voicevoxApiKey = val;
+        try {
+          if (val) localStorage.setItem(VOICEVOX_KEY_STORAGE, val);
+          else localStorage.removeItem(VOICEVOX_KEY_STORAGE);
+        } catch (e) {}
+        showToast(val ? '💾 VOICEVOX APIキーをブラウザ内に保存しました' : 'VOICEVOX APIキーをクリアしました（低速APIモードになります）');
+      });
+      document.getElementById('btnCheckVvPoints')?.addEventListener('click', checkVoicevoxRemainingPoints);
+      document.getElementById('btnFetchVvSpeakers')?.addEventListener('click', fetchLatestVoicevoxSpeakers);
+
+      document.getElementById('rngVvSpeed')?.addEventListener('input', (e) => {
+        state.voicevoxSpeed = parseFloat(e.target.value) || 1.1;
+        const lbl = document.getElementById('lblVvSpeed');
+        if (lbl) lbl.textContent = state.voicevoxSpeed.toFixed(2);
+      });
+      document.getElementById('rngVvPitch')?.addEventListener('input', (e) => {
+        state.voicevoxPitch = parseFloat(e.target.value) || 0;
+        const lbl = document.getElementById('lblVvPitch');
+        if (lbl) lbl.textContent = state.voicevoxPitch.toFixed(2);
+      });
+      document.getElementById('rngVvIntonation')?.addEventListener('input', (e) => {
+        state.voicevoxIntonation = parseFloat(e.target.value) || 1.0;
+        const lbl = document.getElementById('lblVvIntonation');
+        if (lbl) lbl.textContent = state.voicevoxIntonation.toFixed(2);
+      });
+
+      document.querySelectorAll('.vv-char-select').forEach(sel => {
+        sel.addEventListener('change', (e) => {
+          const charKey = sel.dataset.char;
+          state.voicevoxCharMap[charKey] = parseInt(e.target.value, 10);
+          updateCreditPreviewUi();
+        });
+      });
+
+      document.getElementById('btnQuickVoicevoxAll')?.addEventListener('click', batchGenerateVoicevoxAll);
+      document.getElementById('btnVvBatchGenerate')?.addEventListener('click', batchGenerateVoicevoxAll);
+      const abortFn = () => { state.voicevoxAbort = true; };
+      document.getElementById('btnVvBatchAbort')?.addEventListener('click', abortFn);
+      document.getElementById('btnAbortVoicevoxQuick')?.addEventListener('click', abortFn);
+
+      document.getElementById('chkCreditOverlay')?.addEventListener('change', (e) => {
+        state.creditEnabled = e.target.checked;
+      });
+      document.getElementById('chkCreditIncludePlanned')?.addEventListener('change', (e) => {
+        state.creditIncludePlanned = e.target.checked;
+        updateCreditPreviewUi();
+      });
+      document.getElementById('selCreditPosition')?.addEventListener('change', (e) => {
+        state.creditPosition = e.target.value;
+      });
+      document.getElementById('selCreditStyle')?.addEventListener('change', (e) => {
+        state.creditStyle = e.target.value;
+      });
+      document.getElementById('rngCreditFontSize')?.addEventListener('input', (e) => {
+        state.creditFontSize = parseInt(e.target.value, 10) || 16;
+        const lbl = document.getElementById('lblCreditFontSize');
+        if (lbl) lbl.textContent = `${state.creditFontSize}px`;
+      });
+      document.getElementById('inpCreditExtra')?.addEventListener('input', (e) => {
+        state.creditExtra = e.target.value;
+        updateCreditPreviewUi();
+      });
+      document.getElementById('btnCopyCredits')?.addEventListener('click', async () => {
+        const text = buildDescriptionCreditText();
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast('📋 概要欄用クレジットをコピーしました！');
+        } catch (err) {
+          const ta = document.getElementById('txtCreditPreview');
+          if (ta) { ta.select(); document.execCommand('copy'); }
+          showToast('📋 概要欄用クレジットをコピーしました！');
+        }
+      });
+      document.getElementById('btnSyncCreditsToEndroll')?.addEventListener('click', syncCreditsToCinemaEndroll);
+    }
+
     window.onload = () => {
       loadSavedApiKeys();
       loadDriveSettings();
+      loadVoicevoxKeyFromStorage();
+      populateVoicevoxCharSelects();
+      bindVoicevoxAndCreditEvents();
       loadSampleTvVideo(false);
       const restored = restoreProjectAutoSave();
       if (!restored) {
@@ -4532,6 +5467,7 @@ THE END</textarea>
         updateTvUiSync();
         renderSlideList();
         syncSlideEditor();
+        syncVoicevoxAndCreditUi();
         syncPreviewToLine(0);
         renderTimeline();
         saveProjectAutoNow();

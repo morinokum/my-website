@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>タチエモン v6｜フリー動画自動収集＆映画メーカー搭載・簡易ゆっくりムービーメーカー</title>
+  <title>タチエモン v7｜立ち絵反転・Googleドライブ保存・自動セーブ搭載・簡易ゆっくりムービーメーカー</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     body {
       font-family: 'Inter', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
@@ -13,6 +14,11 @@
     }
     input[type="range"] {
       accent-color: #38bdf8;
+    }
+    /* パスワード保存ポップアップ誤爆を防ぐためのAPIキー用擬似マスク */
+    .secret-mask {
+      -webkit-text-security: disc;
+      text-security: disc;
     }
   </style>
 </head>
@@ -27,21 +33,31 @@
         <div>
           <h1 class="text-lg font-bold tracking-tight text-white leading-tight flex items-center gap-2">
             タチエモン
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-gradient-to-r from-sky-500/30 to-fuchsia-500/30 text-sky-200 border border-sky-400/50">v6</span>
-            <span class="text-xs font-medium text-slate-400">フリー動画自動収集＆映画メーカー搭載・簡易YMM</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-gradient-to-r from-emerald-500/30 via-sky-500/30 to-fuchsia-500/30 text-emerald-200 border border-emerald-400/50">v7</span>
+            <span class="text-xs font-medium text-slate-400">立ち絵反転・Drive保存・自動セーブ搭載・簡易YMM</span>
           </h1>
-          <p class="text-xs text-slate-400">フリー動画を自動収集して映画を作成！シネマモード・中央TV・スライド・立ち絵掛け合いをMP4書き出し</p>
+          <p class="text-xs text-slate-400">立ち絵反転・Googleドライブ保存・自動セーブ対応！シネマモード・中央TV・立ち絵掛け合いをMP4書き出し</p>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <button id="btnOpenFeedback" class="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 font-semibold text-xs transition cursor-pointer" title="AIエージェント「あかね」に不具合報告や機能追加をメールで依頼">
-          🤖 あかねに修正・機能依頼
+        <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-950/90 border border-slate-700/80 text-[11px]">
+          <span id="autoSaveDot" class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
+          <span id="autoSaveStatus" class="text-slate-300 font-medium">自動保存: 待機中</span>
+          <button id="btnResetAutoSave" type="button" class="ml-1 px-1.5 py-0.5 rounded bg-slate-800 hover:bg-rose-500/30 text-slate-400 hover:text-rose-200 text-[10px] transition cursor-pointer" title="自動保存データを消去して初期状態に戻す">
+            ↺ 初期化
+          </button>
+        </div>
+        <button id="btnOpenDriveModal" type="button" class="px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/40 font-semibold text-xs transition cursor-pointer" title="書き出したMP4をGoogleドライブへ保存・連携設定">
+          ☁️ Drive保存
         </button>
-        <button id="btnPlayTimeline" class="px-3.5 py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-white font-semibold text-xs transition cursor-pointer">
+        <button id="btnOpenFeedback" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 font-semibold text-xs transition cursor-pointer" title="AIエージェント「あかね」に不具合報告や機能追加をメールで依頼">
+          🤖 あかねに依頼
+        </button>
+        <button id="btnPlayTimeline" type="button" class="px-3.5 py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-white font-semibold text-xs transition cursor-pointer">
           ▶ タイムライン再生
         </button>
-        <button id="btnRenderMp4" class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs transition cursor-pointer">
+        <button id="btnRenderMp4" type="button" class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs transition cursor-pointer">
           🎬 MP4動画を作成
         </button>
       </div>
@@ -101,6 +117,98 @@
     </div>
   </div>
 
+  <!-- Google Drive Upload Modal (v7 NEW) -->
+  <div id="driveModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="bg-slate-900 border border-sky-500/40 rounded-2xl max-w-lg w-full p-5 shadow-2xl flex flex-col gap-3.5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-white flex items-center gap-2">
+            ☁️ MP4をGoogleドライブへ保存
+          </h2>
+          <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+            書き出したMP4動画をGoogleドライブへ直接アップロード、または指定フォルダへ保存できます。
+          </p>
+        </div>
+        <button id="btnCloseDriveModal" type="button" class="text-slate-400 hover:text-white text-lg leading-none px-2 py-1 cursor-pointer">✕</button>
+      </div>
+
+      <!-- Current MP4 status -->
+      <div id="driveFileStatusBox" class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-slate-400 text-[11px]">対象の書き出し動画</div>
+          <div id="driveTargetFileName" class="font-bold text-emerald-300 truncate">まだ書き出しされていません（「🎬 MP4動画を作成」を実行してください）</div>
+        </div>
+        <span id="driveTargetFileSize" class="shrink-0 font-mono text-[11px] text-slate-400">--</span>
+      </div>
+
+      <!-- Upload Progress & Result -->
+      <div id="driveUploadProgressBox" class="hidden bg-slate-950 border border-sky-500/40 rounded-xl p-3 text-xs flex flex-col gap-1.5">
+        <div class="flex items-center justify-between">
+          <span id="driveUploadStatusText" class="text-sky-300 font-semibold">Googleドライブへアップロード中...</span>
+          <span id="driveUploadPercent" class="font-mono text-slate-300">0%</span>
+        </div>
+        <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+          <div id="driveUploadBar" class="h-full bg-sky-400 transition-all duration-150" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div id="driveUploadResultBox" class="hidden bg-emerald-500/15 border border-emerald-500/40 rounded-xl p-3 text-xs flex items-center justify-between gap-2">
+        <span class="text-emerald-200 font-semibold">✅ Googleドライブへの保存が完了しました！</span>
+        <a id="driveUploadedLink" href="#" target="_blank" rel="noopener noreferrer" class="shrink-0 px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold">
+          ドライブで開く ↗
+        </a>
+      </div>
+
+      <!-- Method 1: Quick Save (No API setup required) -->
+      <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 flex flex-col gap-2 text-xs">
+        <div class="font-bold text-slate-200">⚡ かんたん保存（API設定不要・すぐ使える）</div>
+        <div>
+          <label class="block text-slate-400 text-[11px] mb-1">保存先Googleドライブ フォルダURL または フォルダID（任意）</label>
+          <input id="inpDriveFolderId" type="text" autocomplete="off" data-lpignore="true" data-1p-ignore="true" placeholder="例: https://drive.google.com/drive/folders/xxxx または フォルダID（空欄でマイドライブ直下）" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white text-[11px] focus:outline-none focus:border-sky-400" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+          <button id="btnDriveSavePicker" type="button" class="px-3 py-2 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-400/50 font-semibold text-[11px] cursor-pointer text-left">
+            💾 フォルダを選んで保存<br><span class="text-[10px] text-slate-400 font-normal">PCのGoogleドライブ同期フォルダ向け</span>
+          </button>
+          <button id="btnDriveOpenFolder" type="button" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-200 border border-slate-700 font-semibold text-[11px] cursor-pointer text-left">
+            📂 ドライブを開いて保存<br><span class="text-[10px] text-slate-400 font-normal">MP4保存＋指定フォルダを新規タブで開く</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Method 2: Direct Google Drive API Upload (OAuth 2.0) -->
+      <div class="bg-slate-950/80 border border-sky-500/30 rounded-xl p-3 flex flex-col gap-2.5 text-xs">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-bold text-sky-300">🚀 ワンクリック直接アップロード（Google Drive API）</span>
+          <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener noreferrer" class="text-[10px] text-sky-400 hover:underline">OAuthクライアントID取得 ↗</a>
+        </div>
+        <p class="text-[11px] text-slate-400 leading-relaxed">
+          Google Cloud の OAuth 2.0 クライアントID（Webアプリ用）を一度登録すると、ブラウザから直接GoogleドライブへMP4を自動アップロードできます（※http/https公開ページで利用可能）。
+        </p>
+        <div>
+          <label class="block text-slate-300 text-[11px] font-semibold mb-1">Google OAuth クライアントID（localStorageに保存）</label>
+          <input id="inpDriveClientId" type="text" autocomplete="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" placeholder="例: 1234567890-xxxx.apps.googleusercontent.com" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white text-[11px] focus:outline-none focus:border-sky-400" />
+        </div>
+        <label class="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer">
+          <input id="chkAutoUploadDrive" type="checkbox" class="rounded" />
+          <span>MP4書き出し完了時に自動でGoogleドライブへ直接アップロードする</span>
+        </label>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <button id="btnSaveDriveSettings" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 font-semibold text-[11px] cursor-pointer">
+            💾 Drive設定を保存
+          </button>
+          <button id="btnDriveDirectUpload" type="button" class="px-4 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs cursor-pointer">
+            ☁️ Googleドライブに直接アップロード
+          </button>
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-1 border-t border-slate-800">
+        <button id="btnCloseDriveModalBottom" type="button" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold cursor-pointer">閉じる</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Feedback / Akane Direct Request Modal -->
   <div id="feedbackModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 shadow-2xl flex flex-col gap-3.5">
@@ -139,7 +247,7 @@
 
         <label class="flex items-center gap-2 text-slate-300 cursor-pointer">
           <input id="fbIncludeEnv" type="checkbox" checked class="rounded" />
-          <span>環境情報（v6・画面比率・表示モード・シネマ設定・TV設定・ブラウザ情報）を自動添付する</span>
+          <span>環境情報（v7・画面比率・表示モード・立ち絵反転・シネマ設定・TV設定・ブラウザ情報）を自動添付する</span>
         </label>
       </div>
 
@@ -187,27 +295,33 @@
           </button>
         </div>
 
-        <!-- Duo Left/Right Selectors -->
-        <div id="duoConfigRow" class="grid grid-cols-2 gap-2 bg-slate-950 border border-slate-800 rounded-xl p-2 text-xs">
+        <!-- Duo Left/Right Selectors + Flip Buttons (v7) -->
+        <div id="duoConfigRow" class="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-slate-950 border border-slate-800 rounded-xl p-2 text-xs">
           <div class="flex items-center gap-1.5">
             <span class="text-slate-400 shrink-0">左:</span>
-            <select id="selDuoLeft" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-[11px] text-white">
+            <select id="selDuoLeft" class="w-full min-w-0 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-[11px] text-white">
               <option value="rabbit">🐰 スペースウサギ</option>
               <option value="cat">🐱 スペース猫</option>
               <option value="hakushaku" selected>🌹 バレンタイン伯爵</option>
               <option value="pom">🥔 ポム</option>
               <option value="custom">🖼️ カスタム立ち絵</option>
             </select>
+            <button id="btnFlipLeft" type="button" class="shrink-0 px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[11px] font-semibold cursor-pointer transition" title="左キャラの立ち絵を左右反転">
+              ⇄ 反転
+            </button>
           </div>
           <div class="flex items-center gap-1.5">
             <span class="text-slate-400 shrink-0">右:</span>
-            <select id="selDuoRight" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-[11px] text-white">
+            <select id="selDuoRight" class="w-full min-w-0 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-[11px] text-white">
               <option value="rabbit">🐰 スペースウサギ</option>
               <option value="cat">🐱 スペース猫</option>
               <option value="hakushaku">🌹 バレンタイン伯爵</option>
               <option value="pom" selected>🥔 ポム</option>
               <option value="custom">🖼️ カスタム立ち絵</option>
             </select>
+            <button id="btnFlipRight" type="button" class="shrink-0 px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[11px] font-semibold cursor-pointer transition" title="右キャラの立ち絵を左右反転">
+              ⇄ 反転
+            </button>
           </div>
         </div>
 
@@ -249,16 +363,19 @@
           <p id="renderTabWarn" class="text-[11px] text-amber-300/90 mt-1.5">
             ※ 書き出し中はフレーム落ちを防ぐため、このタブを開いたままお待ちください。
           </p>
-          <div id="downloadReadyBox" class="hidden mt-2.5 flex items-center justify-between gap-2">
+          <div id="downloadReadyBox" class="hidden mt-2.5 flex flex-wrap items-center justify-between gap-2">
             <span class="text-xs text-slate-300">書き出し完了！</span>
-            <a id="btnManualDownload" href="#" download="tachiemon_v6_movie.mp4" class="px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs">⬇ もう一度保存</a>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="btnOpenDriveAfterRender" type="button" class="px-3 py-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs cursor-pointer">☁️ Googleドライブへ保存</button>
+              <a id="btnManualDownload" href="#" download="tachiemon_v7_movie.mp4" class="px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs">⬇ もう一度保存</a>
+            </div>
           </div>
         </div>
       </div>
 
       <!-- Character & Motion Options -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center gap-3">
           <label class="flex items-center gap-1.5 cursor-pointer text-slate-300">
             <input id="chkAutoBlink" type="checkbox" checked class="rounded" />
             自動まばたき
@@ -267,6 +384,9 @@
             <input id="chkBounce" type="checkbox" checked class="rounded" />
             会話バウンス
           </label>
+          <button id="btnFlipSingle" type="button" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[11px] font-semibold cursor-pointer transition" title="1人表示時の立ち絵を左右反転">
+            ⇄ 立ち絵反転: OFF
+          </button>
         </div>
         <div class="flex items-center gap-2">
           <span class="text-slate-400">立ち絵サイズ:</span>
@@ -402,7 +522,7 @@
 Wikimedia Commons / Pexels / Pixabay
 
 制作ツール
-タチエモン v6 シネマ完全版
+タチエモン v7 シネマ＆ドライブ連携版
 
 THE END</textarea>
               </div>
@@ -473,14 +593,20 @@ THE END</textarea>
                       <label class="text-slate-300 font-semibold">Pexels API Key</label>
                       <a href="https://www.pexels.com/api/" target="_blank" rel="noopener noreferrer" class="text-[10px] text-sky-400 hover:underline">無料取得 ↗</a>
                     </div>
-                    <input id="inpPexelsKey" type="password" placeholder="PexelsのAPIキーを貼り付け" class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-white text-[11px]" />
+                    <div class="flex items-center gap-1">
+                      <input id="inpPexelsKey" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" placeholder="PexelsのAPIキーを貼り付け" class="secret-mask w-full bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-white text-[11px]" />
+                      <button type="button" data-toggle-mask="inpPexelsKey" class="btn-toggle-mask shrink-0 px-2 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[11px] cursor-pointer" title="表示/非表示切替">👁️</button>
+                    </div>
                   </div>
                   <div>
                     <div class="flex items-center justify-between mb-1">
                       <label class="text-slate-300 font-semibold">Pixabay API Key</label>
                       <a href="https://pixabay.com/api/docs/" target="_blank" rel="noopener noreferrer" class="text-[10px] text-sky-400 hover:underline">無料取得 ↗</a>
                     </div>
-                    <input id="inpPixabayKey" type="password" placeholder="PixabayのAPIキーを貼り付け" class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-white text-[11px]" />
+                    <div class="flex items-center gap-1">
+                      <input id="inpPixabayKey" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" placeholder="PixabayのAPIキーを貼り付け" class="secret-mask w-full bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-white text-[11px]" />
+                      <button type="button" data-toggle-mask="inpPixabayKey" class="btn-toggle-mask shrink-0 px-2 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[11px] cursor-pointer" title="表示/非表示切替">👁️</button>
+                    </div>
                   </div>
                 </div>
                 <div class="flex justify-end gap-2">
@@ -500,9 +626,9 @@ THE END</textarea>
               </label>
             </div>
 
-            <div class="flex gap-1.5">
-              <input id="inpManualStockQuery" type="text" placeholder="日本語OK（例：夜景、雨の街、宇宙、海、走る、森、工場）" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white focus:outline-none focus:border-sky-500" />
-              <button id="btnManualStockSearch" class="px-3.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold cursor-pointer">検索</button>
+            <div class="flex gap-1.5" role="search">
+              <input id="inpManualStockQuery" name="tachiemon_stock_search_q" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="search" placeholder="日本語OK（例：夜景、雨の街、宇宙、海、走る、森、工場）" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white focus:outline-none focus:border-sky-500" />
+              <button id="btnManualStockSearch" type="button" class="px-3.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold cursor-pointer">検索</button>
             </div>
             <div id="manualSearchMeta" class="text-[11px] text-slate-400">日本語キーワードは自動で英語に変換して検索します。</div>
             <div id="manualStockResults" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[220px] overflow-y-auto">
@@ -747,10 +873,10 @@ THE END</textarea>
 
   <footer class="border-t border-slate-800/80 bg-slate-900/60 px-4 py-2.5 text-[11px] text-slate-400">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <span>タチエモン v6（映画メーカー＆フリー動画自動収集）｜ 制作：リ研工業</span>
+      <span>タチエモン v7（立ち絵反転・Drive保存・自動セーブ搭載）｜ 制作：リ研工業</span>
       <span>
         不具合・機能リクエストは AIエージェント「あかね」へ直通 →
-        <a href="mailto:neo862731@gmail.com?subject=%E3%80%90%E3%82%BF%E3%83%81%E3%82%A8%E3%83%A2%E3%83%B3v6%E3%80%91%E4%BF%AE%E6%AD%A3%E3%83%BB%E6%A9%9F%E8%83%BD%E3%83%AA%E3%82%AF%E3%82%A8%E3%82%B9%E3%83%88" class="text-amber-300 hover:text-amber-200 underline font-medium">neo862731@gmail.com</a>
+        <a href="mailto:neo862731@gmail.com?subject=%E3%80%90%E3%82%BF%E3%83%81%E3%82%A8%E3%83%A2%E3%83%B3v7%E3%80%91%E4%BF%AE%E6%AD%A3%E3%83%BB%E6%A9%9F%E8%83%BD%E3%83%AA%E3%82%AF%E3%82%A8%E3%82%B9%E3%83%88" class="text-amber-300 hover:text-amber-200 underline font-medium">neo862731@gmail.com</a>
       </span>
     </div>
   </footer>
@@ -832,9 +958,17 @@ THE END</textarea>
 
     const state = {
       charPreset: 'rabbit',
-      viewMode: 'duo', // 'single' | 'duo'
+      viewMode: 'duo', // 'single' | 'duo' | 'cinema'
       duoLeft: 'hakushaku',
       duoRight: 'pom',
+      flipLeft: false,
+      flipRight: false,
+      flipSingle: false,
+      lastExportedBlob: null,
+      lastExportedFilename: '',
+      driveClientId: '',
+      driveFolderId: '',
+      driveAutoUpload: false,
       customImages: {
         open_closed: null,
         open_open: null,
@@ -859,7 +993,7 @@ THE END</textarea>
       titleCardDur: 3.0,
       endRollEnabled: true,
       endRollDur: 6.0,
-      endRollCredits: '監督・制作\nリ研工業\n\n映像素材\nWikimedia Commons / Pexels / Pixabay\n\n制作ツール\nタチエモン v6 シネマ完全版\n\nTHE END',
+      endRollCredits: '監督・制作\nリ研工業\n\n映像素材\nWikimedia Commons / Pexels / Pixabay\n\n制作ツール\nタチエモン v7 シネマ＆ドライブ連携版\n\nTHE END',
       cinemaPhase: 'scene', // 'title' | 'scene' | 'endroll'
       phaseStartMs: 0,
       phaseDurationMs: 3000,
@@ -887,7 +1021,7 @@ THE END</textarea>
       slides: [
         {
           id: 's1',
-          title: 'タチエモン v6 爆誕！',
+          title: 'タチエモン v7 爆誕！',
           body: '・話者の真ん中にテレビを搭載📺\n・ソフト不要！ブラウザだけで完結\n・MP4動画＆スライド解説に対応',
           theme: 'dark',
           layout: 'standard',
@@ -1533,7 +1667,7 @@ THE END</textarea>
       }
     }
 
-    function drawCharacterAt(targetCtx, preset, cx, cy, baseSize, isSpeaking) {
+    function drawCharacterAt(targetCtx, preset, cx, cy, baseSize, isSpeaking, flipX = false) {
       const imgs = getImagesForPreset(preset);
       const img = resolveCharacterImage(imgs, isSpeaking);
       if (img && img.complete && img.naturalWidth > 0) {
@@ -1545,7 +1679,13 @@ THE END</textarea>
         const ratio = Math.min(baseSize / img.naturalWidth, baseSize / img.naturalHeight) * scaleFactor;
         const dw = img.naturalWidth * ratio;
         const dh = img.naturalHeight * ratio;
-        targetCtx.drawImage(img, cx - dw / 2, cy - dh / 2, dw, dh);
+        if (flipX) {
+          targetCtx.translate(cx, cy);
+          targetCtx.scale(-1, 1);
+          targetCtx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+        } else {
+          targetCtx.drawImage(img, cx - dw / 2, cy - dh / 2, dw, dh);
+        }
         targetCtx.restore();
       }
     }
@@ -1889,16 +2029,16 @@ THE END</textarea>
         }
 
         if (leftSpeaking && !rightSpeaking) {
-          drawCharacterAt(ctx, rightPreset, rightX, baseY, duoSize, false);
-          drawCharacterAt(ctx, leftPreset, leftX, baseY + bounceY, duoSize, true);
+          drawCharacterAt(ctx, rightPreset, rightX, baseY, duoSize, false, state.flipRight);
+          drawCharacterAt(ctx, leftPreset, leftX, baseY + bounceY, duoSize, true, state.flipLeft);
           drawFx(ctx, leftX, baseY + bounceY, duoSize, state.currentFx);
         } else if (rightSpeaking && !leftSpeaking) {
-          drawCharacterAt(ctx, leftPreset, leftX, baseY, duoSize, false);
-          drawCharacterAt(ctx, rightPreset, rightX, baseY + bounceY, duoSize, true);
+          drawCharacterAt(ctx, leftPreset, leftX, baseY, duoSize, false, state.flipLeft);
+          drawCharacterAt(ctx, rightPreset, rightX, baseY + bounceY, duoSize, true, state.flipRight);
           drawFx(ctx, rightX, baseY + bounceY, duoSize, state.currentFx);
         } else {
-          drawCharacterAt(ctx, leftPreset, leftX, baseY + bounceY, duoSize, true);
-          drawCharacterAt(ctx, rightPreset, rightX, baseY, duoSize, false);
+          drawCharacterAt(ctx, leftPreset, leftX, baseY + bounceY, duoSize, true, state.flipLeft);
+          drawCharacterAt(ctx, rightPreset, rightX, baseY, duoSize, false, state.flipRight);
           drawFx(ctx, leftX, baseY + bounceY, duoSize, state.currentFx);
         }
       } else {
@@ -1918,7 +2058,7 @@ THE END</textarea>
           cx = w / 2;
           cy = h * 0.48 + bounceY;
         }
-        drawCharacterAt(ctx, speakerPreset, cx, cy, baseSize, true);
+        drawCharacterAt(ctx, speakerPreset, cx, cy, baseSize, true, state.flipSingle);
         drawFx(ctx, cx, cy, baseSize, state.currentFx);
       }
 
@@ -2067,7 +2207,7 @@ THE END</textarea>
           <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t border-slate-800/80 text-[11px]">
             <div class="flex flex-wrap items-center gap-1.5 min-w-0">
               <span class="clip-badge px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-fuchsia-300 truncate max-w-[210px]"></span>
-              <input type="text" class="line-clip-query w-28 bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5 text-[11px] text-sky-200" placeholder="動画検索語" title="このシーンの動画検索キーワード（日本語OK）" />
+              <input type="search" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="search" class="line-clip-query w-28 bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5 text-[11px] text-sky-200" placeholder="動画検索語" title="このシーンの動画検索キーワード（日本語OK）" />
               <button class="line-clip-search px-2 py-0.5 rounded bg-sky-500/20 hover:bg-sky-500/35 text-sky-300 border border-sky-500/40 cursor-pointer" title="このキーワードでフリー動画を自動取得">🔍 取得</button>
               <button class="line-clip-next px-2 py-0.5 rounded bg-fuchsia-500/20 hover:bg-fuchsia-500/35 text-fuchsia-200 border border-fuchsia-500/40 cursor-pointer" title="別の候補カットに切り替え">🔄 別カット</button>
             </div>
@@ -2480,7 +2620,11 @@ THE END</textarea>
 
         const blob = new Blob(chunks, { type: chosen.mime || `video/${chosen.ext}` });
         const url = URL.createObjectURL(blob);
-        const filename = state.viewMode === 'cinema' ? `tachiemon_v6_cinema.${chosen.ext}` : `tachiemon_v6_movie.${chosen.ext}`;
+        const filename = state.viewMode === 'cinema' ? `tachiemon_v7_cinema.${chosen.ext}` : `tachiemon_v7_movie.${chosen.ext}`;
+        state.lastExportedBlob = blob;
+        state.lastExportedFilename = filename;
+        updateDriveFileStatusUi();
+
         btnManualDownload.href = url;
         btnManualDownload.download = filename;
         downloadReadyBox.classList.remove('hidden');
@@ -2489,9 +2633,14 @@ THE END</textarea>
         a.href = url;
         a.download = filename;
         a.click();
-        showToast(`${filename} を保存しました！`);
+        showToast(`${filename} を保存しました！（Googleドライブへも保存できます）`);
         syncPreviewToLine(state.selectedPreviewIndex);
         renderTimeline();
+
+        if (state.driveAutoUpload && state.driveClientId) {
+          openDriveModal();
+          uploadMp4ToGoogleDrive();
+        }
       };
 
       startBgmPlayback(aCtx, dest);
@@ -2521,15 +2670,16 @@ THE END</textarea>
       const bodyText = document.getElementById('fbBody').value.trim() || '（詳細未入力）';
       const includeEnv = document.getElementById('fbIncludeEnv').checked;
 
-      const subject = `【タチエモンv6 / ${cat}】${title}`;
-      let body = `あかね宛（タチエモンv6 自動修正・機能追加リクエスト）\n\n`;
+      const subject = `【タチエモンv7 / ${cat}】${title}`;
+      let body = `あかね宛（タチエモンv7 自動修正・機能追加リクエスト）\n\n`;
       body += `■ 種別: ${cat}\n`;
       body += `■ 概要: ${title}\n\n`;
       body += `■ 詳細・再現手順:\n${bodyText}\n`;
 
       if (includeEnv) {
         body += `\n--- 環境情報 ---\n`;
-        body += `バージョン: タチエモン v6\n`;
+        body += `バージョン: タチエモン v7\n`;
+        body += `立ち絵反転: 左=${state.flipLeft ? 'ON' : 'OFF'} / 右=${state.flipRight ? 'ON' : 'OFF'} / 1人=${state.flipSingle ? 'ON' : 'OFF'}\n`;
         body += `シネマ設定: filter=${state.cinemaFilter}, letterbox=${state.cinemaLetterbox}, fade=${state.cinemaFade}\n`;
         body += `画面比率: ${state.aspect}\n`;
         body += `表示モード: ${state.viewMode} (左:${state.duoLeft} / 右:${state.duoRight})\n`;
@@ -3786,16 +3936,606 @@ THE END</textarea>
       showToast('📜 エンドロールをプレビュー中（台本をクリックでシーンに戻ります）');
     });
 
-    window.onload = () => {
-      loadSavedApiKeys();
-      loadSampleTvVideo(false);
-      setViewMode('duo');
-      setCharacterPreset('rabbit');
+
+    // ==================== v7: 立ち絵反転・Googleドライブ保存・自動セーブ・パスワード誤爆修正 ====================
+    const AUTOSAVE_KEY = 'tachiemon_v7_autosave';
+    const DRIVE_SETTINGS_KEY = 'tachiemon_v7_drive_settings';
+    let autoSaveTimer = null;
+    let isRestoringAutoSave = false;
+    let driveAccessToken = null;
+    let driveTokenClient = null;
+
+    // 1. 立ち絵反転 UI同期＆操作
+    function updateFlipUiSync() {
+      const btnL = document.getElementById('btnFlipLeft');
+      const btnR = document.getElementById('btnFlipRight');
+      const btnS = document.getElementById('btnFlipSingle');
+      if (btnL) {
+        btnL.className = state.flipLeft
+          ? 'shrink-0 px-2 py-1 rounded bg-sky-500 text-slate-950 border border-sky-400 text-[11px] font-bold cursor-pointer transition'
+          : 'shrink-0 px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[11px] font-semibold cursor-pointer transition';
+        btnL.textContent = state.flipLeft ? '⇄ 反転中' : '⇄ 反転';
+      }
+      if (btnR) {
+        btnR.className = state.flipRight
+          ? 'shrink-0 px-2 py-1 rounded bg-sky-500 text-slate-950 border border-sky-400 text-[11px] font-bold cursor-pointer transition'
+          : 'shrink-0 px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[11px] font-semibold cursor-pointer transition';
+        btnR.textContent = state.flipRight ? '⇄ 反転中' : '⇄ 反転';
+      }
+      if (btnS) {
+        btnS.className = state.flipSingle
+          ? 'px-2 py-1 rounded-lg bg-sky-500 text-slate-950 border border-sky-400 text-[11px] font-bold cursor-pointer transition'
+          : 'px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[11px] font-semibold cursor-pointer transition';
+        btnS.textContent = state.flipSingle ? '⇄ 立ち絵反転: ON' : '⇄ 立ち絵反転: OFF';
+      }
+    }
+
+    document.getElementById('btnFlipLeft').addEventListener('click', () => {
+      state.flipLeft = !state.flipLeft;
+      updateFlipUiSync();
+      scheduleAutoSave();
+      showToast(state.flipLeft ? '左キャラの立ち絵を左右反転しました' : '左キャラの立ち絵を元の向きに戻しました');
+    });
+    document.getElementById('btnFlipRight').addEventListener('click', () => {
+      state.flipRight = !state.flipRight;
+      updateFlipUiSync();
+      scheduleAutoSave();
+      showToast(state.flipRight ? '右キャラの立ち絵を左右反転しました' : '右キャラの立ち絵を元の向きに戻しました');
+    });
+    document.getElementById('btnFlipSingle').addEventListener('click', () => {
+      state.flipSingle = !state.flipSingle;
+      updateFlipUiSync();
+      scheduleAutoSave();
+      showToast(state.flipSingle ? '1人表示の立ち絵を左右反転しました' : '1人表示の立ち絵を元の向きに戻しました');
+    });
+
+    // 2. APIキーの擬似マスク表示/非表示切替（type="password"を使わずに保護）
+    document.querySelectorAll('.btn-toggle-mask').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = document.getElementById(btn.dataset.toggleMask);
+        if (!target) return;
+        target.classList.toggle('secret-mask');
+        btn.textContent = target.classList.contains('secret-mask') ? '👁️' : '🙈';
+      });
+    });
+
+    // 3. Googleドライブ保存機能
+    function extractDriveFolderId(raw) {
+      const s = (raw || '').trim();
+      if (!s) return '';
+      const m = s.match(/folders\/([a-zA-Z0-9_-]+)/);
+      if (m && m[1]) return m[1];
+      const m2 = s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (m2 && m2[1]) return m2[1];
+      return s;
+    }
+
+    function loadDriveSettings() {
+      try {
+        const raw = localStorage.getItem(DRIVE_SETTINGS_KEY);
+        if (raw) {
+          const cfg = JSON.parse(raw);
+          state.driveClientId = cfg.clientId || '';
+          state.driveFolderId = cfg.folderId || '';
+          state.driveAutoUpload = !!cfg.autoUpload;
+        }
+      } catch (e) {}
+      document.getElementById('inpDriveClientId').value = state.driveClientId;
+      document.getElementById('inpDriveFolderId').value = state.driveFolderId;
+      document.getElementById('chkAutoUploadDrive').checked = state.driveAutoUpload;
+    }
+
+    function saveDriveSettings(silent = false) {
+      state.driveClientId = document.getElementById('inpDriveClientId').value.trim();
+      state.driveFolderId = extractDriveFolderId(document.getElementById('inpDriveFolderId').value);
+      state.driveAutoUpload = document.getElementById('chkAutoUploadDrive').checked;
+      document.getElementById('inpDriveFolderId').value = state.driveFolderId;
+      try {
+        localStorage.setItem(DRIVE_SETTINGS_KEY, JSON.stringify({
+          clientId: state.driveClientId,
+          folderId: state.driveFolderId,
+          autoUpload: state.driveAutoUpload
+        }));
+        if (!silent) showToast('☁️ Googleドライブ連携設定を保存しました');
+      } catch (e) {
+        if (!silent) showToast('設定の保存に失敗しました');
+      }
+    }
+
+    function updateDriveFileStatusUi() {
+      const nameEl = document.getElementById('driveTargetFileName');
+      const sizeEl = document.getElementById('driveTargetFileSize');
+      if (state.lastExportedBlob && state.lastExportedFilename) {
+        nameEl.textContent = state.lastExportedFilename;
+        nameEl.className = 'font-bold text-emerald-300 truncate';
+        const mb = (state.lastExportedBlob.size / (1024 * 1024)).toFixed(2);
+        sizeEl.textContent = `${mb} MB`;
+      } else {
+        nameEl.textContent = 'まだ書き出しされていません（「🎬 MP4動画を作成」を実行してください）';
+        nameEl.className = 'font-medium text-amber-300/90 text-[11px]';
+        sizeEl.textContent = '--';
+      }
+    }
+
+    function openDriveModal() {
+      updateDriveFileStatusUi();
+      document.getElementById('driveUploadProgressBox').classList.add('hidden');
+      document.getElementById('driveUploadResultBox').classList.add('hidden');
+      const m = document.getElementById('driveModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeDriveModal() {
+      const m = document.getElementById('driveModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    async function saveMp4WithFilePicker() {
+      if (!state.lastExportedBlob) {
+        showToast('先に「🎬 MP4動画を作成」を実行してください');
+        return;
+      }
+      if (typeof window.showSaveFilePicker === 'function') {
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: state.lastExportedFilename || 'tachiemon_v7_movie.mp4',
+            types: [{ description: 'MP4 Video', accept: { 'video/mp4': ['.mp4'], 'video/webm': ['.webm'] } }]
+          });
+          const writable = await handle.createWritable();
+          await writable.write(state.lastExportedBlob);
+          await writable.close();
+          showToast('💾 指定したフォルダへMP4を保存しました！');
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      // Fallback: standard download
+      const url = URL.createObjectURL(state.lastExportedBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = state.lastExportedFilename || 'tachiemon_v7_movie.mp4';
+      a.click();
+      showToast('⬇ MP4をダウンロードしました（Googleドライブフォルダへ保存してください）');
+    }
+
+    function openDriveFolderAndDownload() {
+      saveDriveSettings(true);
+      const folderId = state.driveFolderId;
+      const driveUrl = folderId
+        ? `https://drive.google.com/drive/folders/${encodeURIComponent(folderId)}`
+        : 'https://drive.google.com/drive/my-drive';
+      if (state.lastExportedBlob) {
+        const url = URL.createObjectURL(state.lastExportedBlob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = state.lastExportedFilename || 'tachiemon_v7_movie.mp4';
+        a.click();
+      }
+      window.open(driveUrl, '_blank', 'noopener,noreferrer');
+      showToast('📂 Googleドライブを開きました！保存したMP4をドラッグ＆ドロップしてください');
+    }
+
+    function performDriveMultipartUpload(token, blob, filename, folderId) {
+      return new Promise((resolve, reject) => {
+        const metadata = {
+          name: filename,
+          mimeType: blob.type || 'video/mp4'
+        };
+        if (folderId) {
+          metadata.parents = [folderId];
+        }
+        const form = new FormData();
+        form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
+        form.append('file', blob, filename);
+
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink');
+        xhr.setRequestHeader('Authorization', 'Bearer ' + token);
+
+        const progBox = document.getElementById('driveUploadProgressBox');
+        const progText = document.getElementById('driveUploadStatusText');
+        const progPct = document.getElementById('driveUploadPercent');
+        const progBar = document.getElementById('driveUploadBar');
+        progBox.classList.remove('hidden');
+        progText.textContent = 'Googleドライブへアップロード中...';
+        progPct.textContent = '0%';
+        progBar.style.width = '0%';
+
+        xhr.upload.onprogress = (e) => {
+          if (e.lengthComputable) {
+            const pct = Math.min(99, Math.round((e.loaded / e.total) * 100));
+            progPct.textContent = `${pct}%`;
+            progBar.style.width = `${pct}%`;
+          }
+        };
+        xhr.onload = () => {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            progPct.textContent = '100%';
+            progBar.style.width = '100%';
+            progText.textContent = 'アップロード完了！';
+            try {
+              resolve(JSON.parse(xhr.responseText));
+            } catch (e) {
+              resolve({ id: '' });
+            }
+          } else {
+            reject(new Error(`Drive API エラー (HTTP ${xhr.status}): ${xhr.responseText || ''}`));
+          }
+        };
+        xhr.onerror = () => reject(new Error('ネットワークエラーによりアップロードに失敗しました'));
+        xhr.send(form);
+      });
+    }
+
+    async function uploadMp4ToGoogleDrive() {
+      saveDriveSettings(true);
+      if (!state.lastExportedBlob) {
+        showToast('先に「🎬 MP4動画を作成」を実行してください');
+        return;
+      }
+      if (!state.driveClientId) {
+        showToast('直接アップロードには Google OAuth クライアントID の入力が必要です（または上の「かんたん保存」をご利用ください）');
+        return;
+      }
+      if (window.location.protocol === 'file:') {
+        showToast('ローカルファイル(file://)からはGoogle認証が制限されます。「フォルダを選んで保存」または「ドライブを開いて保存」をご利用ください');
+        return;
+      }
+      if (!(window.google && google.accounts && google.accounts.oauth2)) {
+        showToast('Google認証ライブラリを読み込み中です。数秒後にもう一度お試しください');
+        return;
+      }
+
+      const runUpload = async (token) => {
+        try {
+          const res = await performDriveMultipartUpload(
+            token,
+            state.lastExportedBlob,
+            state.lastExportedFilename || 'tachiemon_v7_movie.mp4',
+            state.driveFolderId
+          );
+          const link = res.webViewLink || (res.id ? `https://drive.google.com/file/d/${res.id}/view` : 'https://drive.google.com/drive/my-drive');
+          document.getElementById('driveUploadedLink').href = link;
+          document.getElementById('driveUploadResultBox').classList.remove('hidden');
+          showToast('☁️ MP4をGoogleドライブへ直接アップロードしました！');
+        } catch (err) {
+          if (String(err.message || '').includes('401')) {
+            driveAccessToken = null;
+          }
+          showToast(`アップロード失敗: ${err.message || err}`);
+        }
+      };
+
+      if (driveAccessToken) {
+        await runUpload(driveAccessToken);
+        return;
+      }
+
+      try {
+        driveTokenClient = google.accounts.oauth2.initTokenClient({
+          client_id: state.driveClientId,
+          scope: 'https://www.googleapis.com/auth/drive.file',
+          callback: async (resp) => {
+            if (resp.error) {
+              showToast(`Google認証エラー: ${resp.error}`);
+              return;
+            }
+            driveAccessToken = resp.access_token;
+            await runUpload(driveAccessToken);
+          }
+        });
+        driveTokenClient.requestAccessToken({ prompt: '' });
+      } catch (e) {
+        showToast(`Google認証の初期化に失敗しました: ${e.message || e}`);
+      }
+    }
+
+    document.getElementById('btnOpenDriveModal').addEventListener('click', openDriveModal);
+    document.getElementById('btnOpenDriveAfterRender').addEventListener('click', openDriveModal);
+    document.getElementById('btnCloseDriveModal').addEventListener('click', closeDriveModal);
+    document.getElementById('btnCloseDriveModalBottom').addEventListener('click', closeDriveModal);
+    document.getElementById('btnSaveDriveSettings').addEventListener('click', () => saveDriveSettings(false));
+    document.getElementById('btnDriveSavePicker').addEventListener('click', saveMp4WithFilePicker);
+    document.getElementById('btnDriveOpenFolder').addEventListener('click', openDriveFolderAndDownload);
+    document.getElementById('btnDriveDirectUpload').addEventListener('click', uploadMp4ToGoogleDrive);
+
+    // 4. 自動セーブ＆自動復元 (localStorage)
+    function formatTimeHHMM(dateObj) {
+      const h = String(dateObj.getHours()).padStart(2, '0');
+      const m = String(dateObj.getMinutes()).padStart(2, '0');
+      return `${h}:${m}`;
+    }
+
+    function buildAutoSavePayload() {
+      return {
+        version: 'v7',
+        savedAt: new Date().toISOString(),
+        charPreset: state.charPreset,
+        viewMode: state.viewMode,
+        duoLeft: state.duoLeft,
+        duoRight: state.duoRight,
+        flipLeft: state.flipLeft,
+        flipRight: state.flipRight,
+        flipSingle: state.flipSingle,
+        aspect: state.aspect,
+        bgStyle: state.bgStyle === 'image' ? 'studio' : state.bgStyle,
+        autoBlink: state.autoBlink,
+        bounceEnabled: state.bounceEnabled,
+        charScale: state.charScale,
+        cinemaFilter: state.cinemaFilter,
+        cinemaLetterbox: state.cinemaLetterbox,
+        cinemaFade: state.cinemaFade,
+        cinemaGrain: state.cinemaGrain,
+        cinemaSubStyle: state.cinemaSubStyle,
+        titleCardEnabled: state.titleCardEnabled,
+        movieTitle: state.movieTitle,
+        movieSubtitle: state.movieSubtitle,
+        titleCardDur: state.titleCardDur,
+        endRollEnabled: state.endRollEnabled,
+        endRollDur: state.endRollDur,
+        endRollCredits: state.endRollCredits,
+        stockProvider: state.stockProvider,
+        bgmVolume: state.bgmVolume,
+        tvEnabled: state.tvEnabled,
+        tvMode: state.tvMode,
+        tvFrame: state.tvFrame,
+        tvScale: state.tvScale,
+        tvVideoLoop: state.tvVideoLoop,
+        tvVideoAudio: state.tvVideoAudio,
+        activeSlideIndex: state.activeSlideIndex,
+        slides: state.slides.map(s => ({
+          id: s.id,
+          title: s.title,
+          body: s.body,
+          theme: s.theme,
+          layout: s.layout,
+          imageName: s.imageName || ''
+        })),
+        lines: state.lines.map(l => ({
+          id: l.id,
+          speaker: l.speaker,
+          text: l.text,
+          duration: l.duration,
+          fx: l.fx,
+          pose: l.pose,
+          tvTarget: l.tvTarget,
+          clipQuery: l.clipQuery || '',
+          clipName: l.clipRemoteUrl ? (l.clipName || '') : '',
+          clipRemoteUrl: l.clipRemoteUrl || null,
+          clipCandidateIndex: l.clipCandidateIndex || 0,
+          clipCandidates: (l.clipCandidates || []).slice(0, 6).map(c => ({
+            url: c.url,
+            source: c.source,
+            title: c.title
+          }))
+        }))
+      };
+    }
+
+    function saveProjectAutoNow() {
+      if (isRestoringAutoSave) return;
+      try {
+        const payload = buildAutoSavePayload();
+        localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(payload));
+        const statusEl = document.getElementById('autoSaveStatus');
+        const dotEl = document.getElementById('autoSaveDot');
+        if (statusEl) statusEl.textContent = `自動保存済 ${formatTimeHHMM(new Date())}`;
+        if (dotEl) {
+          dotEl.className = 'w-2 h-2 rounded-full bg-emerald-400 inline-block';
+        }
+      } catch (e) {
+        const statusEl = document.getElementById('autoSaveStatus');
+        if (statusEl) statusEl.textContent = '自動保存: 容量上限';
+      }
+    }
+
+    function scheduleAutoSave() {
+      if (isRestoringAutoSave) return;
+      const dotEl = document.getElementById('autoSaveDot');
+      if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-amber-400 inline-block animate-pulse';
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = setTimeout(saveProjectAutoNow, 700);
+    }
+
+    function syncAllControlsFromState() {
+      // Aspect
+      if (typeof setAspectRatioProgrammatic === 'function') {
+        setAspectRatioProgrammatic(state.aspect || 'shorts');
+      }
+      // Duo selects & Flip buttons
+      document.getElementById('selDuoLeft').value = state.duoLeft || 'hakushaku';
+      document.getElementById('selDuoRight').value = state.duoRight || 'pom';
+      updateFlipUiSync();
+
+      // Background buttons
+      document.querySelectorAll('.bg-btn').forEach(b => {
+        if (b.dataset.bg === state.bgStyle) {
+          b.className = 'bg-btn px-2 py-1 rounded-lg text-xs bg-sky-500/20 text-sky-300 border border-sky-500/50 cursor-pointer';
+        } else {
+          b.className = 'bg-btn px-2 py-1 rounded-lg text-xs bg-slate-800 text-slate-300 border border-slate-700 cursor-pointer';
+        }
+      });
+
+      // Motion & Scale
+      document.getElementById('chkAutoBlink').checked = !!state.autoBlink;
+      document.getElementById('chkBounce').checked = !!state.bounceEnabled;
+      document.getElementById('rngCharScale').value = state.charScale;
+
+      // Cinema controls
+      const setVal = (id, val) => { const el = document.getElementById(id); if (el && val !== undefined) el.value = val; };
+      const setChk = (id, val) => { const el = document.getElementById(id); if (el && val !== undefined) el.checked = !!val; };
+      setVal('selCinemaFilter', state.cinemaFilter);
+      setVal('selCinemaSubStyle', state.cinemaSubStyle);
+      setChk('chkCinemaLetterbox', state.cinemaLetterbox);
+      setChk('chkCinemaFade', state.cinemaFade);
+      setChk('chkCinemaGrain', state.cinemaGrain);
+      setChk('chkTitleCard', state.titleCardEnabled);
+      setVal('inpMovieTitle', state.movieTitle);
+      setVal('inpMovieSubtitle', state.movieSubtitle);
+      setVal('inpTitleDur', state.titleCardDur);
+      setChk('chkEndRoll', state.endRollEnabled);
+      setVal('inpEndRollDur', state.endRollDur);
+      setVal('txtEndRollCredits', state.endRollCredits);
+      setVal('selStockProvider', state.stockProvider);
+      setVal('rngBgmVolume', state.bgmVolume);
+      const bgmLbl = document.getElementById('bgmVolLabel');
+      if (bgmLbl) bgmLbl.textContent = `${Math.round((state.bgmVolume || 0.35) * 100)}%`;
+
+      // TV controls
+      setVal('selTvFrame', state.tvFrame);
+      setVal('rngTvScale', state.tvScale);
+      setChk('chkTvLoop', state.tvVideoLoop);
+      setChk('chkTvAudio', state.tvVideoAudio);
+
+      setCharacterPreset(state.charPreset || 'rabbit');
+      setViewMode(state.viewMode || 'duo');
       updateTvUiSync();
       renderSlideList();
       syncSlideEditor();
       syncPreviewToLine(0);
       renderTimeline();
+    }
+
+    function restoreProjectAutoSave() {
+      try {
+        const raw = localStorage.getItem(AUTOSAVE_KEY);
+        if (!raw) return false;
+        const data = JSON.parse(raw);
+        if (!data || !Array.isArray(data.lines) || data.lines.length === 0) return false;
+
+        isRestoringAutoSave = true;
+        state.charPreset = data.charPreset || 'rabbit';
+        state.viewMode = data.viewMode || 'duo';
+        state.duoLeft = data.duoLeft || 'hakushaku';
+        state.duoRight = data.duoRight || 'pom';
+        state.flipLeft = !!data.flipLeft;
+        state.flipRight = !!data.flipRight;
+        state.flipSingle = !!data.flipSingle;
+        state.aspect = data.aspect || 'shorts';
+        state.bgStyle = data.bgStyle || 'studio';
+        state.autoBlink = data.autoBlink !== undefined ? !!data.autoBlink : true;
+        state.bounceEnabled = data.bounceEnabled !== undefined ? !!data.bounceEnabled : true;
+        state.charScale = typeof data.charScale === 'number' ? data.charScale : 0.85;
+
+        state.cinemaFilter = data.cinemaFilter || 'cinematic';
+        state.cinemaLetterbox = data.cinemaLetterbox !== undefined ? !!data.cinemaLetterbox : true;
+        state.cinemaFade = data.cinemaFade !== undefined ? !!data.cinemaFade : true;
+        state.cinemaGrain = data.cinemaGrain !== undefined ? !!data.cinemaGrain : true;
+        state.cinemaSubStyle = data.cinemaSubStyle || 'cinema';
+        state.titleCardEnabled = data.titleCardEnabled !== undefined ? !!data.titleCardEnabled : true;
+        state.movieTitle = data.movieTitle !== undefined ? data.movieTitle : state.movieTitle;
+        state.movieSubtitle = data.movieSubtitle !== undefined ? data.movieSubtitle : state.movieSubtitle;
+        state.titleCardDur = typeof data.titleCardDur === 'number' ? data.titleCardDur : 3.0;
+        state.endRollEnabled = data.endRollEnabled !== undefined ? !!data.endRollEnabled : true;
+        state.endRollDur = typeof data.endRollDur === 'number' ? data.endRollDur : 6.0;
+        state.endRollCredits = data.endRollCredits !== undefined ? data.endRollCredits : state.endRollCredits;
+        state.stockProvider = data.stockProvider || 'auto';
+        state.bgmVolume = typeof data.bgmVolume === 'number' ? data.bgmVolume : 0.35;
+
+        state.tvEnabled = data.tvEnabled !== undefined ? !!data.tvEnabled : true;
+        state.tvMode = data.tvMode || 'slide';
+        state.tvFrame = data.tvFrame || 'modern';
+        state.tvScale = typeof data.tvScale === 'number' ? data.tvScale : 0.95;
+        state.tvVideoLoop = data.tvVideoLoop !== undefined ? !!data.tvVideoLoop : true;
+        state.tvVideoAudio = !!data.tvVideoAudio;
+
+        if (Array.isArray(data.slides) && data.slides.length > 0) {
+          state.slides = data.slides.map((s, idx) => ({
+            id: s.id || `s${idx + 1}`,
+            title: s.title || '',
+            body: s.body || '',
+            theme: s.theme || 'dark',
+            layout: s.layout || 'standard',
+            imageObj: null,
+            imageName: ''
+          }));
+          state.activeSlideIndex = Math.min(data.activeSlideIndex || 0, state.slides.length - 1);
+        }
+
+        state.lines = data.lines.map((l, idx) => ({
+          id: l.id || (idx + 1),
+          speaker: l.speaker || 'rabbit',
+          text: l.text || '',
+          duration: typeof l.duration === 'number' ? l.duration : 3.5,
+          fx: l.fx || 'none',
+          pose: l.pose || 'auto',
+          tvTarget: l.tvTarget || 'auto',
+          clipQuery: l.clipQuery || '',
+          clipCandidates: Array.isArray(l.clipCandidates) ? l.clipCandidates : [],
+          clipCandidateIndex: l.clipCandidateIndex || 0,
+          clipUrl: l.clipRemoteUrl || null,
+          clipRemoteUrl: l.clipRemoteUrl || null,
+          clipName: l.clipName || '',
+          audioUrl: null,
+          audioName: ''
+        }));
+
+        syncAllControlsFromState();
+        isRestoringAutoSave = false;
+
+        const savedDate = data.savedAt ? new Date(data.savedAt) : new Date();
+        const statusEl = document.getElementById('autoSaveStatus');
+        if (statusEl) statusEl.textContent = `自動復元済 ${formatTimeHHMM(savedDate)}`;
+        showToast(`💾 前回の作業データを自動復元しました（${formatTimeHHMM(savedDate)} 保存）`);
+        return true;
+      } catch (e) {
+        isRestoringAutoSave = false;
+        return false;
+      }
+    }
+
+    // ページ上のあらゆる入力・変更操作で自動セーブを予約（検索窓・APIキー・モーダル入力は除外）
+    const AUTO_SAVE_IGNORE_IDS = new Set([
+      'inpManualStockQuery', 'inpPexelsKey', 'inpPixabayKey',
+      'inpDriveClientId', 'inpDriveFolderId', 'chkAutoUploadDrive',
+      'txtKouteiJsonPaste', 'fbTitle', 'fbDetail'
+    ]);
+    document.addEventListener('input', (e) => {
+      if (e.target && AUTO_SAVE_IGNORE_IDS.has(e.target.id)) return;
+      scheduleAutoSave();
+    });
+    document.addEventListener('change', (e) => {
+      if (e.target && AUTO_SAVE_IGNORE_IDS.has(e.target.id)) return;
+      scheduleAutoSave();
+    });
+    document.addEventListener('click', (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest('button') : null;
+      if (!btn) return;
+      if (btn.id === 'btnResetAutoSave' || btn.id === 'btnPlayTimeline' || btn.id === 'btnRenderMp4') return;
+      if (btn.closest('#driveModal') || btn.closest('#feedbackModal')) return;
+      if (btn.classList.contains('tab-btn') || btn.classList.contains('btn-toggle-mask')) return;
+      scheduleAutoSave();
+    });
+    window.addEventListener('beforeunload', () => {
+      saveProjectAutoNow();
+    });
+
+    document.getElementById('btnResetAutoSave').addEventListener('click', () => {
+      if (!confirm('自動保存された作業データを消去して、初期状態に戻しますか？')) return;
+      try { localStorage.removeItem(AUTOSAVE_KEY); } catch (e) {}
+      isRestoringAutoSave = true;
+      window.location.reload();
+    });
+
+    window.onload = () => {
+      loadSavedApiKeys();
+      loadDriveSettings();
+      loadSampleTvVideo(false);
+      const restored = restoreProjectAutoSave();
+      if (!restored) {
+        setViewMode('duo');
+        setCharacterPreset('rabbit');
+        updateFlipUiSync();
+        updateTvUiSync();
+        renderSlideList();
+        syncSlideEditor();
+        syncPreviewToLine(0);
+        renderTimeline();
+        saveProjectAutoNow();
+      }
       resetBlinkScheduler();
       animate();
     };

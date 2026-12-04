@@ -471,7 +471,7 @@
                 </div>
                 <div class="flex items-center gap-1">
                   <input id="inpVoicevoxKey" type="text" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" placeholder="空欄なら低速APIで動作" class="secret-mask flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-emerald-200 focus:outline-none focus:border-emerald-400" />
-                  <button type="button" class="btn-toggle-mask px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] cursor-pointer" data-target="inpVoicevoxKey" title="表示/非表示">👁️</button>
+                  <button type="button" class="btn-toggle-mask px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] cursor-pointer" data-toggle-mask="inpVoicevoxKey" title="表示/非表示">👁️</button>
                   <button id="btnSaveVoicevoxKey" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[11px] cursor-pointer">保存</button>
                 </div>
               </div>
@@ -593,7 +593,7 @@
 
             <div>
               <label class="block text-[11px] text-slate-400 mb-1">追加クレジット（立ち絵・BGMなど任意・改行OK）</label>
-              <input id="inpCreditExtra" type="text" placeholder="例：立ち絵：リ研工業 / BGM：リ研工業" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-sky-400" />
+              <textarea id="inpCreditExtra" rows="2" placeholder="例：立ち絵：リ研工業&#10;BGM：リ研工業" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-sky-400"></textarea>
             </div>
 
             <div>
@@ -1058,7 +1058,7 @@ THE END</textarea>
       <span>タチエモン v8（立ち絵反転・Drive保存・自動セーブ搭載）｜ 制作：リ研工業</span>
       <span>
         不具合・機能リクエストは AIエージェント「あかね」へ直通 →
-        <a href="mailto:neo862731@gmail.com?subject=%E3%80%90%E3%82%BF%E3%83%81%E3%82%A8%E3%83%A2%E3%83%B3v7%E3%80%91%E4%BF%AE%E6%AD%A3%E3%83%BB%E6%A9%9F%E8%83%BD%E3%83%AA%E3%82%AF%E3%82%A8%E3%82%B9%E3%83%88" class="text-amber-300 hover:text-amber-200 underline font-medium">neo862731@gmail.com</a>
+        <a href="mailto:neo862731@gmail.com?subject=%E3%80%90%E3%82%BF%E3%83%81%E3%82%A8%E3%83%A2%E3%83%B3v8%E3%80%91%E4%BF%AE%E6%AD%A3%E3%83%BB%E6%A9%9F%E8%83%BD%E3%83%AA%E3%82%AF%E3%82%A8%E3%82%B9%E3%83%88" class="text-amber-300 hover:text-amber-200 underline font-medium">neo862731@gmail.com</a>
       </span>
     </div>
   </footer>
@@ -2074,15 +2074,55 @@ THE END</textarea>
       }
     }
 
+    let sharedAudioCtx = null;
+    let lastExportedUrl = null;
+    const activePlaybackCancelers = new Set();
+
+    function getSharedAudioContext() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!sharedAudioCtx || sharedAudioCtx.state === 'closed') {
+        sharedAudioCtx = new AC();
+      }
+      if (sharedAudioCtx.state === 'suspended') {
+        sharedAudioCtx.resume().catch(() => {});
+      }
+      return sharedAudioCtx;
+    }
+
+    function abortAllActivePlayback() {
+      playbackAbort = true;
+      for (const cancel of Array.from(activePlaybackCancelers)) {
+        try { cancel(); } catch (e) {}
+      }
+      activePlaybackCancelers.clear();
+      if (activeAudioEl) {
+        try { activeAudioEl.pause(); } catch (e) {}
+        activeAudioEl = null;
+      }
+      if (state.tvVideoReady && tvVideoEl) {
+        try { tvVideoEl.pause(); } catch (e) {}
+      }
+      stopSceneAndBgmPlayback();
+      state.isMouthOpen = false;
+    }
+
     function playCinemaPhase(phaseName, durationSec) {
       return new Promise((resolve) => {
         if (playbackAbort) { resolve(); return; }
         state.cinemaPhase = phaseName;
         state.phaseStartMs = performance.now();
         state.phaseDurationMs = Math.max(500, durationSec * 1000);
-        setTimeout(() => {
+        let done = false;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          clearTimeout(timerId);
+          activePlaybackCancelers.delete(finish);
           resolve();
-        }, state.phaseDurationMs);
+        };
+        const timerId = setTimeout(finish, state.phaseDurationMs);
+        activePlaybackCancelers.add(finish);
       });
     }
 
@@ -2531,6 +2571,7 @@ THE END</textarea>
             fx: line.fx,
             pose: line.pose || 'auto',
             tvTarget: line.tvTarget || 'auto',
+            clipQuery: line.clipQuery || '',
             vvSpeaker: line.vvSpeaker !== undefined ? line.vvSpeaker : null,
             vvSpeakerName: '',
             audioSource: '',
@@ -2546,8 +2587,11 @@ THE END</textarea>
             showToast('最低1行は必要です');
             return;
           }
-          if (line.audioUrl) {
+          if (line.audioUrl && line.audioUrl.startsWith('blob:')) {
             try { URL.revokeObjectURL(line.audioUrl); } catch (e) {}
+          }
+          if (line.clipUrl && line.clipUrl.startsWith('blob:')) {
+            try { URL.revokeObjectURL(line.clipUrl); } catch (e) {}
           }
           state.lines.splice(idx, 1);
           const nextIdx = Math.min(idx, state.lines.length - 1);
@@ -2635,12 +2679,16 @@ THE END</textarea>
       if (spec.show && spec.kind === 'video' && state.tvVideoReady) {
         tvVideoEl.loop = state.tvVideoLoop;
         tvVideoEl.muted = !state.tvVideoAudio;
-        if (state.tvVideoAudio && audioCtx && !tvVideoAudioSource) {
+        if (state.tvVideoAudio && audioCtx) {
           try {
-            tvVideoAudioCtx = audioCtx;
-            tvVideoAudioSource = audioCtx.createMediaElementSource(tvVideoEl);
-            tvVideoAudioSource.connect(audioCtx.destination);
-            if (destNode) tvVideoAudioSource.connect(destNode);
+            if (!tvVideoAudioSource) {
+              tvVideoAudioCtx = audioCtx;
+              tvVideoAudioSource = audioCtx.createMediaElementSource(tvVideoEl);
+              tvVideoAudioSource.connect(audioCtx.destination);
+            }
+            if (destNode && tvVideoAudioCtx === audioCtx) {
+              try { tvVideoAudioSource.connect(destNode); } catch (e) {}
+            }
           } catch (e) {}
         }
         if (tvVideoEl.paused) {
@@ -2661,25 +2709,50 @@ THE END</textarea>
         ensureTvVideoPlayback(line, audioCtx, destNode);
         loadLineClipIntoPlayer(line, true);
 
+        let done = false;
+        let lipRaf = null;
+        let lipTimer = null;
+        let fallbackTimer = null;
+        let audio = null;
+
+        const finish = () => {
+          if (done) return;
+          done = true;
+          if (lipRaf) cancelAnimationFrame(lipRaf);
+          if (lipTimer) clearInterval(lipTimer);
+          if (fallbackTimer) clearTimeout(fallbackTimer);
+          if (audio) {
+            try { audio.pause(); } catch (e) {}
+            audio.onended = null;
+            audio.onerror = null;
+            if (activeAudioEl === audio) activeAudioEl = null;
+          }
+          activePlaybackCancelers.delete(finish);
+          state.isMouthOpen = false;
+          resolve();
+        };
+        activePlaybackCancelers.add(finish);
+
         if (line.audioUrl) {
-          const audio = new Audio(line.audioUrl);
+          audio = new Audio(line.audioUrl);
           activeAudioEl = audio;
           let analyser = null;
           let dataArr = null;
-          let lipRaf = null;
 
           if (audioCtx) {
-            const src = audioCtx.createMediaElementSource(audio);
-            analyser = audioCtx.createAnalyser();
-            analyser.fftSize = 256;
-            src.connect(analyser);
-            analyser.connect(audioCtx.destination);
-            if (destNode) analyser.connect(destNode);
-            dataArr = new Uint8Array(analyser.frequencyBinCount);
+            try {
+              const src = audioCtx.createMediaElementSource(audio);
+              analyser = audioCtx.createAnalyser();
+              analyser.fftSize = 256;
+              src.connect(analyser);
+              analyser.connect(audioCtx.destination);
+              if (destNode) analyser.connect(destNode);
+              dataArr = new Uint8Array(analyser.frequencyBinCount);
+            } catch (e) {}
           }
 
           const tickLip = () => {
-            if (playbackAbort || audio.paused || audio.ended) return;
+            if (done || playbackAbort || audio.paused || audio.ended) return;
             if (analyser && dataArr) {
               analyser.getByteFrequencyData(dataArr);
               let sum = 0;
@@ -2691,43 +2764,27 @@ THE END</textarea>
             lipRaf = requestAnimationFrame(tickLip);
           };
 
-          audio.onended = () => {
-            if (lipRaf) cancelAnimationFrame(lipRaf);
-            state.isMouthOpen = false;
-            resolve();
-          };
-          audio.onerror = () => {
-            state.isMouthOpen = false;
-            resolve();
-          };
+          audio.onended = finish;
+          audio.onerror = finish;
           audio.play().then(() => {
-            tickLip();
+            if (!done && !playbackAbort) tickLip();
           }).catch(() => {
-            setTimeout(() => { state.isMouthOpen = false; resolve(); }, line.duration * 1000);
+            if (!done) fallbackTimer = setTimeout(finish, Math.max(500, (line.duration || 3) * 1000));
           });
         } else {
-          const lipTimer = setInterval(() => {
-            if (playbackAbort) return;
+          lipTimer = setInterval(() => {
+            if (done || playbackAbort) return;
             state.isMouthOpen = Math.random() > 0.35;
           }, 115);
-
-          setTimeout(() => {
-            clearInterval(lipTimer);
-            state.isMouthOpen = false;
-            resolve();
-          }, line.duration * 1000);
+          fallbackTimer = setTimeout(finish, Math.max(500, (line.duration || 3) * 1000));
         }
       });
     }
 
     async function runTimelinePlayback() {
       if (state.isPlaying || state.isRendering) {
-        playbackAbort = true;
-        if (activeAudioEl) { activeAudioEl.pause(); activeAudioEl = null; }
-        if (state.tvVideoReady) { tvVideoEl.pause(); }
-        stopSceneAndBgmPlayback();
+        abortAllActivePlayback();
         state.isPlaying = false;
-        state.isMouthOpen = false;
         document.getElementById('btnPlayTimeline').textContent = '▶ タイムライン再生';
         syncPreviewToLine(state.selectedPreviewIndex);
         renderTimeline();
@@ -2741,36 +2798,34 @@ THE END</textarea>
         tvVideoEl.currentTime = 0;
       }
 
-      let aCtx = null;
+      const aCtx = getSharedAudioContext();
       try {
-        aCtx = new (window.AudioContext || window.webkitAudioContext)();
-      } catch (e) {}
-      startBgmPlayback(aCtx, null);
+        startBgmPlayback(aCtx, null);
 
-      if (state.viewMode === 'cinema' && state.titleCardEnabled && !playbackAbort) {
-        await playCinemaPhase('title', state.titleCardDur);
-      }
-      state.cinemaPhase = 'scene';
-      for (let i = 0; i < state.lines.length; i++) {
-        if (playbackAbort) break;
-        state.activeLineIndex = i;
+        if (state.viewMode === 'cinema' && state.titleCardEnabled && !playbackAbort) {
+          await playCinemaPhase('title', state.titleCardDur);
+        }
+        state.cinemaPhase = 'scene';
+        for (let i = 0; i < state.lines.length; i++) {
+          if (playbackAbort) break;
+          state.activeLineIndex = i;
+          renderTimeline();
+          await playSingleLine(state.lines[i], aCtx, null);
+        }
+        if (state.viewMode === 'cinema' && state.endRollEnabled && !playbackAbort) {
+          if (sceneVideoEl) sceneVideoEl.pause();
+          await playCinemaPhase('endroll', state.endRollDur);
+        }
+      } finally {
+        state.cinemaPhase = 'scene';
+        if (state.tvVideoReady) { tvVideoEl.pause(); }
+        stopSceneAndBgmPlayback();
+        state.isPlaying = false;
+        state.isMouthOpen = false;
+        syncPreviewToLine(state.selectedPreviewIndex);
+        document.getElementById('btnPlayTimeline').textContent = '▶ タイムライン再生';
         renderTimeline();
-        await playSingleLine(state.lines[i], aCtx, null);
       }
-      if (state.viewMode === 'cinema' && state.endRollEnabled && !playbackAbort) {
-        if (sceneVideoEl) sceneVideoEl.pause();
-        await playCinemaPhase('endroll', state.endRollDur);
-      }
-      state.cinemaPhase = 'scene';
-
-      if (state.tvVideoReady) { tvVideoEl.pause(); }
-      stopSceneAndBgmPlayback();
-      if (aCtx && aCtx !== tvVideoAudioCtx && aCtx !== bgmAudioCtx) { try { aCtx.close(); } catch (e) {} }
-      state.isPlaying = false;
-      state.isMouthOpen = false;
-      syncPreviewToLine(state.selectedPreviewIndex);
-      document.getElementById('btnPlayTimeline').textContent = '▶ タイムライン再生';
-      renderTimeline();
     }
 
     async function renderTimelineToMp4() {
@@ -2795,70 +2850,94 @@ THE END</textarea>
         tvVideoEl.currentTime = 0;
       }
 
-      const aCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const dest = aCtx.createMediaStreamDestination();
-      const osc = aCtx.createOscillator();
-      const gain = aCtx.createGain();
-      gain.gain.value = 0.0001;
-      osc.connect(gain);
-      gain.connect(dest);
-      osc.start();
+      let progTimer = null;
+      let osc = null;
+      let dest = null;
+      try {
+        const aCtx = getSharedAudioContext();
+        dest = aCtx.createMediaStreamDestination();
+        osc = aCtx.createOscillator();
+        const gain = aCtx.createGain();
+        gain.gain.value = 0.0001;
+        osc.connect(gain);
+        gain.connect(dest);
+        osc.start();
 
-      const canvasStream = canvas.captureStream(30);
-      const combinedStream = new MediaStream([
-        ...canvasStream.getVideoTracks(),
-        ...dest.stream.getAudioTracks()
-      ]);
+        const canvasStream = canvas.captureStream(30);
+        const combinedStream = new MediaStream([
+          ...canvasStream.getVideoTracks(),
+          ...dest.stream.getAudioTracks()
+        ]);
 
-      const mimeCandidates = [
-        { mime: 'video/mp4;codecs=avc1,mp4a.40.2', ext: 'mp4' },
-        { mime: 'video/mp4', ext: 'mp4' },
-        { mime: 'video/webm;codecs=vp9,opus', ext: 'webm' },
-        { mime: 'video/webm', ext: 'webm' }
-      ];
-      let chosen = { mime: '', ext: 'webm' };
-      for (const c of mimeCandidates) {
-        if (MediaRecorder.isTypeSupported(c.mime)) {
-          chosen = c;
-          break;
+        const mimeCandidates = [
+          { mime: 'video/mp4;codecs=avc1,mp4a.40.2', ext: 'mp4' },
+          { mime: 'video/mp4', ext: 'mp4' },
+          { mime: 'video/webm;codecs=vp9,opus', ext: 'webm' },
+          { mime: 'video/webm', ext: 'webm' }
+        ];
+        let chosen = { mime: '', ext: 'webm' };
+        for (const c of mimeCandidates) {
+          if (MediaRecorder.isTypeSupported(c.mime)) {
+            chosen = c;
+            break;
+          }
         }
-      }
 
-      renderStatusText.textContent = `${chosen.ext.toUpperCase()}動画を生成中...`;
-      const recorder = chosen.mime
-        ? new MediaRecorder(combinedStream, { mimeType: chosen.mime })
-        : new MediaRecorder(combinedStream);
+        renderStatusText.textContent = `${chosen.ext.toUpperCase()}動画を生成中...`;
+        const recorder = chosen.mime
+          ? new MediaRecorder(combinedStream, { mimeType: chosen.mime })
+          : new MediaRecorder(combinedStream);
 
-      const chunks = [];
-      recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+        const chunks = [];
+        recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
 
-      const extraDur = state.viewMode === 'cinema'
-        ? ((state.titleCardEnabled ? state.titleCardDur : 0) + (state.endRollEnabled ? state.endRollDur : 0))
-        : 0;
-      const totalDur = state.lines.reduce((acc, l) => acc + l.duration, 0) + extraDur;
-      let elapsed = 0;
-      const progTimer = setInterval(() => {
-        elapsed += 0.1;
-        const pct = Math.min(99, Math.round((elapsed / Math.max(0.5, totalDur)) * 100));
-        renderProgressBar.style.width = `${pct}%`;
-        renderPercent.textContent = `${pct}%`;
-      }, 100);
+        const extraDur = state.viewMode === 'cinema'
+          ? ((state.titleCardEnabled ? state.titleCardDur : 0) + (state.endRollEnabled ? state.endRollDur : 0))
+          : 0;
+        const totalDur = state.lines.reduce((acc, l) => acc + l.duration, 0) + extraDur;
+        let elapsed = 0;
+        progTimer = setInterval(() => {
+          elapsed += 0.1;
+          const pct = Math.min(99, Math.round((elapsed / Math.max(0.5, totalDur)) * 100));
+          renderProgressBar.style.width = `${pct}%`;
+          renderPercent.textContent = `${pct}%`;
+        }, 100);
 
-      recorder.onstop = () => {
-        clearInterval(progTimer);
-        osc.stop();
-        if (state.tvVideoReady) { tvVideoEl.pause(); }
-        stopSceneAndBgmPlayback();
-        if (aCtx !== tvVideoAudioCtx && aCtx !== bgmAudioCtx) { try { aCtx.close(); } catch (e) {} }
-        state.isRendering = false;
-        state.isMouthOpen = false;
-        renderTabWarn.classList.add('hidden');
+        const stopPromise = new Promise((resolve, reject) => {
+          recorder.onstop = () => resolve();
+          recorder.onerror = (ev) => reject(ev?.error || new Error('MediaRecorder error'));
+        });
+
+        startBgmPlayback(aCtx, dest);
+        recorder.start(200);
+        if (state.viewMode === 'cinema' && state.titleCardEnabled && !playbackAbort) {
+          await playCinemaPhase('title', state.titleCardDur);
+        }
+        state.cinemaPhase = 'scene';
+        for (let i = 0; i < state.lines.length; i++) {
+          if (playbackAbort) break;
+          state.activeLineIndex = i;
+          renderTimeline();
+          await playSingleLine(state.lines[i], aCtx, dest);
+        }
+        if (state.viewMode === 'cinema' && state.endRollEnabled && !playbackAbort) {
+          if (sceneVideoEl) sceneVideoEl.pause();
+          await playCinemaPhase('endroll', state.endRollDur);
+        }
+        state.cinemaPhase = 'scene';
+        if (recorder.state !== 'inactive') recorder.stop();
+        await stopPromise;
+
         renderProgressBar.style.width = '100%';
         renderPercent.textContent = '100%';
         renderStatusText.textContent = `書き出し完了 (${chosen.ext.toUpperCase()})`;
 
         const blob = new Blob(chunks, { type: chosen.mime || `video/${chosen.ext}` });
+        if (lastExportedUrl) {
+          try { URL.revokeObjectURL(lastExportedUrl); } catch (e) {}
+        }
         const url = URL.createObjectURL(blob);
+        lastExportedUrl = url;
         const filename = state.viewMode === 'cinema' ? `tachiemon_v8_cinema.${chosen.ext}` : `tachiemon_v8_movie.${chosen.ext}`;
         state.lastExportedBlob = blob;
         state.lastExportedFilename = filename;
@@ -2880,26 +2959,24 @@ THE END</textarea>
           openDriveModal();
           uploadMp4ToGoogleDrive();
         }
-      };
-
-      startBgmPlayback(aCtx, dest);
-      recorder.start(200);
-      if (state.viewMode === 'cinema' && state.titleCardEnabled && !playbackAbort) {
-        await playCinemaPhase('title', state.titleCardDur);
+      } catch (err) {
+        console.error('MP4 render failed:', err);
+        renderStatusText.textContent = '書き出し中にエラーが発生しました';
+        showToast('⚠️ 動画書き出し中にエラーが発生しました');
+      } finally {
+        if (progTimer) clearInterval(progTimer);
+        if (osc) { try { osc.stop(); osc.disconnect(); } catch (e) {} }
+        if (dest) {
+          if (bgmGainNode) { try { bgmGainNode.disconnect(dest); } catch (e) {} }
+          if (tvVideoAudioSource) { try { tvVideoAudioSource.disconnect(dest); } catch (e) {} }
+        }
+        if (state.tvVideoReady) { tvVideoEl.pause(); }
+        stopSceneAndBgmPlayback();
+        state.cinemaPhase = 'scene';
+        state.isRendering = false;
+        state.isMouthOpen = false;
+        renderTabWarn.classList.add('hidden');
       }
-      state.cinemaPhase = 'scene';
-      for (let i = 0; i < state.lines.length; i++) {
-        if (playbackAbort) break;
-        state.activeLineIndex = i;
-        renderTimeline();
-        await playSingleLine(state.lines[i], aCtx, dest);
-      }
-      if (state.viewMode === 'cinema' && state.endRollEnabled && !playbackAbort) {
-        if (sceneVideoEl) sceneVideoEl.pause();
-        await playCinemaPhase('endroll', state.endRollDur);
-      }
-      state.cinemaPhase = 'scene';
-      recorder.stop();
     }
 
     // Feedback Modal / Akane Direct Mailto Logic
@@ -2909,8 +2986,8 @@ THE END</textarea>
       const bodyText = document.getElementById('fbBody').value.trim() || '（詳細未入力）';
       const includeEnv = document.getElementById('fbIncludeEnv').checked;
 
-      const subject = `【タチエモンv7 / ${cat}】${title}`;
-      let body = `あかね宛（タチエモンv7 自動修正・機能追加リクエスト）\n\n`;
+      const subject = `【タチエモンv8 / ${cat}】${title}`;
+      let body = `あかね宛（タチエモンv8 自動修正・機能追加リクエスト）\n\n`;
       body += `■ 種別: ${cat}\n`;
       body += `■ 概要: ${title}\n\n`;
       body += `■ 詳細・再現手順:\n${bodyText}\n`;
@@ -4051,12 +4128,14 @@ THE END</textarea>
       results.forEach((item) => {
         const card = document.createElement('div');
         card.className = 'p-2 rounded-lg bg-slate-900 border border-slate-800 flex flex-col gap-1.5';
+        const esc = (s) => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        const safeThumb = /^https?:\/\//i.test(item.thumb || '') ? esc(item.thumb) : '';
         card.innerHTML = `
           <div class="flex items-center gap-2">
-            ${item.thumb ? `<img src="${item.thumb}" class="w-16 h-10 object-cover rounded bg-slate-950 shrink-0" alt="" />` : `<div class="w-16 h-10 rounded bg-slate-950 flex items-center justify-center text-slate-500 shrink-0">🎞️</div>`}
+            ${safeThumb ? `<img src="${safeThumb}" class="w-16 h-10 object-cover rounded bg-slate-950 shrink-0" alt="" />` : `<div class="w-16 h-10 rounded bg-slate-950 flex items-center justify-center text-slate-500 shrink-0">🎞️</div>`}
             <div class="min-w-0 flex-1">
-              <div class="text-[11px] font-semibold text-white truncate">${item.title}</div>
-              <div class="text-[10px] text-slate-400">${item.source} ・ 約${item.duration}秒</div>
+              <div class="text-[11px] font-semibold text-white truncate">${esc(item.title)}</div>
+              <div class="text-[10px] text-slate-400">${esc(item.source)} ・ 約${Number(item.duration) || 0}秒</div>
             </div>
           </div>
           <div class="flex items-center gap-1.5">
@@ -4635,8 +4714,8 @@ THE END</textarea>
       setVal('txtEndRollCredits', state.endRollCredits);
       setVal('selStockProvider', state.stockProvider);
       setVal('rngBgmVolume', state.bgmVolume);
-      const bgmLbl = document.getElementById('bgmVolLabel');
-      if (bgmLbl) bgmLbl.textContent = `${Math.round((state.bgmVolume || 0.35) * 100)}%`;
+      const bgmLbl = document.getElementById('bgmVolumeLabel');
+      if (bgmLbl) bgmLbl.textContent = `${Math.round((typeof state.bgmVolume === 'number' ? state.bgmVolume : 0.35) * 100)}%`;
 
       // TV controls
       setVal('selTvFrame', state.tvFrame);
@@ -4789,7 +4868,7 @@ THE END</textarea>
 
     document.getElementById('btnResetAutoSave').addEventListener('click', () => {
       if (!confirm('自動保存された作業データを消去して、初期状態に戻しますか？')) return;
-      try { localStorage.removeItem(AUTOSAVE_KEY); } catch (e) {}
+      try { localStorage.removeItem(AUTOSAVE_KEY); localStorage.removeItem(AUTOSAVE_LEGACY_KEY); } catch (e) {}
       isRestoringAutoSave = true;
       window.location.reload();
     });

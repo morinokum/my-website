@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>チャンネル登録ブースター — スペース猫の辛口収益化ラボ</title>
+  <title>チャンネル登録ブースター v3 — スペース猫の辛口収益化ラボ＆勉強シアター</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
@@ -95,16 +95,16 @@
         <div>
           <div class="flex flex-wrap items-center gap-2">
             <h1 class="text-base font-black tracking-tight text-white sm:text-lg">チャンネル登録ブースター</h1>
-            <span class="rounded-md border border-sky-400/30 bg-sky-500/15 px-2 py-0.5 text-[10px] font-bold tracking-wider text-sky-300">RIKEN-OS v1.0</span>
+            <span class="rounded-md border border-sky-400/30 bg-sky-500/15 px-2 py-0.5 text-[10px] font-bold tracking-wider text-sky-300">RIKEN-OS v3.0</span>
           </div>
-          <p class="text-xs text-slate-400">トレンド自動サーチ × YouTube API連携 × スペース猫データ辛口批評</p>
+          <p class="text-xs text-slate-400">API不要のかんたんモード × オタク用API自動連携 × スペース猫の勉強シアター</p>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
         <span id="modeBadge" class="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-500/15 px-3 py-1 text-xs font-bold text-amber-300">
           <span class="h-2 w-2 rounded-full bg-amber-400"></span>
-          シミュレーター稼働中
+          かんたんモード（API不要）
         </span>
         <button id="btnSoundToggle" type="button" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-sky-400/60 hover:text-white" title="音声読み上げ・効果音切替">
           🔊 音声: ON
@@ -113,7 +113,7 @@
           🔄 API同期
         </button>
         <button id="btnOpenSettings" type="button" class="rounded-lg bg-gradient-to-r from-sky-500 to-indigo-500 px-3.5 py-1.5 text-xs font-bold text-white shadow-lg shadow-sky-500/20 transition hover:brightness-110">
-          ⚙️ API設定
+          ⚙️ 設定 / API連携
         </button>
       </div>
     </div>
@@ -122,6 +122,9 @@
     <div class="mx-auto flex max-w-7xl items-center gap-2 overflow-x-auto px-4 pb-2.5">
       <button type="button" data-tab="dashboard" class="tab-btn tab-btn-active whitespace-nowrap rounded-lg border border-slate-700/80 bg-slate-900/70 px-3.5 py-1.5 text-xs font-bold text-slate-300 transition hover:text-white">
         🐱 総合診断＆辛口批評
+      </button>
+      <button type="button" data-tab="study" class="tab-btn whitespace-nowrap rounded-lg border border-emerald-500/40 bg-emerald-950/35 px-3.5 py-1.5 text-xs font-bold text-emerald-200 transition hover:text-white">
+        📺 勉強シアター（課題動画）
       </button>
       <button type="button" data-tab="trends" class="tab-btn whitespace-nowrap rounded-lg border border-slate-700/80 bg-slate-900/70 px-3.5 py-1.5 text-xs font-bold text-slate-300 transition hover:text-white">
         🔥 トレンド自動サーチ
@@ -275,6 +278,11 @@
             </div>
           </div>
 
+          <div id="apiExtraStats" class="mt-3 hidden flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-500/25 bg-sky-950/25 px-3 py-2 text-xs text-sky-200">
+            <span>📡 API実測累計：<strong id="kpiTotalViews">--</strong> 回再生 ／ 公開動画 <strong id="kpiTotalVideos">--</strong> 本</span>
+            <span class="text-[11px] text-slate-400">※再生時間・CTR・AVDはYouTube Studioの数値を手動調整（自動保存済）</span>
+          </div>
+
           <!-- Quick Preset Bar -->
           <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-3">
             <span class="text-[11px] font-semibold text-slate-400">テスト用フェーズ切替（辛口ロジック変化を確認）：</span>
@@ -287,6 +295,28 @@
           </div>
         </section>
       </div>
+
+      <!-- Today's Study Pick (Dashboard Mini Card) -->
+      <section id="dashStudyCard" class="glass-panel rounded-2xl border-emerald-400/30 p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="rounded-full border border-emerald-400/40 bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-black text-emerald-300">📺 今日の特訓課題</span>
+            <h2 class="text-sm font-black text-white sm:text-base">スペース猫「四の五の言わず、この動画見て勉強するにゃ！」</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="dashStudyCountBadge" class="rounded-lg border border-sky-400/30 bg-sky-500/15 px-2.5 py-1 text-[11px] font-bold text-sky-200">累計勉強: 0本</span>
+            <button id="btnDashStudyShuffle" type="button" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs font-bold text-slate-200 transition hover:border-emerald-400 hover:text-white">
+              🔀 別の動画にする
+            </button>
+            <button id="btnDashGoStudyTab" type="button" class="rounded-lg border border-emerald-400/40 bg-emerald-500/15 px-2.5 py-1 text-xs font-bold text-emerald-200 transition hover:bg-emerald-500/30">
+              📺 勉強シアターを開く →
+            </button>
+          </div>
+        </div>
+        <div id="dashStudyBody" class="grid grid-cols-1 items-center gap-3 rounded-xl border border-slate-800 bg-slate-950/75 p-3.5 md:grid-cols-12">
+          <!-- populated by JS -->
+        </div>
+      </section>
 
       <!-- 3 Data-Backed Critiques + Action Plan -->
       <section class="glass-panel rounded-2xl p-4">
@@ -321,6 +351,94 @@
           </div>
         </section>
       </div>
+    </div>
+
+    <!-- ==================== TAB: STUDY THEATER ==================== -->
+    <div id="tab-study" class="tab-panel hidden space-y-5">
+      <section class="glass-panel rounded-2xl p-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-base font-black text-white">📺 スペース猫の勉強シアター（動画系チャンネル紹介）</h2>
+              <span id="studyModePill" class="rounded-full border border-emerald-400/40 bg-emerald-500/15 px-3 py-0.5 text-[11px] font-bold text-emerald-200">かんたんモード（API不要）稼働中</span>
+            </div>
+            <p class="mt-1 text-xs text-slate-400">
+              API設定なしでも厳選チャンネル＆弱点別YouTube検索ですぐ勉強OK！APIキーを入れれば最新・高再生の解説動画も自動発掘します。
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="studyProgressBadge" class="rounded-xl border border-sky-400/35 bg-sky-500/15 px-3 py-1.5 text-xs font-black text-sky-200">🏆 累計勉強：0本</span>
+            <button id="btnStudyShuffle" type="button" class="rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-bold text-slate-100 transition hover:border-emerald-400">
+              🔀 今日の課題を再抽選
+            </button>
+            <button id="btnStudyApiDiscover" type="button" class="rounded-xl bg-gradient-to-r from-emerald-500 to-sky-500 px-3.5 py-2 text-xs font-black text-white shadow-lg shadow-emerald-500/20 transition hover:brightness-110">
+              🔍 APIで最新解説を発掘（上級者）
+            </button>
+          </div>
+        </div>
+
+        <!-- Category Filter & Quick YouTube Search -->
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-3">
+          <div class="flex flex-wrap items-center gap-1.5" id="studyCategoryBtns">
+            <button type="button" data-study-cat="auto" class="study-cat-btn rounded-lg border border-emerald-400/60 bg-emerald-500/20 px-3 py-1.5 text-xs font-bold text-emerald-100">🎯 弱点に自動合わせ</button>
+            <button type="button" data-study-cat="all" class="study-cat-btn rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-bold text-slate-300 hover:text-white">すべて</button>
+            <button type="button" data-study-cat="ctr" class="study-cat-btn rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-bold text-slate-300 hover:text-white">🖼 サムネ・CTR</button>
+            <button type="button" data-study-cat="avd" class="study-cat-btn rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-bold text-slate-300 hover:text-white">🎬 維持率・台本</button>
+            <button type="button" data-study-cat="subs" class="study-cat-btn rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-bold text-slate-300 hover:text-white">🚀 登録者・伸ばし方</button>
+            <button type="button" data-study-cat="cadence" class="study-cat-btn rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-bold text-slate-300 hover:text-white">✂️ 編集・時短</button>
+            <button type="button" data-study-cat="custom" class="study-cat-btn rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-bold text-slate-300 hover:text-white">⭐ マイ教材</button>
+          </div>
+          <a id="btnStudyYoutubeSearch" href="https://www.youtube.com/results?search_query=YouTube+%E4%BC%B8%E3%81%B0%E3%81%97%E6%96%B9" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-lg border border-rose-400/40 bg-rose-500/15 px-3 py-1.5 text-xs font-bold text-rose-200 transition hover:bg-rose-500/30">
+            ▶ API不要：YouTubeで弱点テーマを今すぐ検索 ↗
+          </a>
+        </div>
+      </section>
+
+      <!-- Featured Today's Study Card -->
+      <section class="glass-panel rounded-2xl border-emerald-400/35 p-4">
+        <div class="mb-2 flex items-center justify-between gap-2">
+          <h3 class="text-sm font-black text-emerald-300">🐱 スペース猫のイチオシ課題（毎回ランダム＆弱点連動）</h3>
+          <span id="studyFeaturedReason" class="text-xs font-bold text-amber-300"></span>
+        </div>
+        <div id="studyFeaturedBox" class="rounded-xl border border-slate-800 bg-slate-950/80 p-4"></div>
+      </section>
+
+      <!-- API Discovered Videos (shown when API discover is used) -->
+      <section id="studyApiSection" class="glass-panel hidden rounded-2xl border-sky-400/35 p-4">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-black text-sky-300">🔍 YouTube API 自動発掘・最新解説動画</h3>
+          <span id="studyApiQueryBadge" class="rounded-full border border-sky-400/30 bg-sky-500/15 px-2.5 py-0.5 text-[11px] font-bold text-sky-200"></span>
+        </div>
+        <div id="studyApiGrid" class="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3"></div>
+      </section>
+
+      <!-- Curated & Custom Channels Grid -->
+      <section class="glass-panel rounded-2xl p-4">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-black text-white">📚 おすすめ動画系チャンネル・教材ライブラリ（API不要で即視聴OK）</h3>
+          <span class="text-xs text-slate-400">「見たにゃ！」で学習ログが貯まります</span>
+        </div>
+        <div id="studyLibraryGrid" class="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3"></div>
+      </section>
+
+      <!-- Add Custom Study Channel/Video -->
+      <section class="glass-panel rounded-2xl p-4">
+        <h3 class="text-sm font-black text-white">⭐ マイ教材を追加（推しのお手本チャンネル・参考動画を登録）</h3>
+        <p class="mt-1 text-xs text-slate-400">自分が参考にしたい動画制作チャンネルや勉強用動画URLを追加すると、スペース猫のシャッフル対象にも入ります（ブラウザに自動保存）。</p>
+        <div class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-12">
+          <input id="customStudyTitle" type="text" placeholder="タイトル / チャンネル名（例：〇〇の動画編集講座）" class="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-emerald-400 focus:outline-none sm:col-span-4" />
+          <input id="customStudyUrl" type="url" placeholder="https://www.youtube.com/..." class="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-emerald-400 focus:outline-none sm:col-span-4" />
+          <select id="customStudyCat" class="rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-2 text-xs font-bold text-white focus:border-emerald-400 focus:outline-none sm:col-span-2">
+            <option value="ctr">サムネ・CTR</option>
+            <option value="avd">維持率・台本</option>
+            <option value="subs">登録者・伸ばし方</option>
+            <option value="cadence">編集・時短</option>
+          </select>
+          <button id="btnAddCustomStudy" type="button" class="rounded-xl bg-emerald-600 px-3 py-2 text-xs font-black text-white transition hover:bg-emerald-500 sm:col-span-2">
+            ＋ 追加する
+          </button>
+        </div>
+      </section>
     </div>
 
     <!-- ==================== TAB 2: TREND AUTO SEARCH ==================== -->
@@ -459,6 +577,7 @@
               <button id="btnLogSnapshot" type="button" class="rounded-lg bg-emerald-500/25 border border-emerald-400/40 px-3 py-1.5 text-xs font-bold text-emerald-200 transition hover:bg-emerald-500/35">
                 ＋ 今日の数値を記録
               </button>
+              <button id="btnCalcGrowthFromSnaps" type="button" class="rounded-xl border border-sky-400/40 bg-sky-500/15 px-3 py-2 text-xs font-bold text-sky-200 transition hover:bg-sky-500/30">📐 履歴から月間純増を自動算出</button>
             </div>
             <p class="mt-1 text-xs text-slate-400">API同期時や手動調整後に記録すると、ブラウザに推移ログを保存できます。</p>
 
@@ -611,12 +730,24 @@
   <div id="settingsModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
     <div class="glass-panel w-full max-w-lg rounded-2xl p-5">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <h2 class="text-base font-black text-white">⚙️ YouTube Data API v3 連携設定</h2>
+        <h2 class="text-base font-black text-white">⚙️ チャンネル設定 ＆ API連携（2モード対応）</h2>
         <button id="btnCloseSettings" type="button" class="rounded-lg px-2 py-1 text-sm font-bold text-slate-400 hover:bg-slate-800 hover:text-white">✕</button>
       </div>
-      <div class="mt-4 space-y-3.5 text-xs">
+      <div class="mt-4 max-h-[70vh] space-y-3.5 overflow-y-auto pr-1 text-xs">
+        <div class="rounded-xl border border-emerald-400/30 bg-emerald-950/30 p-3">
+          <div class="font-black text-emerald-300">🟢 モード①：かんたんモード（API設定不要・すぐ使える）</div>
+          <p class="mt-1 text-[11px] leading-relaxed text-slate-300">
+            APIキーを入れなくても、手動数値（自動保存）・スペース猫辛口診断・勉強シアター（動画系チャンネル紹介）・企画採点はすべて使えます。下の「チャンネル名」と「得意テーマ」だけ変えればOK！
+          </p>
+          <div class="mt-2.5">
+            <label for="channelNameInput" class="mb-1 block font-bold text-slate-200">チャンネル名（API不要）</label>
+            <input id="channelNameInput" type="text" value="リ研工業" placeholder="例：リ研工業" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-emerald-400 focus:outline-none" />
+          </div>
+        </div>
+        <div class="rounded-xl border border-sky-400/25 bg-slate-950/50 p-3 space-y-3">
+          <div class="font-black text-sky-300">🔧 モード②：上級者・オタク向け フル自動連携（任意）</div>
         <div>
-          <label for="apiKeyInput" class="mb-1 block font-bold text-slate-200">YouTube Data API v3 キー</label>
+          <label for="apiKeyInput" class="mb-1 block font-bold text-slate-200">YouTube Data API v3 キー（任意）</label>
           <input id="apiKeyInput" type="password" placeholder="AIzaSy..." class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white focus:border-sky-400 focus:outline-none" />
           <p class="mt-1 text-[11px] text-slate-400">Google Cloud Console で無料発行したAPIキー。ブラウザ内からのみ送信され外部サーバーには保存されません。</p>
         </div>
@@ -629,8 +760,9 @@
           <label for="channelNicheInput" class="mb-1 block font-bold text-slate-200">チャンネルの得意テーマ（企画採点に使用）</label>
           <input id="channelNicheInput" type="text" value="個人開発ブラウザゲーム・独自アプリ・ずんだもん・スペース猫・京都・発明" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white focus:border-sky-400 focus:outline-none" />
         </div>
+        </div>
         <div class="border-t border-slate-800 pt-3">
-          <div class="mb-2 font-black text-purple-300">🤖 Meta Muse（Meta Model API）自動化オプション</div>
+          <div class="mb-2 font-black text-purple-300">🤖 Meta Muse（Meta Model API）自動化オプション（任意）</div>
           <div class="space-y-2.5">
             <div>
               <label for="museApiKeyInput" class="mb-1 block font-bold text-slate-200">Meta Model API キー（dev.meta.ai 発行）</label>
@@ -663,7 +795,7 @@
       </div>
       <div class="mt-5 flex flex-wrap justify-end gap-2">
         <button id="btnClearApi" type="button" class="rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-bold text-slate-300 hover:border-rose-400 hover:text-rose-200">設定クリア</button>
-        <button id="btnSaveAndSync" type="button" class="rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 px-4 py-2 text-xs font-bold text-white shadow-lg shadow-sky-500/20 hover:brightness-110">保存してAPI同期</button>
+        <button id="btnSaveAndSync" type="button" class="rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 px-4 py-2 text-xs font-bold text-white shadow-lg shadow-sky-500/20 hover:brightness-110">保存（APIがあれば同期）</button>
       </div>
     </div>
   </div>
@@ -757,6 +889,98 @@
         }
       ];
 
+      // Verified YouTube creator education & video production channels/videos (works 100% without API key)
+      const STUDY_SEARCH_QUERIES = {
+        ctr: { label: 'サムネ・タイトルCTR改善', q: 'YouTube サムネイル クリック率 上げ方 解説' },
+        avd: { label: '視聴維持率・冒頭フック改善', q: 'YouTube 視聴維持率 上げる 台本 冒頭' },
+        subs: { label: 'チャンネル登録者・伸ばし方', q: 'YouTube 登録者 1000人 伸ばし方 初心者' },
+        watch: { label: '総再生時間・長尺＆ショート戦略', q: 'YouTube 総再生時間 4000時間 攻略' },
+        cadence: { label: '動画編集・時短＆量産術', q: '動画編集 時短 初心者 チュートリアル' }
+      };
+
+      const CURATED_STUDY_LIBRARY = [
+        {
+          id: 'study-yt-creators-jp',
+          cat: 'subs',
+          type: '公式チャンネル',
+          title: 'YouTube クリエイター（公式日本語チャンネル）',
+          channel: 'YouTube クリエイター (@ytcreatorsjapan)',
+          url: 'https://www.youtube.com/@ytcreatorsjapan/videos',
+          catComment: 'まずは公式の一次情報を見ろにゃ！アルゴリズムや収益化・Shortsの新機能はここが一番確実やぞ！',
+          point: 'YouTube公式による伸ばし方・最新機能・ポリシー解説'
+        },
+        {
+          id: 'study-yt-creators-global',
+          cat: 'watch',
+          type: '公式チャンネル',
+          title: 'YouTube Creators（グローバル公式・日本語字幕対応）',
+          channel: 'YouTube Creators (@youtubecreators)',
+          url: 'https://www.youtube.com/channel/UCkRfArvrzheW2E7b6SVT7vQ?hl=ja',
+          catComment: '海外先行の新機能（Shortsシリーズやサムネテスト機能）をいち早く掴むならここを見るにゃ！',
+          point: '最新のShorts活用・Ask Studio・収益化アップデート'
+        },
+        {
+          id: 'study-taiga-ng',
+          cat: 'subs',
+          type: '実践チャンネル',
+          title: 'TAIGA YouTube Channel（YouTube伸ばし方・NG行動解説）',
+          channel: 'TAIGA YouTube Channel',
+          url: 'https://www.youtube.com/channel/UCW1z3ZPvI9C_a2XXvCZ9GwQ',
+          catComment: '我流で遠回りする前に、伸びないチャンネルがやりがちなNG行動をここでチェックするにゃ！',
+          point: '企画・構成・登録者を伸ばす実践ノウハウ'
+        },
+        {
+          id: 'study-hanako-school',
+          cat: 'subs',
+          type: '実践チャンネル',
+          title: 'YouTube伸ばし方の学校 | ハナコ',
+          channel: 'YouTube伸ばし方の学校 | ハナコ',
+          url: 'https://www.youtube.com/channel/UC7NCRVaKTF0Yr1aiC0B5jag',
+          catComment: '1桁再生から銀盾まで伸ばしたリアルな手順がまとまってるにゃ。初期チャンネルの壁突破に効くぞ！',
+          point: '登録者1,000人未満の初期チャンネル攻略・設定見直し'
+        },
+        {
+          id: 'study-eaval-sub',
+          cat: 'avd',
+          type: '解説動画',
+          title: '【有料級】チャンネル登録が増えない…←これの打開策教えます',
+          channel: 'YouTube集客チャンネル -株式会社EAVAL-',
+          url: 'https://www.youtube.com/watch?v=-1pjJes89TE',
+          catComment: '再生されても登録されない原因と、視聴維持率を上げる台本の型を勉強するにゃ！',
+          point: '再生→登録の転換率改善＆維持率を高める構成'
+        },
+        {
+          id: 'study-sasaken-thumb',
+          cat: 'ctr',
+          type: '解説動画',
+          title: '【ゆっくり】ささけん流！サムネイル制作の極意',
+          channel: 'ささけん / DOG Movie Studio',
+          url: 'https://www.youtube.com/watch?v=6QPkinVs0Jk',
+          catComment: 'デザインセンスがなくても再現できる配色・フォント・右下回避の鉄則を叩き込むにゃ！',
+          point: '解説・ゲーム系に刺さるサムネの配色とテンプレ化'
+        },
+        {
+          id: 'study-filmora-thumb',
+          cat: 'ctr',
+          type: '解説動画',
+          title: '完全無料！YouTubeサムネイル“超”基本の作り方 作成から設定まで完全攻略',
+          channel: 'Wondershare Filmora 公式',
+          url: 'https://www.youtube.com/watch?v=L3jzl9C6Hnw',
+          catComment: 'CTR 5%未満ならサムネの基本構成とABテスト（3枚比較）を今すぐ復習するにゃ！',
+          point: '無料ツールでのサムネ作成〜3パターン比較テスト'
+        },
+        {
+          id: 'study-kurieru-edit',
+          cat: 'cadence',
+          type: '編集チャンネル',
+          title: 'クリエル - 動画編集教室（基本操作・時短チュートリアル）',
+          channel: 'クリエル - 動画編集教室',
+          url: 'https://www.youtube.com/channel/UCJSTe8WncBmdrizurignPkA',
+          catComment: '投稿本数が足りないのは編集に時間かけすぎにゃ！基本操作と時短テクで量産ペースを作るにゃ！',
+          point: 'カット・テロップ・音調整の編集ワークフロー効率化'
+        }
+      ];
+
       const STORAGE_KEY = 'riken_sub_booster_v1';
 
       const state = {
@@ -789,7 +1013,12 @@
           { date: '2026-10-01', subs: 250, hours: 820, cleared: false },
           { date: '2026-11-01', subs: 295, hours: 980, cleared: false },
           { date: '2026-12-02', subs: 340, hours: 1150, cleared: false }
-        ]
+        ],
+        studyCategory: 'auto',
+        studyPickId: '',
+        studyCompletedIds: [],
+        customStudyList: [],
+        studyApiVideos: []
       };
 
       let museAutoTimer = null;
@@ -799,7 +1028,16 @@
       let lipSyncTimer = null;
       let audioCtx = null;
 
-      // Safe localStorage helpers
+      // Local timezone YYYY-MM-DD helper (fixes UTC off-by-one before 9:00 JST)
+      function getLocalDateYMD(d) {
+        const dt = d || new Date();
+        const y = dt.getFullYear();
+        const m = String(dt.getMonth() + 1).padStart(2, '0');
+        const day = String(dt.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      // Safe localStorage helpers (v3: persists all manual metrics & study logs too)
       function loadSaved() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
@@ -807,12 +1045,27 @@
           const saved = JSON.parse(raw);
           if (typeof saved.apiKey === 'string') state.apiKey = saved.apiKey;
           if (typeof saved.channelId === 'string' && saved.channelId.trim()) state.channelId = saved.channelId.trim();
+          if (typeof saved.channelName === 'string' && saved.channelName.trim()) state.channelName = saved.channelName.trim();
+          if (typeof saved.channelHandle === 'string' && saved.channelHandle.trim()) state.channelHandle = saved.channelHandle.trim();
           if (typeof saved.channelNiche === 'string' && saved.channelNiche.trim()) state.channelNiche = saved.channelNiche.trim();
+          if (typeof saved.strictness === 'string') state.strictness = saved.strictness;
+          if (typeof saved.soundOn === 'boolean') state.soundOn = saved.soundOn;
+          if (Number.isFinite(Number(saved.subs))) state.subs = Number(saved.subs);
+          if (Number.isFinite(Number(saved.hours))) state.hours = Number(saved.hours);
+          if (Number.isFinite(Number(saved.shortsViews))) state.shortsViews = Number(saved.shortsViews);
+          if (Number.isFinite(Number(saved.monthlyGrowth))) state.monthlyGrowth = Number(saved.monthlyGrowth);
+          if (Number.isFinite(Number(saved.uploads90))) state.uploads90 = Number(saved.uploads90);
+          if (Number.isFinite(Number(saved.ctr))) state.ctr = Number(saved.ctr);
+          if (Number.isFinite(Number(saved.avd))) state.avd = Number(saved.avd);
+          if (Number.isFinite(Number(saved.totalViews))) state.totalViews = Number(saved.totalViews);
+          if (Number.isFinite(Number(saved.totalVideos))) state.totalVideos = Number(saved.totalVideos);
           if (typeof saved.museApiKey === 'string') state.museApiKey = saved.museApiKey;
           if (typeof saved.museBaseUrl === 'string' && saved.museBaseUrl.trim()) state.museBaseUrl = saved.museBaseUrl.trim();
           if (typeof saved.museModel === 'string' && saved.museModel.trim()) state.museModel = saved.museModel.trim();
           if (typeof saved.museEffort === 'string' && saved.museEffort.trim()) state.museEffort = saved.museEffort.trim();
           if (Array.isArray(saved.snapshots) && saved.snapshots.length) state.snapshots = saved.snapshots;
+          if (Array.isArray(saved.studyCompletedIds)) state.studyCompletedIds = saved.studyCompletedIds;
+          if (Array.isArray(saved.customStudyList)) state.customStudyList = saved.customStudyList;
         } catch (e) {
           // ignore storage restrictions
         }
@@ -823,12 +1076,27 @@
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             apiKey: state.apiKey,
             channelId: state.channelId,
+            channelName: state.channelName,
+            channelHandle: state.channelHandle,
             channelNiche: state.channelNiche,
+            strictness: state.strictness,
+            soundOn: state.soundOn,
+            subs: state.subs,
+            hours: state.hours,
+            shortsViews: state.shortsViews,
+            monthlyGrowth: state.monthlyGrowth,
+            uploads90: state.uploads90,
+            ctr: state.ctr,
+            avd: state.avd,
+            totalViews: state.totalViews,
+            totalVideos: state.totalVideos,
             museApiKey: state.museApiKey,
             museBaseUrl: state.museBaseUrl,
             museModel: state.museModel,
             museEffort: state.museEffort,
-            snapshots: state.snapshots
+            snapshots: state.snapshots,
+            studyCompletedIds: state.studyCompletedIds,
+            customStudyList: state.customStudyList
           }));
         } catch (e) {
           // ignore storage restrictions
@@ -945,7 +1213,9 @@
 
         const monthsTo1000 = subsGap === 0 ? 0 : (monthlyGrowth > 0 ? subsGap / monthlyGrowth : Infinity);
         const daysTo1000 = Number.isFinite(monthsTo1000) ? Math.ceil(monthsTo1000 * 30.4) : Infinity;
-        const willBeat2027 = tier2Cleared2026 || (daysTo1000 <= daysTo2027 && hoursGap <= (daysTo2027 * 45));
+        const estDailyHours = Math.max(0.5, hours / 365);
+        const daysTo4000h = hoursGap === 0 ? 0 : Math.ceil(hoursGap / estDailyHours);
+        const willBeat2027 = tier2Cleared2026 || (daysTo1000 <= daysTo2027 && daysTo4000h <= daysTo2027);
 
         // 6 radar scores (0-100)
         const radarScores = {
@@ -1133,7 +1403,13 @@
           target1000.push(1000);
         }
 
-        if (growthChart) growthChart.destroy();
+        if (growthChart) {
+          growthChart.data.labels = labels;
+          growthChart.data.datasets[0].data = currentSeries;
+          growthChart.data.datasets[1].data = boostedSeries;
+          growthChart.data.datasets[2].data = target1000;
+          growthChart.update('none');
+        } else {
         growthChart = new Chart(growthCtx, {
           type: 'line',
           data: {
@@ -1181,7 +1457,22 @@
           }
         });
 
-        if (radarChart) radarChart.destroy();
+        }
+
+        if (radarChart) {
+          radarChart.data.datasets[0].label = state.channelName;
+          radarChart.data.datasets[0].data = [
+            m.radarScores.subs,
+            m.radarScores.watch,
+            m.radarScores.cadence,
+            m.radarScores.ctr,
+            m.radarScores.avd,
+            m.radarScores.momentum
+          ];
+          radarChart.data.datasets[0].borderColor = m.tier2Cleared2026 ? '#10b981' : '#f43f5e';
+          radarChart.data.datasets[0].backgroundColor = m.tier2Cleared2026 ? 'rgba(16,185,129,0.22)' : 'rgba(244,63,94,0.22)';
+          radarChart.update('none');
+        } else {
         radarChart = new Chart(radarCtx, {
           type: 'radar',
           data: {
@@ -1218,6 +1509,7 @@
             }
           }
         });
+        }
       }
 
       function renderSnapshots() {
@@ -1262,8 +1554,11 @@
                 🐱 <strong>猫メモ：</strong>${escapeHtml(item.hookTip || '冒頭3秒の引きとタイトルの数字が効いてるにゃ。')}
               </p>
             </div>
-            <div class="mt-3 flex items-center justify-between gap-2 border-t border-slate-800 pt-2.5">
-              <span class="text-[11px] text-slate-400">👍 ${formatCompactJa(item.likes)}</span>
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-2.5">
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] text-slate-400">👍 ${formatCompactJa(item.likes)}</span>
+                ${item.id && !String(item.id).startsWith('demo-') ? `<a href="https://www.youtube.com/watch?v=${encodeURIComponent(item.id)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-sky-300 underline hover:text-sky-200">▶ 動画を見る ↗</a>` : ''}
+              </div>
               <button type="button" data-use-trend="${idx}" class="use-trend-btn rounded-lg border border-rose-400/40 bg-rose-500/20 px-3 py-1 text-xs font-bold text-rose-200 transition hover:bg-rose-500/35">
                 このトレンドで企画採点 →
               </button>
@@ -1393,12 +1688,28 @@
         const modeBadge = document.getElementById('modeBadge');
         if (modeBadge) {
           modeBadge.innerHTML = state.isLiveApi
-            ? '<span class="h-2 w-2 rounded-full bg-emerald-400"></span>YouTube API 連携中'
-            : '<span class="h-2 w-2 rounded-full bg-amber-400"></span>シミュレーター稼働中';
+            ? '<span class="h-2 w-2 rounded-full bg-emerald-400"></span>⚡ API自動連携中'
+            : '<span class="h-2 w-2 rounded-full bg-sky-400"></span>🟢 かんたんモード（API不要）';
           modeBadge.className = state.isLiveApi
             ? 'inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-300'
-            : 'inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-500/15 px-3 py-1 text-xs font-bold text-amber-300';
+            : 'inline-flex items-center gap-1.5 rounded-full border border-sky-400/40 bg-sky-500/15 px-3 py-1 text-xs font-bold text-sky-200';
         }
+        const apiExtra = document.getElementById('apiExtraStats');
+        if (apiExtra) {
+          if (state.isLiveApi) {
+            apiExtra.classList.remove('hidden');
+            apiExtra.classList.add('flex');
+            const tv = document.getElementById('kpiTotalViews');
+            const tvid = document.getElementById('kpiTotalVideos');
+            if (tv) tv.textContent = formatNum(state.totalViews);
+            if (tvid) tvid.textContent = formatNum(state.totalVideos);
+          } else {
+            apiExtra.classList.add('hidden');
+            apiExtra.classList.remove('flex');
+          }
+        }
+        const sndBtn = document.getElementById('btnSoundToggle');
+        if (sndBtn) sndBtn.textContent = state.soundOn ? '🔊 音声: ON' : '🔇 音声: OFF';
 
         // Deadline banner
         const daysEl = document.getElementById('daysTo2027');
@@ -1509,6 +1820,7 @@
         syncInputsFromState();
         renderCharts(m);
         renderSnapshots();
+        renderStudyUI(m);
       }
 
       // YouTube Data API v3 Live Sync
@@ -1546,7 +1858,7 @@
           // Fetch recent uploads to estimate 90-day upload count & recent view momentum
           const uploadsId = ch.contentDetails && ch.contentDetails.relatedPlaylists && ch.contentDetails.relatedPlaylists.uploads;
           if (uploadsId) {
-            const plUrl = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,contentDetails&playlistId=${encodeURIComponent(uploadsId)}&maxResults=12&key=${encodeURIComponent(state.apiKey)}`;
+            const plUrl = `https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,contentDetails&playlistId=${encodeURIComponent(uploadsId)}&maxResults=50&key=${encodeURIComponent(state.apiKey)}`;
             const plRes = await fetch(plUrl);
             if (plRes.ok) {
               const plData = await plRes.json();
@@ -1557,6 +1869,7 @@
             }
           }
 
+          saveState();
           renderAll(true);
           showToast(`✅ ${state.channelName}（登録者 ${formatNum(state.subs)}人）をAPI同期したにゃ！`, false);
         } catch (err) {
@@ -1636,6 +1949,8 @@
       }
 
       function openSettingsModal() {
+        const cn = document.getElementById('channelNameInput');
+        if (cn) cn.value = state.channelName;
         document.getElementById('apiKeyInput').value = state.apiKey;
         document.getElementById('channelIdInput').value = state.channelId;
         document.getElementById('channelNicheInput').value = state.channelNiche;
@@ -1671,6 +1986,7 @@
         document.querySelectorAll('.strict-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             state.strictness = btn.getAttribute('data-strict');
+            saveState();
             renderAll(true);
           });
         });
@@ -1688,6 +2004,7 @@
             if (!p) return;
             Object.assign(state, p);
             state.isLiveApi = false;
+            saveState();
             renderAll(true);
           });
         });
@@ -1695,6 +2012,7 @@
         // Sound toggle
         document.getElementById('btnSoundToggle').addEventListener('click', () => {
           state.soundOn = !state.soundOn;
+          saveState();
           if (!state.soundOn && 'speechSynthesis' in window) window.speechSynthesis.cancel();
           document.getElementById('btnSoundToggle').textContent = state.soundOn ? '🔊 音声: ON' : '🔇 音声: OFF';
         });
@@ -1722,6 +2040,8 @@
           showToast('YouTube / Muse のAPIキーをクリアしたにゃ', false);
         });
         document.getElementById('btnSaveAndSync').addEventListener('click', () => {
+          const cn = document.getElementById('channelNameInput');
+          if (cn && cn.value.trim()) state.channelName = cn.value.trim();
           state.apiKey = document.getElementById('apiKeyInput').value.trim();
           state.channelId = document.getElementById('channelIdInput').value.trim() || 'UCOpV0GUOu9EdI2zvomlNgQg';
           state.channelNiche = document.getElementById('channelNicheInput').value.trim() || state.channelNiche;
@@ -1761,6 +2081,7 @@
           if (!el) return;
           el.addEventListener('input', () => {
             state[key] = Number(el.value);
+            saveState();
             renderAll(false);
           });
         });
@@ -1768,7 +2089,7 @@
         // Snapshot logger
         document.getElementById('btnLogSnapshot').addEventListener('click', () => {
           const m = evaluateMetrics();
-          const today = new Date().toISOString().slice(0, 10);
+          const today = getLocalDateYMD();
           const idx = state.snapshots.findIndex((s) => s.date === today);
           const entry = { date: today, subs: m.subs, hours: m.hours, cleared: m.tier2Cleared2026 };
           if (idx >= 0) state.snapshots[idx] = entry;
@@ -2026,7 +2347,8 @@ def http_json(url, method="GET", headers=None, payload=None):
         return json.loads(resp.read().decode("utf-8"))
 
 def fetch_channel_stats():
-    url = f"https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&id={urllib.parse.quote(CHANNEL_ID)}&key={urllib.parse.quote(YT_API_KEY)}"
+    param = f"forHandle={urllib.parse.quote(CHANNEL_ID)}" if CHANNEL_ID.startswith("@") else f"id={urllib.parse.quote(CHANNEL_ID)}"
+    url = f"https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&{param}&key={urllib.parse.quote(YT_API_KEY)}"
     d = http_json(url)
     ch = d["items"][0]
     return {
@@ -2102,9 +2424,373 @@ if __name__ == "__main__":
         document.getElementById('btnDownloadMuseBot').addEventListener('click', downloadMuseBotScript);
       }
 
+      // ==================== STUDY THEATER (この動画見て勉強するにゃ！) ====================
+      function getAllStudyItems() {
+        return CURATED_STUDY_LIBRARY.concat(state.customStudyList || []);
+      }
+
+      function getStudyCategoryLabel(cat) {
+        const map = {
+          ctr: 'サムネ・CTR',
+          avd: '維持率・台本',
+          subs: '登録者・伸ばし方',
+          watch: '総再生時間・戦略',
+          cadence: '編集・時短'
+        };
+        return map[cat] || '動画制作全般';
+      }
+
+      function pickStudyItem(m, forceShuffle) {
+        const all = getAllStudyItems();
+        if (!all.length) return null;
+        const targetCat = state.studyCategory === 'auto'
+          ? (m.bottleneck && m.bottleneck.key ? m.bottleneck.key : 'subs')
+          : state.studyCategory;
+
+        let pool = all;
+        if (targetCat === 'custom') {
+          pool = (state.customStudyList || []).length ? state.customStudyList : all;
+        } else if (targetCat !== 'all') {
+          const matched = all.filter((it) => it.cat === targetCat);
+          if (matched.length) pool = matched;
+        }
+
+        if (!forceShuffle && state.studyPickId) {
+          const existing = pool.find((it) => it.id === state.studyPickId);
+          if (existing) return existing;
+        }
+
+        // Prefer uncompleted items when shuffling
+        const uncompleted = pool.filter((it) => !state.studyCompletedIds.includes(it.id) && it.id !== state.studyPickId);
+        const candidates = uncompleted.length ? uncompleted : pool.filter((it) => it.id !== state.studyPickId);
+        const finalPool = candidates.length ? candidates : pool;
+        const chosen = finalPool[Math.floor(Math.random() * finalPool.length)];
+        state.studyPickId = chosen ? chosen.id : '';
+        return chosen;
+      }
+
+      function toggleStudyCompleted(id) {
+        if (!id) return;
+        const idx = state.studyCompletedIds.indexOf(id);
+        if (idx >= 0) {
+          state.studyCompletedIds.splice(idx, 1);
+          saveState();
+          renderStudyUI(evaluateMetrics());
+          showToast('勉強チェックを外したにゃ', false);
+        } else {
+          state.studyCompletedIds.push(id);
+          saveState();
+          renderStudyUI(evaluateMetrics());
+          const line = `よし、これで累計${state.studyCompletedIds.length}本目の勉強完了にゃ！インプットだけで終わらせず、次の動画で1個試すんやぞ！`;
+          animateCatSpeech('smile', true, line);
+          showToast(`🎓 勉強したにゃ！（累計 ${state.studyCompletedIds.length}本）`, false);
+        }
+      }
+
+      function renderStudyUI(m) {
+        const metrics = m || evaluateMetrics();
+        const completedCount = state.studyCompletedIds.length;
+        const dashBadge = document.getElementById('dashStudyCountBadge');
+        const tabBadge = document.getElementById('studyProgressBadge');
+        const modePill = document.getElementById('studyModePill');
+        if (dashBadge) dashBadge.textContent = `累計勉強: ${completedCount}本`;
+        if (tabBadge) tabBadge.textContent = `🏆 累計勉強：${completedCount}本`;
+        if (modePill) {
+          modePill.textContent = state.apiKey
+            ? '⚡ API自動発掘＋かんたん教材（両方OK）'
+            : '🟢 かんたんモード（API不要）稼働中';
+        }
+
+        // Update YouTube direct search link based on active category / bottleneck
+        const activeCat = state.studyCategory === 'auto' ? (metrics.bottleneck.key || 'subs') : state.studyCategory;
+        const sq = STUDY_SEARCH_QUERIES[activeCat] || STUDY_SEARCH_QUERIES.subs;
+        const ytSearchBtn = document.getElementById('btnStudyYoutubeSearch');
+        if (ytSearchBtn) {
+          ytSearchBtn.href = `https://www.youtube.com/results?search_query=${encodeURIComponent(sq.q)}`;
+          ytSearchBtn.textContent = `▶ API不要：YouTubeで「${sq.label}」を今すぐ検索 ↗`;
+        }
+
+        // Highlight category buttons
+        document.querySelectorAll('.study-cat-btn').forEach((btn) => {
+          const isAct = btn.getAttribute('data-study-cat') === state.studyCategory;
+          btn.className = 'study-cat-btn rounded-lg border px-3 py-1.5 text-xs font-bold transition ' +
+            (isAct
+              ? 'border-emerald-400/60 bg-emerald-500/20 text-emerald-100'
+              : 'border-slate-700 bg-slate-900 text-slate-300 hover:text-white');
+        });
+
+        const pick = pickStudyItem(metrics, false);
+        const isDone = pick && state.studyCompletedIds.includes(pick.id);
+
+        // 1. Dashboard mini card
+        const dashBody = document.getElementById('dashStudyBody');
+        if (dashBody && pick) {
+          dashBody.innerHTML = `
+            <div class="md:col-span-8 space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="rounded-md bg-emerald-500/20 px-2 py-0.5 text-[10px] font-black text-emerald-300">${escapeHtml(pick.type || 'おすすめ')}</span>
+                <span class="rounded-md bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-300">弱点連動：${escapeHtml(getStudyCategoryLabel(pick.cat))}</span>
+                ${isDone ? '<span class="rounded-md bg-sky-500/20 px-2 py-0.5 text-[10px] font-bold text-sky-300">✅ 視聴済</span>' : ''}
+              </div>
+              <div class="text-sm font-black text-white">${escapeHtml(pick.title)}</div>
+              <div class="text-xs text-slate-400">${escapeHtml(pick.channel || '')}</div>
+              <p class="text-xs leading-relaxed text-emerald-200/90">🐱「${escapeHtml(pick.catComment || 'この動画を見て勉強するにゃ！')}」</p>
+            </div>
+            <div class="flex flex-wrap gap-2 md:col-span-4 md:justify-end">
+              <a href="${escapeHtml(pick.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 px-3.5 py-2 text-xs font-black text-white shadow-lg shadow-rose-500/20 transition hover:brightness-110">
+                ▶ YouTubeで勉強する ↗
+              </a>
+              <button type="button" data-study-done="${escapeHtml(pick.id)}" class="study-done-btn rounded-xl border px-3 py-2 text-xs font-bold transition ${isDone ? 'border-sky-400/50 bg-sky-500/20 text-sky-200' : 'border-emerald-400/50 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/30'}">
+                ${isDone ? '✅ 勉強済' : '🎓 見たにゃ！'}
+              </button>
+            </div>
+          `;
+        }
+
+        // 2. Study Tab Featured Box
+        const featReason = document.getElementById('studyFeaturedReason');
+        if (featReason) {
+          featReason.textContent = state.studyCategory === 'auto'
+            ? `あなたの最大弱点「${metrics.bottleneck.label}」に合わせて選出`
+            : `選択カテゴリ：${state.studyCategory === 'all' ? '全ジャンル' : (state.studyCategory === 'custom' ? 'マイ教材' : getStudyCategoryLabel(state.studyCategory))}`;
+        }
+        const featBox = document.getElementById('studyFeaturedBox');
+        if (featBox && pick) {
+          featBox.innerHTML = `
+            <div class="flex flex-col justify-between gap-3 md:flex-row md:items-center">
+              <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="rounded-md bg-emerald-500/25 px-2 py-0.5 text-[11px] font-black text-emerald-200">${escapeHtml(pick.type || 'おすすめ')}</span>
+                  <span class="rounded-md bg-slate-800 px-2 py-0.5 text-[11px] font-bold text-amber-300">${escapeHtml(getStudyCategoryLabel(pick.cat))}</span>
+                </div>
+                <h4 class="text-base font-black text-white">${escapeHtml(pick.title)}</h4>
+                <p class="text-xs text-slate-400">${escapeHtml(pick.channel || '')} ／ ${escapeHtml(pick.point || '')}</p>
+                <p class="rounded-lg border border-emerald-500/25 bg-emerald-950/30 p-2.5 text-xs font-bold text-emerald-200">
+                  🐱 スペース猫：「${escapeHtml(pick.catComment || 'まずはこれを見て勉強するにゃ！')}」
+                </p>
+              </div>
+              <div class="flex shrink-0 flex-wrap gap-2 md:flex-col">
+                <a href="${escapeHtml(pick.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 px-4 py-2.5 text-xs font-black text-white shadow-lg transition hover:brightness-110">
+                  ▶ YouTubeで今すぐ見る ↗
+                </a>
+                <button type="button" data-study-done="${escapeHtml(pick.id)}" class="study-done-btn rounded-xl border px-4 py-2 text-xs font-bold transition ${isDone ? 'border-sky-400/50 bg-sky-500/20 text-sky-200' : 'border-emerald-400/50 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/30'}">
+                  ${isDone ? '✅ 勉強完了済（取消）' : '🎓 勉強したにゃ！'}
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        // 3. Study Library Grid
+        const grid = document.getElementById('studyLibraryGrid');
+        if (grid) {
+          const all = getAllStudyItems();
+          const filtered = (state.studyCategory === 'all' || state.studyCategory === 'auto')
+            ? all
+            : (state.studyCategory === 'custom'
+              ? (state.customStudyList || [])
+              : all.filter((it) => it.cat === state.studyCategory));
+
+          if (!filtered.length) {
+            grid.innerHTML = '<div class="col-span-full rounded-xl border border-slate-800 bg-slate-950/60 p-4 text-center text-xs text-slate-400">まだマイ教材がありません。下のフォームから推しの動画系チャンネルを追加してみてにゃ！</div>';
+          } else {
+            grid.innerHTML = filtered.map((item) => {
+              const done = state.studyCompletedIds.includes(item.id);
+              const isCustom = String(item.id).startsWith('custom-');
+              return `
+                <article class="flex flex-col justify-between rounded-xl border ${done ? 'border-sky-500/35 bg-sky-950/15' : 'border-slate-800 bg-slate-950/75'} p-3.5">
+                  <div>
+                    <div class="mb-2 flex items-center justify-between gap-2">
+                      <span class="rounded-md bg-emerald-500/20 px-2 py-0.5 text-[10px] font-black text-emerald-300">${escapeHtml(item.type || '教材')}</span>
+                      <span class="text-[10px] font-bold text-amber-300">${escapeHtml(getStudyCategoryLabel(item.cat))}</span>
+                    </div>
+                    <h4 class="text-sm font-black leading-snug text-white">${escapeHtml(item.title)}</h4>
+                    <p class="mt-1 text-[11px] text-slate-400">${escapeHtml(item.channel || '')}</p>
+                    <p class="mt-2 text-xs leading-relaxed text-slate-300">🐱 ${escapeHtml(item.catComment || item.point || '見て勉強するにゃ！')}</p>
+                  </div>
+                  <div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-2.5">
+                    <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-rose-500/20 px-2.5 py-1 text-xs font-bold text-rose-200 transition hover:bg-rose-500/35">
+                      ▶ 開く ↗
+                    </a>
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" data-study-done="${escapeHtml(item.id)}" class="study-done-btn rounded-lg border px-2.5 py-1 text-[11px] font-bold transition ${done ? 'border-sky-400/50 bg-sky-500/20 text-sky-200' : 'border-slate-700 bg-slate-900 text-slate-300 hover:border-emerald-400'}">
+                        ${done ? '✅ 済' : '見たにゃ'}
+                      </button>
+                      ${isCustom ? `<button type="button" data-study-del="${escapeHtml(item.id)}" class="study-del-btn rounded-lg border border-rose-500/30 bg-rose-950/40 px-2 py-1 text-[11px] font-bold text-rose-300 hover:bg-rose-500/30">削除</button>` : ''}
+                    </div>
+                  </div>
+                </article>
+              `;
+            }).join('');
+          }
+        }
+
+        // Bind done & delete buttons dynamically
+        document.querySelectorAll('.study-done-btn').forEach((btn) => {
+          btn.onclick = () => toggleStudyCompleted(btn.getAttribute('data-study-done'));
+        });
+        document.querySelectorAll('.study-del-btn').forEach((btn) => {
+          btn.onclick = () => {
+            const id = btn.getAttribute('data-study-del');
+            state.customStudyList = (state.customStudyList || []).filter((it) => it.id !== id);
+            saveState();
+            renderStudyUI(evaluateMetrics());
+            showToast('マイ教材を削除したにゃ', false);
+          };
+        });
+      }
+
+      async function discoverStudyVideosViaApi() {
+        if (!state.apiKey) {
+          showToast('APIキー未設定にゃ！かんたん教材やYouTube検索ボタンはそのままで使えるよ（API連携は設定から）', true);
+          return;
+        }
+        const m = evaluateMetrics();
+        const activeCat = state.studyCategory === 'auto' ? (m.bottleneck.key || 'subs') : (state.studyCategory === 'all' || state.studyCategory === 'custom' ? 'subs' : state.studyCategory);
+        const sq = STUDY_SEARCH_QUERIES[activeCat] || STUDY_SEARCH_QUERIES.subs;
+
+        showToast(`🔍 APIで「${sq.label}」の最新解説動画を発掘中にゃ...`, false);
+        try {
+          const since = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000).toISOString();
+          const sUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&order=viewCount&regionCode=JP&relevanceLanguage=ja&publishedAfter=${encodeURIComponent(since)}&q=${encodeURIComponent(sq.q)}&maxResults=6&key=${encodeURIComponent(state.apiKey)}`;
+          const sRes = await fetch(sUrl);
+          if (!sRes.ok) throw new Error(`HTTP ${sRes.status}`);
+          const sData = await sRes.json();
+          const ids = (sData.items || []).map((it) => it.id && it.id.videoId).filter(Boolean);
+          if (!ids.length) throw new Error('解説動画が見つかりませんでした');
+
+          const vUrl = `https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics&id=${encodeURIComponent(ids.join(','))}&key=${encodeURIComponent(state.apiKey)}`;
+          const vRes = await fetch(vUrl);
+          const vData = await vRes.json();
+          state.studyApiVideos = (vData.items || []).map((v) => ({
+            id: v.id,
+            title: v.snippet.title,
+            channel: v.snippet.channelTitle,
+            thumb: (v.snippet.thumbnails && (v.snippet.thumbnails.medium || v.snippet.thumbnails.default) && (v.snippet.thumbnails.medium || v.snippet.thumbnails.default).url) || '',
+            views: Number(v.statistics.viewCount || 0),
+            likes: Number(v.statistics.likeCount || 0),
+            url: `https://www.youtube.com/watch?v=${v.id}`
+          }));
+
+          const sec = document.getElementById('studyApiSection');
+          const badge = document.getElementById('studyApiQueryBadge');
+          const grid = document.getElementById('studyApiGrid');
+          if (sec) sec.classList.remove('hidden');
+          if (badge) badge.textContent = `検索テーマ：${sq.q}`;
+          if (grid) {
+            grid.innerHTML = state.studyApiVideos.map((v) => `
+              <article class="flex flex-col justify-between overflow-hidden rounded-xl border border-sky-500/30 bg-slate-950/80">
+                ${v.thumb ? `<img src="${escapeHtml(v.thumb)}" alt="" class="h-36 w-full object-cover" loading="lazy" />` : ''}
+                <div class="flex flex-1 flex-col justify-between p-3">
+                  <div>
+                    <h4 class="line-clamp-2 text-xs font-black text-white">${escapeHtml(v.title)}</h4>
+                    <p class="mt-1 text-[11px] text-slate-400">${escapeHtml(v.channel)}</p>
+                  </div>
+                  <div class="mt-2.5 flex items-center justify-between gap-2 border-t border-slate-800 pt-2">
+                    <span class="text-[11px] font-bold text-amber-300">👁️ ${formatCompactJa(v.views)}回</span>
+                    <a href="${escapeHtml(v.url)}" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-sky-500/20 px-2.5 py-1 text-xs font-bold text-sky-200 hover:bg-sky-500/35">
+                      ▶ 見て勉強する ↗
+                    </a>
+                  </div>
+                </div>
+              </article>
+            `).join('');
+          }
+          showToast(`📺 弱点に合う最新解説動画 ${state.studyApiVideos.length}本を発掘したにゃ！`, false);
+        } catch (err) {
+          showToast(`API発掘エラー：${err.message}`, true);
+        }
+      }
+
+      function bindStudyEvents() {
+        const shuffleFn = () => {
+          const m = evaluateMetrics();
+          const pick = pickStudyItem(m, true);
+          renderStudyUI(m);
+          if (pick) {
+            animateCatSpeech('angry', true, `次は「${pick.title}」を見て勉強するにゃ！`);
+          }
+        };
+        const btnDashShuffle = document.getElementById('btnDashStudyShuffle');
+        if (btnDashShuffle) btnDashShuffle.addEventListener('click', shuffleFn);
+        const btnStudyShuffle = document.getElementById('btnStudyShuffle');
+        if (btnStudyShuffle) btnStudyShuffle.addEventListener('click', shuffleFn);
+
+        const btnGoTab = document.getElementById('btnDashGoStudyTab');
+        if (btnGoTab) {
+          btnGoTab.addEventListener('click', () => {
+            const tabBtn = document.querySelector('.tab-btn[data-tab="study"]');
+            if (tabBtn) tabBtn.click();
+          });
+        }
+
+        document.querySelectorAll('.study-cat-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.studyCategory = btn.getAttribute('data-study-cat') || 'auto';
+            state.studyPickId = '';
+            renderStudyUI(evaluateMetrics());
+          });
+        });
+
+        const btnApiDiscover = document.getElementById('btnStudyApiDiscover');
+        if (btnApiDiscover) btnApiDiscover.addEventListener('click', discoverStudyVideosViaApi);
+
+        const btnAddCustom = document.getElementById('btnAddCustomStudy');
+        if (btnAddCustom) {
+          btnAddCustom.addEventListener('click', () => {
+            const titleEl = document.getElementById('customStudyTitle');
+            const urlEl = document.getElementById('customStudyUrl');
+            const catEl = document.getElementById('customStudyCat');
+            const title = (titleEl && titleEl.value || '').trim();
+            const url = (urlEl && urlEl.value || '').trim();
+            const cat = (catEl && catEl.value) || 'subs';
+            if (!title || !/^https?:\/\//i.test(url)) {
+              showToast('タイトルと有効なURL（https://...）を入力してにゃ！', true);
+              return;
+            }
+            state.customStudyList.push({
+              id: 'custom-' + Date.now(),
+              cat,
+              type: '⭐ マイ教材',
+              title,
+              channel: 'マイ登録チャンネル / 動画',
+              url,
+              catComment: `自分で登録したお手本「${title}」をちゃんと見て吸収するにゃ！`,
+              point: 'ユーザー登録の参考教材'
+            });
+            saveState();
+            if (titleEl) titleEl.value = '';
+            if (urlEl) urlEl.value = '';
+            renderStudyUI(evaluateMetrics());
+            showToast('⭐ マイ教材を追加したにゃ！シャッフル対象にも入るよ', false);
+          });
+        }
+
+        const btnCalcSnaps = document.getElementById('btnCalcGrowthFromSnaps');
+        if (btnCalcSnaps) {
+          btnCalcSnaps.addEventListener('click', () => {
+            const sorted = (state.snapshots || []).slice().sort((a, b) => a.date.localeCompare(b.date));
+            if (sorted.length < 2) {
+              showToast('履歴が2件以上あると月間純増を自動算出できるにゃ！', true);
+              return;
+            }
+            const first = sorted[0];
+            const last = sorted[sorted.length - 1];
+            const days = Math.max(1, (new Date(last.date) - new Date(first.date)) / (1000 * 60 * 60 * 24));
+            const diffSubs = last.subs - first.subs;
+            const monthly = Math.max(0, Math.round((diffSubs / days) * 30.4));
+            state.monthlyGrowth = monthly;
+            saveState();
+            renderAll(true);
+            showToast(`📐 履歴（${Math.round(days)}日間で+${diffSubs}人）から月間 +${monthly}人/月 を算出したにゃ！`, false);
+          });
+        }
+      }
+
       loadSaved();
       bindEvents();
       bindMuseEvents();
+      bindStudyEvents();
       renderTrends();
       renderAll(false);
       updateMuseUI();

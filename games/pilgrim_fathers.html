@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ピルグリム・ファーザー v1.3.0｜非対称対戦カードゲーム（キャンペーン1）</title>
+  <title>ピルグリム・ファーザー v1.3.1｜非対称対戦カードゲーム（キャンペーン1）</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
@@ -44,7 +44,7 @@
     .toast-anim {
       animation: popToast 2.2s ease forwards;
     }
-    /* === ROGUELIKE CARD GAME UI (v1.3.0) === */
+    /* === ROGUELIKE CARD GAME UI (v1.3.1) === */
     .rogue-arena {
       background:
         radial-gradient(ellipse at 50% 45%, rgba(180, 120, 45, 0.14) 0%, rgba(16, 12, 10, 0.92) 70%),
@@ -102,9 +102,17 @@
       .fan-card { width: 90px; margin-left: -18px; }
     }
     .fan-card:hover {
-      transform: translateY(-34px) rotate(0deg) scale(1.22) !important;
+      transform: translateY(-22px) rotate(0deg) scale(1.15) !important;
       z-index: 60 !important;
-      box-shadow: 0 22px 38px rgba(0, 0, 0, 0.85), 0 0 24px rgba(251, 191, 36, 0.65);
+      box-shadow: 0 20px 36px rgba(0, 0, 0, 0.85), 0 0 24px rgba(251, 191, 36, 0.65);
+    }
+    .fan-card:hover::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -26px;
+      height: 28px;
     }
     .event-shimmer {
       box-shadow: 0 0 0 2px #c084fc, 0 0 20px rgba(192, 132, 252, 0.55);
@@ -370,7 +378,7 @@ window.CARDS_DATA = [
       }
     ];
 
-</script>
+  </script>
 </head>
 <body class="antialiased selection:bg-amber-400 selection:text-stone-950">
   <!-- Header -->
@@ -383,7 +391,7 @@ window.CARDS_DATA = [
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-black tracking-tight text-amber-100">ピルグリム・ファーザー</h1>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-400/50">v1.3.0 キャンペーン1</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-400/50">v1.3.1 キャンペーン1</span>
           </div>
           <p class="text-[11px] text-stone-400 hidden sm:block">アメリカ独立派 vs イギリス植民地支配派｜非対称対戦カードゲーム</p>
         </div>
@@ -441,7 +449,7 @@ window.CARDS_DATA = [
         <div>
           <span class="font-bold text-amber-300">📦 今後のアップデート予定（キャンペーン2〜）</span>：メイフラワー号・独立宣言・印紙法・王立海軍などのイベント／切り札カード＆新キャラを順次カードケースに追加予定！
         </div>
-        <span class="shrink-0 px-2.5 py-1 rounded bg-stone-800 text-stone-300 font-mono">BUILD: C1-v1.3.0</span>
+        <span class="shrink-0 px-2.5 py-1 rounded bg-stone-800 text-stone-300 font-mono">BUILD: C1-v1.3.1</span>
       </div>
     </section>
 
@@ -534,7 +542,7 @@ window.CARDS_DATA = [
         </button>
       </div>
 
-      <!-- Battle Arena (Roguelike Tabletop UI v1.3.0) -->
+      <!-- Battle Arena (Roguelike Tabletop UI v1.3.1) -->
       <div id="battleArena" class="hidden rogue-arena rounded-3xl border-2 border-amber-500/40 p-3 sm:p-4 space-y-3">
         <!-- Floating VFX Layer -->
         <div id="vfxLayer" class="pointer-events-none absolute inset-0 z-40 overflow-hidden"></div>
@@ -607,7 +615,7 @@ window.CARDS_DATA = [
 
         <!-- Card Hover Skill Preview Strip -->
         <div id="hoverPreviewBar" class="min-h-[34px] px-3 py-1.5 rounded-xl bg-stone-950/85 border border-amber-500/25 text-xs text-stone-300 flex items-center justify-between gap-2">
-          <span class="text-stone-400">🃏 手札にカーソルを合わせるとスキル詳細が表示されます（クリックで召喚・発動）</span>
+          <span id="hoverPreviewText" class="truncate text-stone-400">🃏 手札にカーソルを合わせるとスキル詳細が表示されます（クリックで召喚・発動）</span>
           <span id="plyHandCount" class="shrink-0 text-stone-400 font-bold">手札 4 / 6</span>
         </div>
 
@@ -1874,7 +1882,7 @@ window.CARDS_DATA = [
         : '';
 
       const totalHand = plyS.hand.length;
-      const previewBar = document.getElementById('hoverPreviewBar');
+      const previewText = document.getElementById('hoverPreviewText');
       plyS.hand.forEach((cardId, idx) => {
         const c = CARD_MAP[cardId];
         const isEv = c.kind === 'event';
@@ -1904,10 +1912,11 @@ window.CARDS_DATA = [
             <span class="text-[10px] font-black text-stone-100 truncate">${c.name}</span>
             <span class="text-[9px] font-bold ${isEv ? 'text-purple-300' : 'text-amber-300'}">${isEv ? '✨' : '⚔' + c.power}</span>
           </div>
+          ${playable ? `<div class="w-full mt-0.5 py-0.5 rounded text-center text-[9px] font-black ${isEv ? 'bg-purple-500 text-white' : 'bg-amber-400 text-stone-950'}">${isEv ? '✨ 発動' : '▶ 場に出す'}</div>` : ''}
         `;
         wrap.addEventListener('mouseenter', () => {
-          if (previewBar) {
-            previewBar.innerHTML = `<span class="truncate"><strong class="text-amber-200">${c.name}</strong>（コスト${cost}${isEv ? '・✨イベント' : `・⚔${c.power}`}）— <span class="text-stone-200">${c.skillText}</span></span><span class="shrink-0 text-stone-400 font-bold">手札 ${plyS.hand.length} / 6</span>`;
+          if (previewText) {
+            previewText.innerHTML = `<strong class="text-amber-200">${c.name}</strong>（コスト${cost}${isEv ? '・✨イベント' : `・⚔${c.power}`}）— <span class="text-stone-200">${c.skillText}</span>`;
           }
         });
         wrap.addEventListener('click', () => {

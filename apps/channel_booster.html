@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>チャンネル登録ブースター v3 — スペース猫の辛口収益化ラボ＆勉強シアター</title>
+  <title>チャンネル登録ブースター v4 — 勉強シアター＆タチエモンPRO連携版</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
@@ -95,9 +95,9 @@
         <div>
           <div class="flex flex-wrap items-center gap-2">
             <h1 class="text-base font-black tracking-tight text-white sm:text-lg">チャンネル登録ブースター</h1>
-            <span class="rounded-md border border-sky-400/30 bg-sky-500/15 px-2 py-0.5 text-[10px] font-bold tracking-wider text-sky-300">RIKEN-OS v3.0</span>
+            <span class="rounded-md border border-sky-400/30 bg-sky-500/15 px-2 py-0.5 text-[10px] font-bold tracking-wider text-sky-300">RIKEN-OS v4.0</span>
           </div>
-          <p class="text-xs text-slate-400">API不要のかんたんモード × オタク用API自動連携 × スペース猫の勉強シアター</p>
+          <p class="text-xs text-slate-400">かんたん猫問診 × API自動連携 × 勉強シアター × タチエモンPRO改善動画JSON書き出し</p>
         </div>
       </div>
 
@@ -125,6 +125,9 @@
       </button>
       <button type="button" data-tab="study" class="tab-btn whitespace-nowrap rounded-lg border border-emerald-500/40 bg-emerald-950/35 px-3.5 py-1.5 text-xs font-bold text-emerald-200 transition hover:text-white">
         📺 勉強シアター（課題動画）
+      </button>
+      <button type="button" data-tab="tachiemon" class="tab-btn whitespace-nowrap rounded-lg border border-amber-500/45 bg-amber-950/35 px-3.5 py-1.5 text-xs font-bold text-amber-200 transition hover:text-white">
+        🎬 タチエモン改善動画JSON
       </button>
       <button type="button" data-tab="trends" class="tab-btn whitespace-nowrap rounded-lg border border-slate-700/80 bg-slate-900/70 px-3.5 py-1.5 text-xs font-bold text-slate-300 transition hover:text-white">
         🔥 トレンド自動サーチ
@@ -322,7 +325,12 @@
       <section class="glass-panel rounded-2xl p-4">
         <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-sm font-black text-white sm:text-base">📋 データ由来・スペース猫のダメ出し＆処方箋（3項目）</h2>
-          <span id="bottleneckTag" class="rounded-lg border border-amber-400/40 bg-amber-500/15 px-2.5 py-1 text-xs font-bold text-amber-300">最大ボトルネック分析中</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="bottleneckTag" class="rounded-lg border border-amber-400/40 bg-amber-500/15 px-2.5 py-1 text-xs font-bold text-amber-300">最大ボトルネック分析中</span>
+            <button id="btnDashToTachiemon" type="button" class="rounded-lg bg-gradient-to-r from-amber-500 to-rose-500 px-3 py-1 text-xs font-black text-white shadow transition hover:brightness-110">
+              🎬 この弱点でタチエモン改善動画JSONを作る →
+            </button>
+          </div>
         </div>
         <div id="critiqueCards" class="grid grid-cols-1 gap-3 md:grid-cols-3"></div>
       </section>
@@ -437,6 +445,128 @@
           <button id="btnAddCustomStudy" type="button" class="rounded-xl bg-emerald-600 px-3 py-2 text-xs font-black text-white transition hover:bg-emerald-500 sm:col-span-2">
             ＋ 追加する
           </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== TAB: TACHIEMON INTEGRATION ==================== -->
+    <div id="tab-tachiemon" class="tab-panel hidden space-y-5">
+      <!-- Top Intro & Route Switch -->
+      <section class="glass-panel rounded-2xl border-amber-400/35 p-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-base font-black text-white">🎬 タチエモン PRO / プレミアム連携（改善動画JSON自動生成）</h2>
+              <span id="tmRouteBadge" class="rounded-full border border-amber-400/40 bg-amber-500/15 px-3 py-0.5 text-[11px] font-bold text-amber-200">🐱 猫インタビュー問診モード</span>
+            </div>
+            <p class="mt-1 text-xs text-slate-300">
+              ダメな部分・ボトルネックを <code class="rounded bg-slate-800 px-1.5 py-0.5 text-amber-300">tachiemon-job-v1</code> JSON に書き出し！そのままスライド教材として学べるうえ、タチエモン PRO プレミアムに渡せば「改善解説動画」まで自動制作できます。
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnTmModeInterview" type="button" class="rounded-xl border border-amber-400/50 bg-amber-500/20 px-3 py-2 text-xs font-black text-amber-100 transition hover:bg-amber-500/30">
+              🐱 猫の質問に答えて作る（API不要）
+            </button>
+            <button id="btnTmModeApiInstant" type="button" class="rounded-xl border border-sky-400/50 bg-sky-500/20 px-3 py-2 text-xs font-black text-sky-100 transition hover:bg-sky-500/30">
+              ⚡ 今の診断データから即JSON生成
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Route A: Space Cat Interactive Interview (No API Needed!) -->
+      <section id="tmInterviewPanel" class="glass-panel rounded-2xl border-emerald-400/30 p-4">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+          <div class="flex items-center gap-2">
+            <span class="rounded-lg bg-emerald-500/20 px-2.5 py-1 text-xs font-black text-emerald-300">STEP <span id="tmStepNum">1</span> / 5</span>
+            <h3 class="text-sm font-black text-white">🐱 スペース猫のヒアリング問診（APIなしでOK！）</h3>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <div class="h-2 w-32 overflow-hidden rounded-full bg-slate-800">
+              <div id="tmStepBar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-amber-400 transition-all duration-300" style="width: 20%"></div>
+            </div>
+            <button id="btnTmResetInterview" type="button" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-slate-300 hover:text-white">最初から</button>
+          </div>
+        </div>
+
+        <!-- Cat Question Bubble -->
+        <div class="rounded-xl border border-amber-500/30 bg-slate-950/85 p-4">
+          <div class="text-xs font-black text-amber-300">🐱 スペース猫からの質問：</div>
+          <p id="tmQuestionText" class="mt-1.5 text-sm font-bold leading-relaxed text-white"></p>
+          <p id="tmQuestionHint" class="mt-1 text-xs text-slate-400"></p>
+        </div>
+
+        <!-- Dynamic Answer Controls -->
+        <div id="tmAnswerArea" class="mt-4 space-y-3"></div>
+
+        <!-- Navigation Buttons -->
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-3">
+          <button id="btnTmPrevStep" type="button" class="rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 text-xs font-bold text-slate-300 transition hover:text-white disabled:opacity-40">
+            ← 前の質問へ
+          </button>
+          <button id="btnTmNextStep" type="button" class="rounded-xl bg-gradient-to-r from-emerald-500 to-sky-500 px-5 py-2 text-xs font-black text-white shadow-lg transition hover:brightness-110">
+            次へ進む →
+          </button>
+        </div>
+      </section>
+
+      <!-- Output Panel: Slide Preview + Script + JSON Download & Premium Prompt -->
+      <section id="tmOutputPanel" class="hidden space-y-5">
+        <!-- Action Bar -->
+        <div class="glass-panel rounded-2xl border-amber-400/45 p-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-black text-emerald-300">✅ tachiemon-job-v1 生成完了</span>
+                <h3 id="tmOutTitle" class="text-sm font-black text-white sm:text-base"></h3>
+              </div>
+              <p id="tmOutMeta" class="mt-1 text-xs text-slate-400"></p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="btnTmDownloadJson" type="button" class="rounded-xl bg-gradient-to-r from-amber-500 to-rose-500 px-4 py-2 text-xs font-black text-white shadow-lg shadow-amber-500/20 transition hover:brightness-110">
+                💾 タチエモンJSONをダウンロード
+              </button>
+              <button id="btnTmCopyJson" type="button" class="rounded-xl border border-sky-400/50 bg-sky-500/20 px-3.5 py-2 text-xs font-bold text-sky-100 transition hover:bg-sky-500/35">
+                📋 JSONをコピー
+              </button>
+              <button id="btnTmCopyPremiumPrompt" type="button" class="rounded-xl border border-purple-400/50 bg-purple-500/20 px-3.5 py-2 text-xs font-bold text-purple-100 transition hover:bg-purple-500/35">
+                🤖 PROプレミアム依頼文をコピー
+              </button>
+            </div>
+          </div>
+
+          <!-- Premium Prompt Box -->
+          <div class="mt-3 rounded-xl border border-purple-500/30 bg-purple-950/20 p-3">
+            <div class="mb-1 text-[11px] font-black text-purple-300">💡 タチエモン PRO プレミアムへの渡し方（一石二鳥ワークフロー）</div>
+            <p class="text-[11px] leading-relaxed text-slate-300">
+              1. 上の「💾 タチエモンJSONをダウンロード」で保存したJSONを、タチエモン v9 PRO でそのまま読み込むか、Geminiに添付して「🤖 PROプレミアム依頼文をコピー」の内容を貼るだけで改善解説動画（16:9＆縦型Shorts）が完成します。<br/>
+              2. 下のスライド5枚を読むだけでも、自分のチャンネルの弱点と次の打ち手がすぐ学べます！
+            </p>
+          </div>
+        </div>
+
+        <!-- Slide Deck Preview (Learn directly from slides!) -->
+        <div class="glass-panel rounded-2xl p-4">
+          <h3 class="mb-3 text-sm font-black text-white">🖥️ タチエモン・スライドプレビュー（全5枚・このまま学べる！）</h3>
+          <div id="tmSlidesPreview" class="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3"></div>
+        </div>
+
+        <!-- Dialogue Script Preview -->
+        <div class="glass-panel rounded-2xl p-4">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-black text-white">💬 自動生成された掛け合い改善台本（タチエモン用）</h3>
+            <span id="tmLineCountBadge" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-slate-300"></span>
+          </div>
+          <div id="tmLinesPreview" class="space-y-2 text-xs"></div>
+        </div>
+
+        <!-- Raw JSON Viewer -->
+        <div class="glass-panel rounded-2xl p-4">
+          <div class="mb-2 flex items-center justify-between gap-2">
+            <h3 class="text-sm font-black text-white">🧾 生成JSON（tachiemon-job-v1 準拠）</h3>
+            <span class="text-[11px] text-slate-400">タチエモン v9 PRO / PRO プレミアム互換</span>
+          </div>
+          <textarea id="tmJsonTextarea" rows="12" readonly class="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 font-mono text-[11px] leading-relaxed text-emerald-300 focus:outline-none"></textarea>
         </div>
       </section>
     </div>
@@ -1018,7 +1148,16 @@
         studyPickId: '',
         studyCompletedIds: [],
         customStudyList: [],
-        studyApiVideos: []
+        studyApiVideos: [],
+        tmGenre: '個人開発・アプリ・テック解説',
+        tmPainPoint: 'auto',
+        tmVideoStyle: 'both',
+        tmCastPreset: 'cat_rabbit',
+        tmAspect: 'both',
+        tmBgStyle: 'cyber',
+        tmGoalNote: '',
+        tmStep: 1,
+        tmLastJob: null
       };
 
       let museAutoTimer = null;
@@ -1066,6 +1205,9 @@
           if (Array.isArray(saved.snapshots) && saved.snapshots.length) state.snapshots = saved.snapshots;
           if (Array.isArray(saved.studyCompletedIds)) state.studyCompletedIds = saved.studyCompletedIds;
           if (Array.isArray(saved.customStudyList)) state.customStudyList = saved.customStudyList;
+          if (typeof saved.tmGenre === 'string' && saved.tmGenre.trim()) state.tmGenre = saved.tmGenre.trim();
+          if (typeof saved.tmCastPreset === 'string') state.tmCastPreset = saved.tmCastPreset;
+          if (typeof saved.tmAspect === 'string') state.tmAspect = saved.tmAspect;
         } catch (e) {
           // ignore storage restrictions
         }
@@ -1096,7 +1238,10 @@
             museEffort: state.museEffort,
             snapshots: state.snapshots,
             studyCompletedIds: state.studyCompletedIds,
-            customStudyList: state.customStudyList
+            customStudyList: state.customStudyList,
+            tmGenre: state.tmGenre,
+            tmCastPreset: state.tmCastPreset,
+            tmAspect: state.tmAspect
           }));
         } catch (e) {
           // ignore storage restrictions
@@ -2787,13 +2932,603 @@ if __name__ == "__main__":
         }
       }
 
+      // ==================== TACHIEMON PRO / PREMIUM INTEGRATION (v4) ====================
+      const TM_CAST_PRESETS = {
+        cat_rabbit: {
+          label: 'スペース猫 × スペースウサギ（公式辛口コンビ）',
+          duoLeft: 'cat',
+          duoRight: 'rabbit',
+          leftName: 'スペース猫',
+          rightName: 'スペースウサギ'
+        },
+        mirai_poko: {
+          label: 'ミライ × ポコ（タチエモンPROプレミアム定番）',
+          duoLeft: 'mirai',
+          duoRight: 'poko',
+          leftName: 'ミライ',
+          rightName: 'ポコ'
+        },
+        cat_hakushaku: {
+          label: 'スペース猫 × バレンタイン伯爵（公式ドラマチック）',
+          duoLeft: 'cat',
+          duoRight: 'hakushaku',
+          leftName: 'スペース猫',
+          rightName: 'バレンタイン伯爵'
+        }
+      };
+
+      const TM_GENRE_OPTIONS = [
+        '個人開発・アプリ・テック解説',
+        'ゲーム実況・レトロ・攻略',
+        'ゆっくり解説・雑学・ニュース',
+        'AI・プログラミング・Linux',
+        'Vlog・旅行・グルメ・ローカル',
+        'ビジネス・ノウハウ・副業',
+        'エンタメ・やってみた・工作'
+      ];
+
+      const TM_PAIN_OPTIONS = [
+        { key: 'auto', label: '🎯 データから自動判定（おまかせ）', desc: '現在の最大ボトルネックを自動で弱点テーマにします' },
+        { key: 'ctr', label: '🖼 サムネ・タイトルがクリックされない（CTR低迷）', desc: 'インプレッションはあるのに再生されない悩みを解決' },
+        { key: 'avd', label: '🎬 冒頭ですぐ離脱される（視聴維持率が低い）', desc: '開始15秒の離脱を防いで総再生時間を伸ばす改善策' },
+        { key: 'subs', label: '🚀 再生されても登録者が増えない', desc: '新規視聴者をリピーター・登録者へ変える導線設計' },
+        { key: 'cadence', label: '✂️ 編集に時間がかかり投稿が続かない', desc: '量産ワークフローとショート活用で試行回数を増やす' }
+      ];
+
+      const TM_SLIDE_THEME_CSS = {
+        dark: 'border-sky-400/40 bg-slate-900 text-slate-100',
+        white: 'border-blue-400/50 bg-slate-100 text-slate-900',
+        chalk: 'border-amber-400/45 bg-emerald-950 text-emerald-50',
+        news: 'border-rose-400/55 bg-rose-950 text-rose-50',
+        pop: 'border-pink-400/50 bg-rose-100 text-rose-950'
+      };
+
+      function getGenreTip(genre) {
+        if (/ゲーム/.test(genre)) return '「縛りプレイ・魔改造・検証」のビフォーアフターを冒頭3秒で見せると登録転換率が跳ねます';
+        if (/テック|開発|AI|Linux|アプリ/.test(genre)) return '「完成画面の衝撃デモ→30秒で仕組み解説→詰まった失敗談」の順が最も維持率が高いです';
+        if (/Vlog|旅行|グルメ|ローカル/.test(genre)) return '「地名＋意外性のある数字・地元民目線」をサムネと冒頭テロップに置くと検索流入が続きます';
+        if (/解説|雑学|ニュース/.test(genre)) return '「結論のギャップ」を1文字目から提示し、1セリフ40文字以内のテンポで掛け合いを回すと伸びます';
+        return '「誰のどんな悩みを3分で解決するか」をタイトル先頭15文字に集約するとクリック率が上がります';
+      }
+
+      function buildTachiemonJobJson(sourceMode) {
+        const m = evaluateMetrics();
+        const critique = buildSpaceCatCritique(m);
+        const cast = TM_CAST_PRESETS[state.tmCastPreset] || TM_CAST_PRESETS.cat_rabbit;
+        const left = cast.duoLeft;
+        const right = cast.duoRight;
+        const genre = (state.tmGenre || state.channelNiche || 'YouTube動画制作').trim();
+        const painKey = state.tmPainPoint === 'auto' ? (m.bottleneck.key || 'subs') : state.tmPainPoint;
+        const painObj = TM_PAIN_OPTIONS.find((p) => p.key === painKey) || TM_PAIN_OPTIONS[0];
+        const painLabel = state.tmPainPoint === 'auto' ? m.bottleneck.label : painObj.label.replace(/^[^\s]+\s/, '');
+
+        // Pick a matching study recommendation
+        const allStudy = getAllStudyItems();
+        const studyMatch = allStudy.find((it) => it.cat === painKey) || allStudy[0];
+        const genreTip = getGenreTip(genre);
+        const today = getLocalDateYMD();
+        const isCatLeft = left === 'cat';
+
+        const videoTitle = `【改善特訓】${state.channelName}（登録者${formatNum(m.subs)}人）の弱点「${painLabel}」をデータ攻略！`;
+
+        const slides = [
+          {
+            theme: 'news',
+            title: `現状診断：${state.channelName}`,
+            body: `登録者：${formatNum(m.subs)}人（目標1,000人まであと${formatNum(m.subsGap)}人）\n年間再生時間：${formatNum(m.hours)}h ／ ショート：${formatCompactJa(m.shorts)}回\n収益化達成率：${m.tier2Pct}%（2027年2月基準倍増まで残り${m.daysTo2027}日）`
+          },
+          {
+            theme: 'dark',
+            title: `最大ボトルネック：${painLabel}`,
+            body: `ジャンル：${genre}\nCTR：${m.ctr.toFixed(1)}% ／ 維持率(AVD)：${m.avd}% ／ 90日投稿：${m.uploads90}本\nここを放置すると月+${formatNum(m.monthlyGrowth)}人ペースのまま停滞！`
+          },
+          {
+            theme: 'chalk',
+            title: '今すぐ直す！3つの改善処方箋',
+            body: `① ${critique.cards[0] ? critique.cards[0].action : 'トレンド企画を48時間以内に投入'}\n② ${critique.cards[1] ? critique.cards[1].action : '冒頭15秒の前置きを削り結論から入る'}\n③ ${critique.cards[2] ? critique.cards[2].action : '伸び悩んだ動画3本のサムネを差し替え'}`
+          },
+          {
+            theme: 'white',
+            title: `ジャンル攻略＆今日の課題動画`,
+            body: `【${genre}の勝ち筋】\n${genreTip}\n【見て学ぶおすすめ教材】\n${studyMatch ? studyMatch.title : 'YouTube クリエイター公式'}`
+          },
+          {
+            theme: 'pop',
+            title: '次の1本で実行するアクション！',
+            body: `目標：次回動画で「${painLabel}」を1点集中で改善\n${state.tmGoalNote ? 'メモ：' + state.tmGoalNote + '\n' : ''}作って学び、出して伸ばす！収益化1,000人へ一直線！`
+          }
+        ];
+
+        const lines = [
+          {
+            speaker: left,
+            text: isCatLeft
+              ? `${state.channelName}の最新データを見たにゃ！登録者${formatNum(m.subs)}人、収益化達成率${m.tier2Pct}%…現実と向き合う時間やぞ！`
+              : `${state.channelName}の最新データを分析しました！登録者${formatNum(m.subs)}人、収益化達成率は${m.tier2Pct}%です。`,
+            pose: 'auto',
+            fx: 'shock',
+            tvTarget: 'slide:0',
+            duration: 5.2
+          },
+          {
+            speaker: right,
+            text: `2027年2月の収益化基準倍増まであと${m.daysTo2027}日！今の弱点をはっきりさせて、一気に伸ばす作戦を立てましょう！`,
+            pose: 'auto',
+            fx: 'idea',
+            tvTarget: 'slide:0',
+            duration: 5.0
+          },
+          {
+            speaker: left,
+            text: isCatLeft
+              ? `データを見たら一発でわかるにゃ。一番の足かせは「${painLabel}」にゃ！CTR${m.ctr.toFixed(1)}%、維持率${m.avd}%を放置しちゃダメにゃ！`
+              : `データ上の最大ボトルネックは「${painLabel}」です。CTR ${m.ctr.toFixed(1)}%、視聴維持率 ${m.avd}% を最優先で立て直しましょう。`,
+            pose: 'auto',
+            fx: 'anger',
+            tvTarget: 'slide:1',
+            duration: 5.8
+          },
+          {
+            speaker: right,
+            text: `なるほど、全部を同時に直すんじゃなくて「${painLabel}」に絞って改善すれば、少ない労力で一番伸びるんですね！`,
+            pose: 'auto',
+            fx: 'sweat',
+            tvTarget: 'slide:1',
+            duration: 5.0
+          },
+          {
+            speaker: left,
+            text: isCatLeft
+              ? `その通りにゃ！まず1つ目の処方箋。${critique.cards[0] ? critique.cards[0].action.slice(0, 46) : 'トレンド企画を48時間以内に投稿する'}にゃ！`
+              : `まずは1つ目の処方箋です。${critique.cards[0] ? critique.cards[0].action.slice(0, 46) : 'トレンド企画を48時間以内に投稿しましょう'}。`,
+            pose: 'auto',
+            fx: 'idea',
+            tvTarget: 'slide:2',
+            duration: 5.2
+          },
+          {
+            speaker: right,
+            text: `2つ目は「${critique.cards[1] ? critique.cards[1].action.slice(0, 44) : '冒頭15秒を削って結論から見せる'}」、3つ目はサムネとタイトルの即見直しですね！`,
+            pose: 'auto',
+            fx: 'none',
+            tvTarget: 'slide:2',
+            duration: 5.2
+          },
+          {
+            speaker: left,
+            text: isCatLeft
+              ? `さらに「${genre}」ジャンルならここが勝負にゃ。${genreTip.slice(0, 52)}`
+              : `さらに「${genre}」ジャンルでは、${genreTip.slice(0, 52)}`,
+            pose: 'auto',
+            fx: 'idea',
+            tvTarget: 'slide:3',
+            duration: 5.5
+          },
+          {
+            speaker: right,
+            text: `勉強教材としては「${studyMatch ? studyMatch.title.slice(0, 32) : 'YouTube公式クリエイター'}」を見て基本を吸収するのが近道ですね！`,
+            pose: 'auto',
+            fx: 'blush',
+            tvTarget: 'slide:3',
+            duration: 5.0
+          },
+          {
+            speaker: left,
+            text: isCatLeft
+              ? `動画でまとめて自分も学べば一石二鳥にゃ！さあ、次の1本で「${painLabel}」をぶっ壊して1,000人突破するにゃー！`
+              : `改善ポイントを動画にまとめれば、自分も学べて一石二鳥！次の1本で「${painLabel}」を突破しましょう！`,
+            pose: 'auto',
+            fx: 'idea',
+            tvTarget: 'slide:4',
+            duration: 5.4
+          }
+        ];
+
+        const job = {
+          format: 'tachiemon-job-v1',
+          title: videoTitle,
+          aspect: state.tmAspect || 'both',
+          bgStyle: state.tmBgStyle || 'cyber',
+          tvEnabled: true,
+          tvVideo: 'auto',
+          viewMode: 'duo',
+          duoLeft: left,
+          duoRight: right,
+          flipLeft: false,
+          flipRight: false,
+          credit: {
+            enabled: true,
+            position: 'top-right',
+            extra: `制作：${state.channelName} × チャンネル登録ブースターv4`
+          },
+          boosterMeta: {
+            source: 'channel_booster_v4',
+            generatedAt: today,
+            inputMode: sourceMode || (state.isLiveApi ? 'youtube_api' : 'cat_interview'),
+            channelName: state.channelName,
+            channelId: state.channelId,
+            genre,
+            videoStyle: state.tmVideoStyle,
+            primaryBottleneck: painLabel,
+            goalNote: state.tmGoalNote || '',
+            metrics: {
+              subs: m.subs,
+              hours: m.hours,
+              shortsViews: m.shorts,
+              monthlyGrowth: m.monthlyGrowth,
+              uploads90: m.uploads90,
+              ctr: m.ctr,
+              avd: m.avd,
+              tier2Pct: m.tier2Pct,
+              daysTo2027: m.daysTo2027
+            },
+            studyReference: studyMatch ? { title: studyMatch.title, url: studyMatch.url } : null,
+            instructionForTachiemonPremium: `この tachiemon-job-v1 JSON（チャンネル「${state.channelName}」の弱点診断スライド＆改善台本）をもとに、タチエモン PRO プレミアムで横型(16:9)および縦型Shorts(9:16)の改善解説動画を自動生成してください。`
+          },
+          slides,
+          lines
+        };
+
+        state.tmLastJob = job;
+        return job;
+      }
+
+      function renderTachiemonOutput(job) {
+        const panel = document.getElementById('tmOutputPanel');
+        if (!panel || !job) return;
+        panel.classList.remove('hidden');
+
+        const titleEl = document.getElementById('tmOutTitle');
+        const metaEl = document.getElementById('tmOutMeta');
+        const slidesEl = document.getElementById('tmSlidesPreview');
+        const linesEl = document.getElementById('tmLinesPreview');
+        const countEl = document.getElementById('tmLineCountBadge');
+        const jsonTa = document.getElementById('tmJsonTextarea');
+
+        if (titleEl) titleEl.textContent = job.title;
+        if (metaEl) {
+          const cast = TM_CAST_PRESETS[state.tmCastPreset] || TM_CAST_PRESETS.cat_rabbit;
+          const aspLabel = job.aspect === 'both' ? '横型(16:9)＋縦型Shorts(9:16)両方' : (job.aspect === 'wide' ? '横型(16:9)' : '縦型Shorts(9:16)');
+          metaEl.textContent = `キャスト：${cast.leftName} × ${cast.rightName} ｜ 比率：${aspLabel} ｜ スライド${job.slides.length}枚・全${job.lines.length}セリフ ｜ 入力元：${job.boosterMeta.inputMode === 'youtube_api' ? 'YouTube API実測' : 'スペース猫問診'}`;
+        }
+
+        if (slidesEl) {
+          slidesEl.innerHTML = job.slides.map((s, idx) => {
+            const cls = TM_SLIDE_THEME_CSS[s.theme] || TM_SLIDE_THEME_CSS.dark;
+            return `
+              <div class="rounded-xl border p-3.5 shadow-lg ${cls}">
+                <div class="mb-1.5 flex items-center justify-between text-[10px] font-black opacity-75">
+                  <span>SLIDE ${idx + 1}</span>
+                  <span class="uppercase">${escapeHtml(s.theme)}</span>
+                </div>
+                <div class="text-sm font-black leading-snug">${escapeHtml(s.title)}</div>
+                <div class="mt-2 whitespace-pre-line text-xs leading-relaxed opacity-90">${escapeHtml(s.body)}</div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        if (countEl) countEl.textContent = `全 ${job.lines.length} セリフ（約${Math.round(job.lines.reduce((a, b) => a + (b.duration || 4), 0))}秒）`;
+        if (linesEl) {
+          const cast = TM_CAST_PRESETS[state.tmCastPreset] || TM_CAST_PRESETS.cat_rabbit;
+          linesEl.innerHTML = job.lines.map((l, idx) => {
+            const isLeft = l.speaker === job.duoLeft;
+            const spName = isLeft ? cast.leftName : cast.rightName;
+            return `
+              <div class="flex items-start gap-2.5 rounded-xl border ${isLeft ? 'border-amber-500/30 bg-amber-950/20' : 'border-sky-500/30 bg-sky-950/20'} p-2.5">
+                <span class="shrink-0 rounded-md px-2 py-0.5 text-[10px] font-black ${isLeft ? 'bg-amber-500/25 text-amber-200' : 'bg-sky-500/25 text-sky-200'}">${escapeHtml(spName)}</span>
+                <div class="flex-1 text-slate-100 leading-relaxed">${escapeHtml(l.text)}</div>
+                <span class="shrink-0 text-[10px] text-slate-400">${escapeHtml(l.tvTarget)}</span>
+              </div>
+            `;
+          }).join('');
+        }
+
+        if (jsonTa) {
+          jsonTa.value = JSON.stringify(job, null, 2);
+        }
+      }
+
+      function renderTmInterviewStep() {
+        const step = state.tmStep || 1;
+        const numEl = document.getElementById('tmStepNum');
+        const barEl = document.getElementById('tmStepBar');
+        const qEl = document.getElementById('tmQuestionText');
+        const hintEl = document.getElementById('tmQuestionHint');
+        const area = document.getElementById('tmAnswerArea');
+        const prevBtn = document.getElementById('btnTmPrevStep');
+        const nextBtn = document.getElementById('btnTmNextStep');
+        const routeBadge = document.getElementById('tmRouteBadge');
+
+        if (routeBadge) {
+          routeBadge.textContent = state.isLiveApi
+            ? '⚡ API実測データあり（即生成も猫問診もOK）'
+            : '🐱 API不要：猫インタビュー問診モード';
+        }
+        if (numEl) numEl.textContent = String(step);
+        if (barEl) barEl.style.width = `${step * 20}%`;
+        if (prevBtn) prevBtn.disabled = step <= 1;
+        if (nextBtn) nextBtn.textContent = step >= 5 ? '🎬 回答完了！タチエモンJSONを生成する →' : '次へ進む →';
+
+        if (!qEl || !area) return;
+
+        if (step === 1) {
+          qEl.textContent = 'まずは基本を教えてにゃ！あなたのチャンネル名と、どんなジャンルの動画を作ってるかにゃ？';
+          hintEl.textContent = 'ジャンルに合わせて、タチエモン動画のスライドと勝ち筋アドバイスが変わります。';
+          area.innerHTML = `
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label class="mb-1 block text-xs font-bold text-slate-300">チャンネル名</label>
+                <input id="tmInChannelName" type="text" value="${escapeHtml(state.channelName)}" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-amber-400 focus:outline-none" />
+              </div>
+              <div>
+                <label class="mb-1 block text-xs font-bold text-slate-300">ジャンル（自由入力もOK）</label>
+                <input id="tmInGenre" type="text" value="${escapeHtml(state.tmGenre)}" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-amber-400 focus:outline-none" />
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${TM_GENRE_OPTIONS.map((g) => `<button type="button" data-tm-genre="${escapeHtml(g)}" class="tm-genre-chip rounded-lg border px-2.5 py-1 text-xs font-bold transition ${state.tmGenre === g ? 'border-amber-400 bg-amber-500/25 text-amber-100' : 'border-slate-700 bg-slate-900 text-slate-300 hover:border-amber-400/50'}">${escapeHtml(g)}</button>`).join('')}
+            </div>
+          `;
+          area.querySelectorAll('.tm-genre-chip').forEach((b) => {
+            b.addEventListener('click', () => {
+              state.tmGenre = b.getAttribute('data-tm-genre');
+              const inp = document.getElementById('tmInGenre');
+              if (inp) inp.value = state.tmGenre;
+              renderTmInterviewStep();
+            });
+          });
+        } else if (step === 2) {
+          qEl.textContent = '今のリアルな数字を正直に教えてにゃ！登録者数・年間総再生時間・月間増加ペースはどれくらいにゃ？';
+          hintEl.textContent = 'ざっくりでOK！ここで入れた数字はダッシュボードにも自動反映・保存されます。';
+          area.innerHTML = `
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div>
+                <label class="mb-1 block text-xs font-bold text-sky-300">現在の登録者数（人）</label>
+                <input id="tmInSubs" type="number" min="0" value="${state.subs}" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm font-bold text-white focus:border-sky-400 focus:outline-none" />
+              </div>
+              <div>
+                <label class="mb-1 block text-xs font-bold text-indigo-300">年間総再生時間（時間）</label>
+                <input id="tmInHours" type="number" min="0" value="${state.hours}" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm font-bold text-white focus:border-indigo-400 focus:outline-none" />
+              </div>
+              <div>
+                <label class="mb-1 block text-xs font-bold text-emerald-300">月間の登録者増加（人/月）</label>
+                <input id="tmInGrowth" type="number" min="0" value="${state.monthlyGrowth}" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm font-bold text-white focus:border-emerald-400 focus:outline-none" />
+              </div>
+            </div>
+          `;
+        } else if (step === 3) {
+          qEl.textContent = '一番「ここがダメやな〜」「伸び悩んでるな〜」と感じてる弱点はどれにゃ？';
+          hintEl.textContent = '選んだ弱点がそのままタチエモン改善動画のメインテーマ＆スライドになります！';
+          area.innerHTML = `
+            <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              ${TM_PAIN_OPTIONS.map((p) => `
+                <button type="button" data-tm-pain="${p.key}" class="tm-pain-btn rounded-xl border p-3 text-left transition ${state.tmPainPoint === p.key ? 'border-rose-400 bg-rose-500/20 text-white' : 'border-slate-700 bg-slate-900/80 text-slate-300 hover:border-rose-400/50'}">
+                  <div class="text-xs font-black">${escapeHtml(p.label)}</div>
+                  <div class="mt-0.5 text-[11px] opacity-80">${escapeHtml(p.desc)}</div>
+                </button>
+              `).join('')}
+            </div>
+          `;
+          area.querySelectorAll('.tm-pain-btn').forEach((b) => {
+            b.addEventListener('click', () => {
+              state.tmPainPoint = b.getAttribute('data-tm-pain');
+              renderTmInterviewStep();
+            });
+          });
+        } else if (step === 4) {
+          qEl.textContent = 'YouTube Studioの細かい数字も教えてにゃ！CTR・視聴維持率・直近90日の投稿本数はどうにゃ？';
+          hintEl.textContent = 'わからない項目は初期値のままでOK。動画内の具体的なダメ出し精度が上がります。';
+          area.innerHTML = `
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div>
+                <label class="mb-1 block text-xs font-bold text-amber-300">クリック率 CTR（%）</label>
+                <input id="tmInCtr" type="number" step="0.1" min="0.1" max="30" value="${state.ctr}" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm font-bold text-white focus:border-amber-400 focus:outline-none" />
+              </div>
+              <div>
+                <label class="mb-1 block text-xs font-bold text-rose-300">平均視聴維持率 AVD（%）</label>
+                <input id="tmInAvd" type="number" min="1" max="100" value="${state.avd}" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm font-bold text-white focus:border-rose-400 focus:outline-none" />
+              </div>
+              <div>
+                <label class="mb-1 block text-xs font-bold text-sky-300">直近90日の公開本数（本）</label>
+                <input id="tmInUploads" type="number" min="0" value="${state.uploads90}" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm font-bold text-white focus:border-sky-400 focus:outline-none" />
+              </div>
+            </div>
+            <div>
+              <label class="mb-1 block text-xs font-bold text-slate-300">次回動画で試したいこと・一言メモ（任意）</label>
+              <input id="tmInGoalNote" type="text" value="${escapeHtml(state.tmGoalNote)}" placeholder="例：次のショートは冒頭2秒で完成画面を見せる！" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white focus:border-emerald-400 focus:outline-none" />
+            </div>
+          `;
+        } else {
+          qEl.textContent = 'ラストにゃ！タチエモン PRO / プレミアムで作る改善動画のキャストと画面比率を選んでにゃ！';
+          hintEl.textContent = '「完了」を押すと、スライド5枚＋掛け合い台本＋tachiemon-job-v1 JSONが一瞬で完成します。';
+          area.innerHTML = `
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div>
+                <label class="mb-1 block text-xs font-bold text-amber-300">出演キャスト（掛け合い）</label>
+                <select id="tmSelCast" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-bold text-white focus:border-amber-400 focus:outline-none">
+                  ${Object.entries(TM_CAST_PRESETS).map(([k, v]) => `<option value="${k}" ${state.tmCastPreset === k ? 'selected' : ''}>${escapeHtml(v.label)}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="mb-1 block text-xs font-bold text-sky-300">動画アスペクト比</label>
+                <select id="tmSelAspect" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-bold text-white focus:border-sky-400 focus:outline-none">
+                  <option value="both" ${state.tmAspect === 'both' ? 'selected' : ''}>両方同時（16:9 横型 ＋ 9:16 Shorts）</option>
+                  <option value="shorts" ${state.tmAspect === 'shorts' ? 'selected' : ''}>縦型 Shorts のみ（9:16）</option>
+                  <option value="wide" ${state.tmAspect === 'wide' ? 'selected' : ''}>横型 通常動画のみ（16:9）</option>
+                </select>
+              </div>
+              <div>
+                <label class="mb-1 block text-xs font-bold text-purple-300">スタジオ背景スタイル</label>
+                <select id="tmSelBg" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-bold text-white focus:border-purple-400 focus:outline-none">
+                  <option value="cyber" ${state.tmBgStyle === 'cyber' ? 'selected' : ''}>サイバー（テック・AI向け）</option>
+                  <option value="studio" ${state.tmBgStyle === 'studio' ? 'selected' : ''}>スタジオ（解説全般）</option>
+                  <option value="emerald" ${state.tmBgStyle === 'emerald' ? 'selected' : ''}>エメラルド（爽やか）</option>
+                  <option value="warm" ${state.tmBgStyle === 'warm' ? 'selected' : ''}>ウォーム（トーク・雑談）</option>
+                </select>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      function commitTmStepInputs() {
+        const step = state.tmStep || 1;
+        if (step === 1) {
+          const cn = document.getElementById('tmInChannelName');
+          const gn = document.getElementById('tmInGenre');
+          if (cn && cn.value.trim()) state.channelName = cn.value.trim();
+          if (gn && gn.value.trim()) {
+            state.tmGenre = gn.value.trim();
+            state.channelNiche = state.tmGenre;
+          }
+        } else if (step === 2) {
+          const s = document.getElementById('tmInSubs');
+          const h = document.getElementById('tmInHours');
+          const g = document.getElementById('tmInGrowth');
+          if (s) state.subs = Math.max(0, Number(s.value) || 0);
+          if (h) state.hours = Math.max(0, Number(h.value) || 0);
+          if (g) state.monthlyGrowth = Math.max(0, Number(g.value) || 0);
+        } else if (step === 4) {
+          const c = document.getElementById('tmInCtr');
+          const a = document.getElementById('tmInAvd');
+          const u = document.getElementById('tmInUploads');
+          const note = document.getElementById('tmInGoalNote');
+          if (c) state.ctr = Math.max(0.1, Number(c.value) || 0.1);
+          if (a) state.avd = Math.max(1, Number(a.value) || 1);
+          if (u) state.uploads90 = Math.max(0, Number(u.value) || 0);
+          if (note) state.tmGoalNote = note.value.trim();
+        } else if (step === 5) {
+          const cast = document.getElementById('tmSelCast');
+          const asp = document.getElementById('tmSelAspect');
+          const bg = document.getElementById('tmSelBg');
+          if (cast) state.tmCastPreset = cast.value;
+          if (asp) state.tmAspect = asp.value;
+          if (bg) state.tmBgStyle = bg.value;
+        }
+        saveState();
+      }
+
+      function bindTachiemonEvents() {
+        const btnDash = document.getElementById('btnDashToTachiemon');
+        if (btnDash) {
+          btnDash.addEventListener('click', () => {
+            const tabBtn = document.querySelector('.tab-btn[data-tab="tachiemon"]');
+            if (tabBtn) tabBtn.click();
+            if (state.isLiveApi) {
+              const job = buildTachiemonJobJson('youtube_api');
+              renderTachiemonOutput(job);
+              showToast('⚡ API実測データからタチエモン改善動画JSONを即生成したにゃ！', false);
+            } else {
+              state.tmStep = 1;
+              renderTmInterviewStep();
+              showToast('🐱 スペース猫の問診に答えて改善動画JSONを作ろうにゃ！', false);
+            }
+          });
+        }
+
+        const btnInterview = document.getElementById('btnTmModeInterview');
+        if (btnInterview) {
+          btnInterview.addEventListener('click', () => {
+            state.tmStep = 1;
+            const p = document.getElementById('tmInterviewPanel');
+            if (p) p.classList.remove('hidden');
+            renderTmInterviewStep();
+            animateCatSpeech('angry', true, 'まずはチャンネルのジャンルと今の数字を正直に教えてにゃ！');
+          });
+        }
+
+        const btnInstant = document.getElementById('btnTmModeApiInstant');
+        if (btnInstant) {
+          btnInstant.addEventListener('click', () => {
+            const job = buildTachiemonJobJson(state.isLiveApi ? 'youtube_api' : 'current_metrics');
+            renderTachiemonOutput(job);
+            playBeep('smile');
+            showToast('🎬 今の診断データからタチエモンJSONを生成したにゃ！', false);
+          });
+        }
+
+        const btnReset = document.getElementById('btnTmResetInterview');
+        if (btnReset) {
+          btnReset.addEventListener('click', () => {
+            state.tmStep = 1;
+            renderTmInterviewStep();
+          });
+        }
+
+        const btnPrev = document.getElementById('btnTmPrevStep');
+        if (btnPrev) {
+          btnPrev.addEventListener('click', () => {
+            commitTmStepInputs();
+            state.tmStep = Math.max(1, (state.tmStep || 1) - 1);
+            renderTmInterviewStep();
+          });
+        }
+
+        const btnNext = document.getElementById('btnTmNextStep');
+        if (btnNext) {
+          btnNext.addEventListener('click', () => {
+            commitTmStepInputs();
+            if ((state.tmStep || 1) < 5) {
+              state.tmStep += 1;
+              renderTmInterviewStep();
+              playBeep('smile');
+            } else {
+              renderAll(false);
+              const job = buildTachiemonJobJson('cat_interview');
+              renderTachiemonOutput(job);
+              animateCatSpeech('smile', true, 'タチエモン用の改善動画JSONが完成したにゃ！スライドで勉強しつつ、PROプレミアムで動画化するにゃ！');
+              showToast('🎉 タチエモンJSONが完成したにゃ！ダウンロードして使えるよ', false);
+              const out = document.getElementById('tmOutputPanel');
+              if (out) out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+          });
+        }
+
+        const btnDl = document.getElementById('btnTmDownloadJson');
+        if (btnDl) {
+          btnDl.addEventListener('click', () => {
+            const job = state.tmLastJob || buildTachiemonJobJson(state.isLiveApi ? 'youtube_api' : 'cat_interview');
+            const safeName = (state.channelName || 'channel').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 24);
+            const filename = `tachiemon_improvement_${safeName}_${getLocalDateYMD()}.json`;
+            const blob = new Blob([JSON.stringify(job, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast(`💾 ${filename} をダウンロードしたにゃ！`, false);
+          });
+        }
+
+        const btnCopy = document.getElementById('btnTmCopyJson');
+        if (btnCopy) {
+          btnCopy.addEventListener('click', () => {
+            const ta = document.getElementById('tmJsonTextarea');
+            if (ta && ta.value) copyTextSafe(ta.value, '📋 タチエモンJSONをコピーしたにゃ！');
+          });
+        }
+
+        const btnCopyPrompt = document.getElementById('btnTmCopyPremiumPrompt');
+        if (btnCopyPrompt) {
+          btnCopyPrompt.addEventListener('click', () => {
+            const job = state.tmLastJob || buildTachiemonJobJson(state.isLiveApi ? 'youtube_api' : 'cat_interview');
+            const promptText = `タチエモン PRO プレミアムを使って、以下のチャンネル改善診断JSON（tachiemon-job-v1）をもとに改善解説動画（横型16:9と縦型Shorts 9:16、TV背景動画あり）を全自動で生成してください！\n\n対象チャンネル：${state.channelName}\n最大弱点：${job.boosterMeta.primaryBottleneck}\n\n\`\`\`json\n${JSON.stringify(job, null, 2)}\n\`\`\``;
+            copyTextSafe(promptText, '🤖 タチエモンPROプレミアム依頼文＋JSONをコピーしたにゃ！');
+          });
+        }
+      }
+
       loadSaved();
       bindEvents();
       bindMuseEvents();
       bindStudyEvents();
+      bindTachiemonEvents();
       renderTrends();
       renderAll(false);
       updateMuseUI();
+      renderTmInterviewStep();
     })();
   </script>
 <!-- riken-access-counter -->

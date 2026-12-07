@@ -565,5 +565,12 @@
     "category": "ゲーム（スマホ向け）",
     "url": "https://morinokum.github.io/my-website/games/pilgrim_fathers.html",
     "added": "2026-12-08"
+  },
+  {
+    "id": "game:pilgrim_fathers_pc",
+    "title": "グレートブリテン FC版 (PC)｜非対称対戦カードゲーム（シリーズ第1作）",
+    "category": "ゲーム（スマホ向け）",
+    "url": "https://morinokum.github.io/my-website/games/pilgrim_fathers_pc.html",
+    "added": "2026-12-08"
   }
 ]

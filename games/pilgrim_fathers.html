@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ピルグリム・ファーザー v1.3.5｜非対称対戦カードゲーム（キャンペーン1）</title>
+  <title>グレートブリテン：ピルグリム・ファーザー v1.4.0｜シリーズ第1作</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
@@ -44,7 +44,7 @@
     .toast-anim {
       animation: popToast 2.2s ease forwards;
     }
-    /* === ROGUELIKE CARD GAME UI (v1.3.5) === */
+    /* === ROGUELIKE CARD GAME UI (v1.4.0) === */
     .rogue-arena {
       background:
         radial-gradient(ellipse at 50% 45%, rgba(180, 120, 45, 0.14) 0%, rgba(16, 12, 10, 0.92) 70%),
@@ -145,9 +145,16 @@
     }
   </style>
   <script>
-// ピルグリム・ファーザー カードデータベース（外部フォルダ方式）
-// 新カードを追加するときは cards/ に画像を置き、この配列に1件追加するだけです。
-window.CARDS_DATA = [
+// ============================================================================
+// GREAT BRITAIN 共通カード資産データベース (great-britain-cards-v1)
+// ----------------------------------------------------------------------------
+// この cards/ フォルダを別ゲームのHTMLと同じ階層に置くだけで、
+// 全22枚のカード画像・ステータス・フレーバーを別ソフトでもそのまま再利用できます。
+// 読み込み例: <script src="./cards/cards_data.js"></script>
+// 参照先: window.GREAT_BRITAIN_PACK.cards / window.CARDS_DATA
+// ============================================================================
+(function (global) {
+  const rawCards = [
       {
         id: 'US-001',
         faction: 'US',
@@ -464,6 +471,30 @@ window.CARDS_DATA = [
       }
     ];
 
+  const normalized = rawCards.map((c) => ({
+    series: 'GREAT_BRITAIN',
+    set: 'EP1_PILGRIM_FATHERS',
+    kind: c.kind || 'unit',
+    rarity: c.cost >= 3 || c.kind === 'event' ? 'SR' : (c.cost === 2 ? 'R' : 'N'),
+    tags: (c.type || '').split('・').filter(Boolean),
+    ...c,
+  }));
+
+  global.GREAT_BRITAIN_PACK = {
+    schemaVersion: 1,
+    series: 'GREAT_BRITAIN',
+    seriesName: 'グレートブリテン',
+    episode: 1,
+    episodeName: 'ピルグリム・ファーザー',
+    updatedAt: '2026-12-07',
+    cardCount: normalized.length,
+    cards: normalized,
+  };
+
+  // 互換エイリアス（既存ソフト・新規ソフトどちらからでも参照可能）
+  global.CARDS_DATA = normalized;
+})(window);
+
   </script>
 </head>
 <body class="antialiased selection:bg-amber-400 selection:text-stone-950">
@@ -476,10 +507,10 @@ window.CARDS_DATA = [
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-black tracking-tight text-amber-100">ピルグリム・ファーザー</h1>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-400/50">v1.3.5 キャンペーン1</span>
+            <h1 class="text-base sm:text-lg font-black tracking-tight text-amber-100">グレートブリテン <span class="text-amber-300/90 font-bold text-sm">：ピルグリム・ファーザー</span></h1>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-400/50">第1作 v1.4.0</span>
           </div>
-          <p class="text-[11px] text-stone-400 hidden sm:block">アメリカ独立派 vs イギリス植民地支配派｜非対称対戦カードゲーム</p>
+          <p class="text-[11px] text-stone-400 hidden sm:block">GREAT BRITAIN シリーズ第1作｜共通カード資産（cards/）対応</p>
         </div>
       </div>
 
@@ -535,7 +566,7 @@ window.CARDS_DATA = [
         <div>
           <span class="font-bold text-amber-300">📦 今後のアップデート予定（キャンペーン2〜）</span>：メイフラワー号・独立宣言・印紙法・王立海軍などのイベント／切り札カード＆新キャラを順次カードケースに追加予定！
         </div>
-        <span class="shrink-0 px-2.5 py-1 rounded bg-stone-800 text-stone-300 font-mono">BUILD: C1-v1.3.5</span>
+        <span class="shrink-0 px-2.5 py-1 rounded bg-stone-800 text-stone-300 font-mono">GB-EP1 // v1.4.0</span>
       </div>
     </section>
 
@@ -628,7 +659,7 @@ window.CARDS_DATA = [
         </button>
       </div>
 
-      <!-- Battle Arena (Roguelike Tabletop UI v1.3.5) -->
+      <!-- Battle Arena (Roguelike Tabletop UI v1.4.0) -->
       <div id="battleArena" class="hidden rogue-arena rounded-3xl border-2 border-amber-500/40 p-3 sm:p-4 space-y-3">
         <!-- Floating VFX Layer -->
         <div id="vfxLayer" class="pointer-events-none absolute inset-0 z-40 overflow-hidden"></div>
@@ -741,7 +772,7 @@ window.CARDS_DATA = [
     <!-- ================= VIEW 3: RULES ================= -->
     <section id="viewRules" class="hidden max-w-3xl mx-auto space-y-4">
       <div class="rounded-2xl border border-amber-500/35 bg-stone-900/95 p-5 sm:p-6 space-y-4">
-        <h2 class="text-xl font-black text-amber-100">📖 ピルグリム・ファーザーの遊び方</h2>
+        <h2 class="text-xl font-black text-amber-100">📖 グレートブリテン：ピルグリム・ファーザーの遊び方</h2>
         <div class="grid sm:grid-cols-2 gap-3 text-sm">
           <div class="rounded-xl bg-sky-950/40 border border-sky-500/40 p-4">
             <div class="font-black text-sky-200">★ アメリカ陣営（独立派）の勝利条件</div>
@@ -2144,6 +2175,6 @@ window.CARDS_DATA = [
     };
   </script>
 <!-- riken-access-counter -->
-<script>(function(){try{var d=new Date();var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));var day=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-day+3);var f=new Date(Date.UTC(t.getUTCFullYear(),0,4));var w=1+Math.round(((t-f)/864e5-3+((f.getUTCDay()+6)%7))/7);var k=location.pathname.replace(/^\/my-website\//,'').replace(/[^a-zA-Z0-9_-]+/g,'_')+'__'+t.getUTCFullYear()+'W'+('0'+w).slice(-2);fetch('https://abacus.jasoncameron.dev/hit/riken-my-website/'+k,{mode:'no-cors',keepalive:true});}catch(e){}})();</script>
+<script>(function(){try{var d=new Date();var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));var day=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-day+3);var f=new Date(Date.UTC(t.getUTCFullYear(),0,4));var w=1+Math.round(((t-f)/864e5-3+((f.getUTCDay()+6)%7))/7);var k=location.pathname.replace(/^\\/my-website\\//,'').replace(/[^a-zA-Z0-9_-]+/g,'_')+'__'+t.getUTCFullYear()+'W'+('0'+w).slice(-2);fetch('https://abacus.jasoncameron.dev/hit/riken-my-website/'+k,{mode:'no-cors',keepalive:true});}catch(e){}})();</script>
 </body>
 </html>

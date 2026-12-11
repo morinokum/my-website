@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>スクラップブック・コミックメーカー v2 | SCRAPBOOK COMIC MAKER v2 (無料画像サルベージ版)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans JP & Dela Gothic One -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Inter:wght@400;600;700&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-sans: 'Inter', 'Noto Sans JP', sans-serif;
+      --font-impact: 'Dela Gothic One', 'Noto Sans JP', sans-serif;
+    }
+    body {
+      font-family: var(--font-sans);
+      background-color: #14171c;
+      color: #e5e7eb;
+      overflow-x: hidden;
+    }
+    /* 方眼紙カッティングマット背景 */
+    .cutting-mat-bg {
+      background-color: #1a2125;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;
+    }
+    /* 漫画原稿用紙 */
+    .comic-page {
+      aspect-ratio: 5 / 7;
+      background: #ffffff;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.12);
+      position: relative;
+      user-select: none;
+      touch-action: none;
+    }
+    /* コマのフィルター定義 */
+    .filter-none { filter: none; }
+    .filter-manga { filter: grayscale(100%) contrast(185%) brightness(105%); }
+    .filter-halftone { filter: grayscale(100%) contrast(225%) brightness(115%); }
+    .filter-sepia { filter: sepia(85%) contrast(115%); }
+    .filter-cyber { filter: invert(90%) hue-rotate(180deg) saturate(210%) contrast(120%); }
+
+    /* ハーフトーン風オーバーレイ */
+    .halftone-overlay {
+      background-image: radial-gradient(rgba(0, 0, 0, 0.38) 1px, transparent 1px);
+      background-size: 4px 4px;
+      pointer-events: none;
+    }
+    /* 縦書きテキスト */
+    .writing-vertical {
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+    }
+    /* 効果音フォント */
+    .sfx-text {
+      font-family: var(--font-impact);
+      -webkit-text-stroke: 2px #ffffff;
+      paint-order: stroke fill;
+      text-shadow: 3px 3px 0px #000000;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+    /* カスタムスクロールバー */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #111318; }
+    ::-webkit-scrollbar-thumb { background: #374151; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #4b5563; }
+
+    /* 選択中ハイライト */
+    .panel-selected {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+      z-index: 15 !important;
+    }
+    .overlay-selected {
+      outline: 2px dashed #38bdf8;
+      outline-offset: 4px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ヘッダー -->
+  <header class="bg-[#0f1116] border-b border-gray-800 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 z-30">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 via-amber-400 to-rose-500 flex items-center justify-center text-black font-black text-base shadow-lg shrink-0">
+        v2
+      </div>
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="text-sm sm:text-base font-black tracking-wider text-white leading-tight">
+            SCRAPBOOK COMIC MAKER <span class="text-cyan-400">v2</span>
+          </h1>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 tracking-wide">
+            無料画像サルベージ版
+          </span>
+        </div>
+        <p class="text-[11px] text-gray-400">ネットの無料画像を自動サルベージして1ページ漫画を錬成しよう</p>
+      </div>
+    </div>
+
+    <!-- トースト通知エリア -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- メインアクションボタン -->
+    <div class="flex items-center gap-2 flex-wrap">
+      <button id="btn-auto-chaos" class="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 hover:from-amber-300 hover:to-rose-400 text-gray-950 text-xs sm:text-sm font-black shadow-lg transition active:scale-95 flex items-center gap-1.5 disabled:opacity-60 disabled:cursor-wait">
+        <span>⚡</span> <span id="btn-auto-chaos-label">拾って自動カオス漫画生成</span>
+      </button>
+      <button id="btn-export" class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-gray-950 text-xs sm:text-sm font-black shadow-md transition active:scale-95 flex items-center gap-1.5">
+        <span>💾</span> PNG保存
+      </button>
+    </div>
+  </header>
+
+  <!-- メイン3カラムワークスペース -->
+  <div class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+
+    <!-- 左サイドバー：無料画像自動サルベージ＆素材トレイ -->
+    <aside class="w-full lg:w-80 bg-[#14171d] border-b lg:border-b-0 lg:border-r border-gray-800 flex flex-col max-h-[55vh] lg:max-h-[calc(100vh-57px)]">
+      <!-- 無料画像サルベージパネル -->
+      <div class="p-3 border-b border-gray-800 bg-[#191d25]">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-xs font-bold text-cyan-400 uppercase tracking-wider flex items-center gap-1.5">
+            <span>🌐</span> 無料画像を自動サルベージ
+          </h2>
+          <label class="text-[11px] text-amber-400 hover:text-amber-300 cursor-pointer font-semibold flex items-center gap-1">
+            <span>📁 画像読込</span>
+            <input type="file" id="input-upload" accept="image/*" class="hidden" />
+          </label>
+        </div>
+
+        <div class="space-y-2">
+          <!-- 取得元ソース選択 -->
+          <select id="scavenge-source" class="w-full px-2.5 py-1.5 rounded-lg bg-[#0f1116] border border-gray-700 text-xs text-gray-200 focus:outline-none focus:border-cyan-400">
+            <option value="mix">ミックス（全部ごちゃまぜ）</option>
+            <option value="artic">名画・歴史資料 (Art Institute of Chicago)</option>
+            <option value="wikimedia">ウィキメディア (Wikimedia Commons ランダム)</option>
+            <option value="picsum">ランダム写真 (Lorem Picsum)</option>
+          </select>
+
+          <!-- 任意キーワード検索（Wikimedia検索に対応） -->
+          <div class="flex gap-1.5">
+            <input
+              type="text"
+              id="scavenge-keyword"
+              placeholder="キーワード任意 (例: cat, robot, samurai, space)"
+              class="flex-1 px-2.5 py-1.5 rounded-lg bg-[#0f1116] border border-gray-700 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400"
+            />
+          </div>
+
+          <button
+            id="btn-scavenge"
+            class="w-full py-2 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-gray-950 font-black text-xs transition active:scale-95 flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-wait"
+          >
+            <span>🧲</span> 5枚拾ってくる
+          </button>
+
+          <!-- ローディング表示 -->
+          <div id="scavenge-status" class="hidden text-[11px] px-2.5 py-1.5 rounded-lg bg-gray-800/90 text-cyan-300 flex items-center gap-2">
+            <svg class="animate-spin h-3.5 w-3.5 text-cyan-400 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+            </svg>
+            <span id="scavenge-status-text">ネットの海から画像をサルベージ中...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 素材トレイ -->
+      <div class="p-3 flex-1 overflow-y-auto">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-xs font-bold text-gray-300">素材トレイ (<span id="asset-count">6</span>)</h3>
+          <span class="text-[10px] text-gray-500">クリック or ドラッグでコマへ</span>
+        </div>
+        <div id="asset-tray" class="grid grid-cols-2 gap-2">
+          <!-- JSで素材カードを描画 -->
+        </div>
+      </div>
+    </aside>
+
+    <!-- 中央エリア：コマ割りバー＆漫画原稿キャンバス -->
+    <main class="flex-1 cutting-mat-bg flex flex-col overflow-hidden">
+      <!-- コマ割りテンプレート選択バー -->
+      <div class="bg-[#14171d]/90 backdrop-blur border-b border-gray-800 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="text-[11px] font-bold text-gray-400 mr-1">コマ割り:</span>
+          <button data-layout="4koma_big" class="layout-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-500 text-black transition">大ゴマ+3</button>
+          <button data-layout="5koma_manga" class="layout-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-gray-800 text-gray-300 hover:bg-gray-700 transition">変則5コマ</button>
+          <button data-layout="3koma_dynamic" class="layout-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-gray-800 text-gray-300 hover:bg-gray-700 transition">迫力3コマ</button>
+          <button data-layout="4koma_vertical" class="layout-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-gray-800 text-gray-300 hover:bg-gray-700 transition">王道4コマ</button>
+          <button data-layout="scrapbook" class="layout-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-gray-800 text-gray-300 hover:bg-gray-700 transition">スクラップ</button>
+        </div>
+        <button id="btn-clear-page" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-gray-800 hover:bg-rose-900/70 text-gray-300 hover:text-rose-200 transition">
+          全クリア
+        </button>
+      </div>
+
+      <!-- キャンバス配置領域 -->
+      <div class="flex-1 overflow-auto p-4 sm:p-6 flex items-center justify-center">
+        <div id="comic-page" class="comic-page w-full max-w-[540px] rounded-sm overflow-hidden">
+          <!-- コマレイヤー -->
+          <div id="panels-layer" class="absolute inset-0"></div>
+          <!-- 吹き出し・効果音オーバーレイヤー -->
+          <div id="overlays-layer" class="absolute inset-0 pointer-events-none"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 右サイドバー：吹き出し・効果音＆プロパティ編集 -->
+    <aside class="w-full lg:w-80 bg-[#14171d] border-t lg:border-t-0 lg:border-l border-gray-800 flex flex-col max-h-[55vh] lg:max-h-[calc(100vh-57px)] overflow-y-auto">
+
+      <!-- 吹き出し追加パレット -->
+      <div class="p-3 border-b border-gray-800">
+        <h3 class="text-xs font-bold text-sky-400 uppercase tracking-wider mb-2">💬 吹き出しを追加</h3>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button data-bubble="normal" class="add-bubble-btn px-2 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs font-bold text-gray-200 transition active:scale-95">通常(丸)</button>
+          <button data-bubble="shout" class="add-bubble-btn px-2 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs font-bold text-gray-200 transition active:scale-95">叫び(ギザ)</button>
+          <button data-bubble="thought" class="add-bubble-btn px-2 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs font-bold text-gray-200 transition active:scale-95">心の声</button>
+          <button data-bubble="narration" class="add-bubble-btn px-2 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs font-bold text-gray-200 transition active:scale-95">ナレ(四角)</button>
+          <button data-bubble="cyber" class="add-bubble-btn px-2 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs font-bold text-emerald-300 border border-emerald-800/60 transition active:scale-95 col-span-2">サイバー通信枠</button>
+        </div>
+      </div>
+
+      <!-- 効果音スタンプパレット -->
+      <div class="p-3 border-b border-gray-800">
+        <h3 class="text-xs font-bold text-rose-400 uppercase tracking-wider mb-2">💥 描き文字・効果音</h3>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button data-sfx="ドン！！" class="add-sfx-btn px-2 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs font-black text-white transition active:scale-95">ドン！！</button>
+          <button data-sfx="ゴゴゴ…" class="add-sfx-btn px-2 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs font-black text-purple-300 transition active:scale-95">ゴゴゴ…</button>
+          <button data-sfx="！？" class="add-sfx-btn px-2 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs font-black text-amber-300 transition active:scale-95">！？</button>
+          <button data-sfx="ザワ…" class="add-sfx-btn px-2 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs font-black text-gray-300 transition active:scale-95">ザワ…</button>
+          <button data-sfx="バッ！" class="add-sfx-btn px-2 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs font-black text-rose-300 transition active:scale-95">バッ！</button>
+          <button data-sfx="チーン…" class="add-sfx-btn px-2 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-xs font-black text-sky-300 transition active:scale-95">チーン…</button>
+        </div>
+      </div>
+
+      <!-- 選択中アイテムのプロパティ編集パネル -->
+      <div class="p-3 flex-1">
+        <h3 class="text-xs font-bold text-amber-400 uppercase tracking-wider mb-2">⚙️ 選択中の編集</h3>
+        <div id="inspector-content" class="text-xs text-gray-400 bg-[#0f1116] rounded-xl p-3 border border-gray-800">
+          コマ、吹き出し、または効果音をクリックして選択すると、ここで詳細を編集できます。
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 1. オフライン対応の内蔵フォールバックSVG素材（6種類）
+     *************************************************************************/
+    function svgToDataUrl(svgStr) {
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr.trim());
+    }
+
+    const FALLBACK_ASSETS = [
+      {
+        id: 'fb-1',
+        name: 'くたびれた中年おじさん',
+        source: '内蔵',
+        badgeColor: 'bg-gray-700 text-gray-200',
+        src: svgToDataUrl(`
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+            <rect width="300" height="300" fill="#e2e8f0"/>
+            <path d="M0 240 L300 240 L300 300 L0 300 Z" fill="#94a3b8"/>
+            <path d="M40 30 L40 90 M60 20 L60 110 M240 25 L240 100 M260 40 L260 95" stroke="#475569" stroke-width="3" stroke-dasharray="6,4"/>
+            <path d="M50 300 Q70 210 150 210 Q230 210 250 300 Z" fill="#334155"/>
+            <path d="M125 210 L150 265 L175 210 Z" fill="#ffffff"/>
+            <path d="M145 225 L155 225 L158 290 L142 290 Z" fill="#991b1b"/>
+            <ellipse cx="150" cy="145" rx="62" ry="74" fill="#f1c29b" stroke="#1e293b" stroke-width="4"/>
+            <path d="M90 125 Q85 85 110 80 M210 125 Q215 85 190 80" stroke="#1e293b" stroke-width="10" fill="none" stroke-linecap="round"/>
+            <path d="M115 76 Q150 66 185 76 M122 86 Q150 78 178 86" stroke="#1e293b" stroke-width="2.5" fill="none"/>
+            <path d="M112 135 L138 140 M188 135 L162 140" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="125" cy="146" r="4" fill="#1e293b"/><circle cx="175" cy="146" r="4" fill="#1e293b"/>
+            <path d="M132 192 Q150 184 168 192" stroke="#1e293b" stroke-width="3" fill="none"/>
+          </svg>
+        `)
+      },
+      {
+        id: 'fb-2',
+        name: '集中線で叫ぶシルエット',
+        source: '内蔵',
+        badgeColor: 'bg-gray-700 text-gray-200',
+        src: svgToDataUrl(`
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+            <rect width="300" height="300" fill="#ffffff"/>
+            <g stroke="#000000" stroke-width="3">
+              <line x1="0" y1="0" x2="110" y2="110"/><line x1="75" y1="0" x2="130" y2="95"/>
+              <line x1="150" y1="0" x2="150" y2="80"/><line x1="225" y1="0" x2="170" y2="95"/>
+              <line x1="300" y1="0" x2="190" y2="110"/><line x1="300" y1="150" x2="215" y2="150"/>
+              <line x1="300" y1="300" x2="195" y2="200"/><line x1="0" y1="150" x2="85" y2="150"/>
+              <line x1="0" y1="300" x2="105" y2="200"/>
+            </g>
+            <path d="M85 300 Q105 225 150 225 Q195 225 215 300 Z" fill="#000000"/>
+            <ellipse cx="150" cy="155" rx="46" ry="58" fill="#000000"/>
+            <ellipse cx="150" cy="178" rx="18" ry="22" fill="#ffffff"/>
+            <polygon points="122,140 142,146 125,150" fill="#ffffff"/>
+            <polygon points="178,140 158,146 175,150" fill="#ffffff"/>
+          </svg>
+        `)
+      },
+      {
+        id: 'fb-3',
+        name: 'サイバー電脳都市',
+        source: '内蔵',
+        badgeColor: 'bg-gray-700 text-gray-200',
+        src: svgToDataUrl(`
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+            <rect width="300" height="300" fill="#0f172a"/>
+            <g stroke="#06b6d4" stroke-width="1" opacity="0.5">
+              <line x1="0" y1="220" x2="300" y2="220"/><line x1="0" y1="255" x2="300" y2="255"/>
+              <line x1="150" y1="180" x2="0" y2="300"/><line x1="150" y1="180" x2="300" y2="300"/>
+            </g>
+            <rect x="25" y="90" width="45" height="150" fill="#1e1b4b" stroke="#ec4899" stroke-width="2"/>
+            <rect x="85" y="45" width="55" height="195" fill="#1e1b4b" stroke="#06b6d4" stroke-width="2"/>
+            <rect x="155" y="70" width="60" height="170" fill="#1e1b4b" stroke="#a855f7" stroke-width="2"/>
+            <rect x="225" y="30" width="55" height="210" fill="#1e1b4b" stroke="#22d3ee" stroke-width="2"/>
+            <rect x="105" y="135" width="90" height="38" fill="#ec4899" opacity="0.9" rx="4"/>
+            <text x="150" y="160" font-family="sans-serif" font-weight="900" font-size="15" fill="#ffffff" text-anchor="middle">NEO TOKYO</text>
+          </svg>
+        `)
+      },
+      {
+        id: 'fb-4',
+        name: '大爆発',
+        source: '内蔵',
+        badgeColor: 'bg-gray-700 text-gray-200',
+        src: svgToDataUrl(`
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+            <rect width="300" height="300" fill="#18181b"/>
+            <polygon points="150,10 180,90 270,40 215,120 295,155 215,185 265,270 175,215 150,295 120,215 35,270 85,185 5,155 85,120 30,40 120,90" fill="#ef4444"/>
+            <polygon points="150,45 172,105 240,70 198,132 260,155 198,178 235,240 170,198 150,255 128,198 65,240 102,178 40,155 102,132 60,70 128,105" fill="#f97316"/>
+            <polygon points="150,85 165,125 205,105 180,145 215,155 180,170 200,205 162,180 150,215 136,180 100,205 120,170 85,155 120,145 95,105 136,125" fill="#fef08a"/>
+          </svg>
+        `)
+      },
+      {
+        id: 'fb-5',
+        name: '不敵な黒猫',
+        source: '内蔵',
+        badgeColor: 'bg-gray-700 text-gray-200',
+        src: svgToDataUrl(`
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+            <rect width="300" height="300" fill="#312e81"/>
+            <circle cx="150" cy="135" r="105" fill="#fef08a"/>
+            <path d="M90 300 Q95 215 150 215 Q205 215 210 300 Z" fill="#09090b"/>
+            <circle cx="150" cy="155" r="52" fill="#09090b"/>
+            <polygon points="105,130 95,70 140,108" fill="#09090b"/>
+            <polygon points="195,130 205,70 160,108" fill="#09090b"/>
+            <polygon points="118,145 142,155 122,162" fill="#facc15"/>
+            <polygon points="182,145 158,155 178,162" fill="#facc15"/>
+            <path d="M132 178 Q150 192 168 178" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        `)
+      },
+      {
+        id: 'fb-6',
+        name: '宇宙から見た地球',
+        source: '内蔵',
+        badgeColor: 'bg-gray-700 text-gray-200',
+        src: svgToDataUrl(`
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+            <rect width="300" height="300" fill="#020617"/>
+            <circle cx="150" cy="160" r="102" fill="#38bdf8" opacity="0.25"/>
+            <circle cx="150" cy="160" r="92" fill="#0284c7"/>
+            <path d="M95 125 Q125 95 165 110 Q180 140 150 155 Q120 165 100 148 Z" fill="#22c55e"/>
+            <path d="M165 175 Q205 165 220 195 Q195 225 165 215 Z" fill="#16a34a"/>
+            <path d="M75 160 Q120 145 175 165" stroke="#ffffff" stroke-width="10" stroke-linecap="round" opacity="0.8"/>
+          </svg>
+        `)
+      }
+    ];
+
+    /*************************************************************************
+     * 2. コマ割りテンプレート＆自動カオスセリフ辞書
+     *************************************************************************/
+    const LAYOUTS = {
+      '4koma_big': [
+        { x: 4, y: 3, w: 92, h: 42, rot: 0 },
+        { x: 4, y: 47.5, w: 44.5, h: 24, rot: 0 },
+        { x: 51.5, y: 47.5, w: 44.5, h: 24, rot: 0 },
+        { x: 4, y: 74, w: 92, h: 23, rot: 0 }
+      ],
+      '5koma_manga': [
+        { x: 4, y: 3, w: 58, h: 30, rot: 0 },
+        { x: 64.5, y: 3, w: 31.5, h: 30, rot: 0 },
+        { x: 4, y: 35.5, w: 92, h: 28, rot: 0 },
+        { x: 4, y: 66, w: 44.5, h: 31, rot: 0 },
+        { x: 51.5, y: 66, w: 44.5, h: 31, rot: 0 }
+      ],
+      '3koma_dynamic': [
+        { x: 4, y: 3, w: 92, h: 31, rot: 0 },
+        { x: 4, y: 36.5, w: 92, h: 32, rot: 0 },
+        { x: 4, y: 71, w: 92, h: 26, rot: 0 }
+      ],
+      '4koma_vertical': [
+        { x: 18, y: 3, w: 64, h: 22, rot: 0 },
+        { x: 18, y: 27, w: 64, h: 22, rot: 0 },
+        { x: 18, y: 51, w: 64, h: 22, rot: 0 },
+        { x: 18, y: 75, w: 64, h: 22, rot: 0 }
+      ],
+      'scrapbook': [
+        { x: 5, y: 4, w: 52, h: 34, rot: -2.5 },
+        { x: 46, y: 12, w: 49, h: 32, rot: 3 },
+        { x: 8, y: 42, w: 46, h: 30, rot: 1.8 },
+        { x: 48, y: 49, w: 46, h: 44, rot: -2 },
+        { x: 5, y: 74, w: 40, h: 22, rot: -3.5 }
+      ]
+    };
+
+    const CHAOS_LINES = [
+      { text: 'まさか…\nこれが伝説の…！？', style: 'shout' },
+      { text: '待て、話が\n違うぞ！', style: 'shout' },
+      { text: 'すべて\n計画通りだ…', style: 'normal' },
+      { text: 'なぜ俺が\nこんな目に…', style: 'thought' },
+      { text: 'SYSTEM:\n異常ヲ検知', style: 'cyber' },
+      { text: 'フッ…\n遅かったな', style: 'normal' },
+      { text: 'こうして世界は\n静かに終わった', style: 'narration' },
+      { text: 'お前が犯人\nだったのか！？', style: 'shout' },
+      { text: '……今のは\n見なかったことにしよう', style: 'thought' },
+      { text: 'これが\nAIの見た夢か…', style: 'normal' }
+    ];
+
+    const CHAOS_SFX = [
+      { text: 'ドン！！', color: '#ef4444' },
+      { text: 'ゴゴゴ…', color: '#9333ea' },
+      { text: '！？', color: '#f59e0b' },
+      { text: 'ザワ…', color: '#000000' },
+      { text: 'バッ！', color: '#ef4444' },
+      { text: 'チーン…', color: '#0284c7' }
+    ];
+
+    /*************************************************************************
+     * 3. アプリケーション状態管理
+     *************************************************************************/
+    const state = {
+      assets: [...FALLBACK_ASSETS],
+      layoutKey: '4koma_big',
+      panels: [],
+      overlays: [],
+      selected: null
+    };
+
+    function createInitialPanels(layoutKey) {
+      const defs = LAYOUTS[layoutKey];
+      return defs.map((def, idx) => ({
+        id: 'panel-' + idx,
+        ...def,
+        imgSrc: null,
+        offsetX: 0,
+        offsetY: 0,
+        scale: 1,
+        flipX: false,
+        filter: 'none'
+      }));
+    }
+
+    state.panels = createInitialPanels(state.layoutKey);
+
+    // 初期サンプル配置
+    state.panels[0].imgSrc = FALLBACK_ASSETS[0].src;
+    state.panels[1].imgSrc = FALLBACK_ASSETS[4].src;
+    state.panels[2].imgSrc = FALLBACK_ASSETS[1].src;
+    state.panels[3].imgSrc = FALLBACK_ASSETS[3].src;
+    state.overlays.push({
+      id: 'ov-init-1',
+      type: 'bubble',
+      style: 'normal',
+      text: '上の「⚡」ボタンで\nネットの絵を拾おう！',
+      x: 54, y: 6, w: 36, h: 17,
+      vertical: true,
+      tail: 'bottom-left',
+      fontSize: 13
+    });
+    state.overlays.push({
+      id: 'ov-init-2',
+      type: 'sfx',
+      text: 'ドン！！',
+      x: 56, y: 78,
+      scale: 1.2,
+      rotate: -10,
+      color: '#ef4444'
+    });
+
+    /*************************************************************************
+     * 4. UI通知（alert()不使用）
+     *************************************************************************/
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        info: 'bg-gray-900 border-gray-700 text-white',
+        success: 'bg-emerald-900 border-emerald-500 text-emerald-100',
+        error: 'bg-rose-900 border-rose-500 text-rose-100'
+      };
+      el.className = `px-4 py-2.5 rounded-xl border text-xs font-bold shadow-xl transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    /*************************************************************************
+     * 5. 無料Web画像サルベージエンジン（APIキー不要）
+     *************************************************************************/
+    // Art Institute of Chicago (名画・歴史資料)
+    async function fetchArticImages(count = 5) {
+      const randPage = Math.floor(Math.random() * 120) + 1;
+      const url = `https://api.artic.edu/api/v1/artworks?page=${randPage}&limit=12&fields=id,title,image_id`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('Artic API Error');
+      const json = await res.json();
+      const valid = (json.data || []).filter(item => item.image_id);
+      const shuffled = valid.sort(() => Math.random() - 0.5).slice(0, count);
+      return shuffled.map(item => ({
+        id: 'artic-' + item.id + '-' + Date.now() + Math.random(),
+        name: item.title || '名画',
+        source: '名画',
+        badgeColor: 'bg-amber-500/80 text-black',
+        src: `https://www.artic.edu/iiif/2/${item.image_id}/full/600,/0/default.jpg`
+      }));
+    }
+
+    // Wikimedia Commons (ランダム or キーワード検索)
+    async function fetchWikimediaImages(count = 5, keyword = '') {
+      let url = '';
+      if (keyword) {
+        url = `https://commons.wikimedia.org/w/api.php?origin=*&action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(keyword)}&gsrlimit=18&prop=imageinfo&iiprop=url|mime&iiurlwidth=600&format=json`;
+      } else {
+        url = `https://commons.wikimedia.org/w/api.php?origin=*&action=query&generator=random&grnnamespace=6&grnlimit=16&prop=imageinfo&iiprop=url|mime&iiurlwidth=600&format=json`;
+      }
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('Wikimedia API Error');
+      const json = await res.json();
+      const pages = Object.values(json?.query?.pages || {});
+      const allowedMimes = ['image/jpeg', 'image/png', 'image/webp'];
+      const valid = pages.filter(p => {
+        const info = p.imageinfo?.[0];
+        return info && allowedMimes.includes(info.mime) && (info.thumburl || info.url);
+      });
+      const shuffled = valid.sort(() => Math.random() - 0.5).slice(0, count);
+      return shuffled.map(p => {
+        const info = p.imageinfo[0];
+        const cleanTitle = (p.title || 'Wikimedia').replace(/^File:/i, '').replace(/\.[^/.]+$/, '');
+        return {
+          id: 'wiki-' + p.pageid + '-' + Date.now() + Math.random(),
+          name: cleanTitle,
+          source: 'Wiki',
+          badgeColor: 'bg-sky-500/80 text-black',
+          src: info.thumburl || info.url
+        };
+      });
+    }
+
+    // Lorem Picsum (ランダム写真)
+    async function fetchPicsumImages(count = 5) {
+      const results = [];
+      const baseSeed = Date.now();
+      for (let i = 0; i < count; i++) {
+        results.push({
+          id: 'picsum-' + baseSeed + '-' + i,
+          name: `ランダム写真 #${(baseSeed + i) % 1000}`,
+          source: '写真',
+          badgeColor: 'bg-emerald-500/80 text-black',
+          src: `https://picsum.photos/600/600?random=${baseSeed + i}`
+        });
+      }
+      return results;
+    }
+
+    // 統合サルベージ関数
+    async function scavengeFreeImages(count = 5) {
+      const source = document.getElementById('scavenge-source').value;
+      const keyword = document.getElementById('scavenge-keyword').value.trim();
+
+      let fetched = [];
+
+      // キーワードが入っている場合はWikimedia検索を優先
+      if (keyword) {
+        try {
+          fetched = await fetchWikimediaImages(count, keyword);
+        } catch (e) {
+          console.warn('Wikimedia search failed:', e);
+        }
+        if (fetched.length > 0) return fetched;
+      }
+
+      if (source === 'artic') {
+        fetched = await fetchArticImages(count);
+      } else if (source === 'wikimedia') {
+        fetched = await fetchWikimediaImages(count, '');
+      } else if (source === 'picsum') {
+        fetched = await fetchPicsumImages(count);
+      } else {
+        // ミックス：3ソースを並列で取得してごちゃまぜにする
+        const [articRes, wikiRes, picsumRes] = await Promise.allSettled([
+          fetchArticImages(2),
+          fetchWikimediaImages(2, ''),
+          fetchPicsumImages(2)
+        ]);
+        if (articRes.status === 'fulfilled') fetched.push(...articRes.value);
+        if (wikiRes.status === 'fulfilled') fetched.push(...wikiRes.value);
+        if (picsumRes.status === 'fulfilled') fetched.push(...picsumRes.value);
+        fetched = fetched.sort(() => Math.random() - 0.5).slice(0, count);
+      }
+
+      return fetched;
+    }
+
+    // 「🧲 5枚拾ってくる」ボタン
+    document.getElementById('btn-scavenge').addEventListener('click', async () => {
+      const btn = document.getElementById('btn-scavenge');
+      const statusBox = document.getElementById('scavenge-status');
+      btn.disabled = true;
+      statusBox.classList.remove('hidden');
+
+      try {
+        const items = await scavengeFreeImages(5);
+        if (items.length === 0) {
+          showToast('画像が見つかりませんでした。別のキーワードやソースを試してください。', 'error');
+        } else {
+          state.assets.unshift(...items);
+          renderAssetTray();
+          showToast(`${items.length}枚の無料画像をサルベージしました！`, 'success');
+        }
+      } catch (err) {
+        showToast('取得に失敗しました（オフラインの可能性があります）', 'error');
+      } finally {
+        btn.disabled = false;
+        statusBox.classList.add('hidden');
+      }
+    });
+
+    // Enterキーでもサルベージ
+    document.getElementById('scavenge-keyword').addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.isComposing) {
+        document.getElementById('btn-scavenge').click();
+      }
+    });
+
+    /*************************************************************************
+     * 6. ワンクリック「⚡ 拾って自動カオス漫画生成」
+     *************************************************************************/
+    document.getElementById('btn-auto-chaos').addEventListener('click', async () => {
+      const btn = document.getElementById('btn-auto-chaos');
+      const label = document.getElementById('btn-auto-chaos-label');
+      btn.disabled = true;
+      label.textContent = 'サルベージ＆錬成中...';
+
+      try {
+        const panelCount = state.panels.length;
+        let freshImages = [];
+        try {
+          freshImages = await scavengeFreeImages(panelCount);
+          if (freshImages.length > 0) {
+            state.assets.unshift(...freshImages);
+            renderAssetTray();
+          }
+        } catch (e) {
+          // オフライン時はトレイからフォールバック
+          console.warn('Scavenge fallback to tray:', e);
+        }
+
+        const pool = freshImages.length >= panelCount ? freshImages : state.assets;
+        const filters = ['none', 'manga', 'halftone', 'sepia', 'cyber'];
+
+        // 全コマにランダム配置
+        state.panels.forEach((p, idx) => {
+          const picked = pool[idx % pool.length] || state.assets[Math.floor(Math.random() * state.assets.length)];
+          p.imgSrc = picked.src;
+          p.offsetX = 0;
+          p.offsetY = 0;
+          p.scale = 1 + Math.random() * 0.25;
+          p.flipX = Math.random() > 0.5;
+          p.filter = filters[Math.floor(Math.random() * filters.length)];
+        });
+
+        // 吹き出し2〜3個＋効果音1〜2個を自動配置
+        state.overlays = [];
+        const shuffledLines = [...CHAOS_LINES].sort(() => Math.random() - 0.5);
+        const bubbleCount = Math.min(state.panels.length, Math.random() > 0.4 ? 3 : 2);
+
+        for (let i = 0; i < bubbleCount; i++) {
+          const panel = state.panels[i];
+          const line = shuffledLines[i];
+          const bw = 32;
+          const bh = 16;
+          // コマの右上〜中央付近にいい感じに配置
+          const bx = Math.min(64, Math.max(4, panel.x + panel.w - bw - 2));
+          const by = Math.min(80, Math.max(2, panel.y + 2));
+          state.overlays.push({
+            id: 'auto-b-' + Date.now() + '-' + i,
+            type: 'bubble',
+            style: line.style,
+            text: line.text,
+            x: bx,
+            y: by,
+            w: bw,
+            h: bh,
+            vertical: line.style !== 'cyber',
+            tail: Math.random() > 0.5 ? 'bottom-left' : 'bottom-right',
+            fontSize: 13
+          });
+        }
+
+        const shuffledSfx = [...CHAOS_SFX].sort(() => Math.random() - 0.5);
+        const sfxCount = Math.random() > 0.5 ? 2 : 1;
+        for (let i = 0; i < sfxCount; i++) {
+          const sfx = shuffledSfx[i];
+          const targetPanel = state.panels[state.panels.length - 1 - i] || state.panels[0];
+          state.overlays.push({
+            id: 'auto-sfx-' + Date.now() + '-' + i,
+            type: 'sfx',
+            text: sfx.text,
+            x: Math.min(65, Math.max(8, targetPanel.x + 12 + i * 18)),
+            y: Math.min(84, Math.max(10, targetPanel.y + targetPanel.h * 0.45)),
+            scale: 1.05 + Math.random() * 0.35,
+            rotate: Math.floor(Math.random() * 26 - 13),
+            color: sfx.color
+          });
+        }
+
+        state.selected = null;
+        renderAll();
+        showToast('無料画像からカオス漫画を自動生成しました！', 'success');
+      } finally {
+        btn.disabled = false;
+        label.textContent = '拾って自動カオス漫画生成';
+      }
+    });
+
+    /*************************************************************************
+     * 7. 素材トレイの描画＆ローカル画像読込
+     *************************************************************************/
+    function renderAssetTray() {
+      const tray = document.getElementById('asset-tray');
+      document.getElementById('asset-count').textContent = state.assets.length;
+      tray.innerHTML = '';
+
+      state.assets.forEach(asset => {
+        const card = document.createElement('div');
+        card.className = 'group relative rounded-xl overflow-hidden bg-gray-900 border border-gray-700 hover:border-cyan-400 cursor-grab active:cursor-grabbing transition shadow-sm';
+        card.draggable = true;
+
+        card.innerHTML = `
+          <div class="aspect-square w-full overflow-hidden bg-gray-800 relative">
+            <img src="${asset.src}" alt="${escapeHtml(asset.name)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition duration-200 pointer-events-none" />
+            <span class="absolute top-1 left-1 px-1.5 py-0.5 rounded text-[9px] font-black shadow ${asset.badgeColor || 'bg-gray-800 text-white'}">
+              ${escapeHtml(asset.source || '素材')}
+            </span>
+          </div>
+          <div class="px-2 py-1 text-[10px] font-semibold text-gray-300 truncate bg-[#0f1116]">
+            ${escapeHtml(asset.name)}
+          </div>
+        `;
+
+        // クリックで選択中のコマ（未選択なら空きコマまたは1コマ目）へ配置
+        card.addEventListener('click', () => {
+          let targetPanel = null;
+          if (state.selected && state.selected.type === 'panel') {
+            targetPanel = state.panels.find(p => p.id === state.selected.id);
+          }
+          if (!targetPanel) {
+            targetPanel = state.panels.find(p => !p.imgSrc) || state.panels[0];
+          }
+          if (targetPanel) {
+            targetPanel.imgSrc = asset.src;
+            targetPanel.offsetX = 0;
+            targetPanel.offsetY = 0;
+            targetPanel.scale = 1;
+            state.selected = { type: 'panel', id: targetPanel.id };
+            renderAll();
+          }
+        });
+
+        card.addEventListener('dragstart', e => {
+          e.dataTransfer.setData('text/plain', asset.src);
+        });
+
+        tray.appendChild(card);
+      });
+    }
+
+    document.getElementById('input-upload').addEventListener('change', e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        state.assets.unshift({
+          id: 'up-' + Date.now(),
+          name: file.name.replace(/\.[^/.]+$/, ''),
+          source: '読込',
+          badgeColor: 'bg-rose-500/80 text-white',
+          src: ev.target.result
+        });
+        renderAssetTray();
+        showToast('ローカル画像を素材トレイに追加しました！', 'success');
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    });
+
+    /*************************************************************************
+     * 8. 漫画ページの描画（コマ＆オーバーレイ）
+     *************************************************************************/
+    function renderPanels() {
+      const layer = document.getElementById('panels-layer');
+      layer.innerHTML = '';
+
+      state.panels.forEach((panel, idx) => {
+        const isSelected = state.selected && state.selected.type === 'panel' && state.selected.id === panel.id;
+        const el = document.createElement('div');
+        el.className = `absolute bg-gray-100 border-[3px] border-black overflow-hidden cursor-pointer ${isSelected ? 'panel-selected' : ''}`;
+        el.style.left = panel.x + '%';
+        el.style.top = panel.y + '%';
+        el.style.width = panel.w + '%';
+        el.style.height = panel.h + '%';
+        el.style.transform = panel.rot ? `rotate(${panel.rot}deg)` : 'none';
+        el.style.boxShadow = state.layoutKey === 'scrapbook' ? '4px 6px 14px rgba(0,0,0,0.28)' : 'none';
+
+        if (panel.imgSrc) {
+          const img = document.createElement('img');
+          img.src = panel.imgSrc;
+          img.className = `w-full h-full object-cover pointer-events-none select-none filter-${panel.filter}`;
+          const flip = panel.flipX ? -1 : 1;
+          img.style.transform = `translate(${panel.offsetX}px, ${panel.offsetY}px) scale(${panel.scale * flip}, ${panel.scale})`;
+          el.appendChild(img);
+
+          if (panel.filter === 'halftone') {
+            const ht = document.createElement('div');
+            ht.className = 'absolute inset-0 halftone-overlay';
+            el.appendChild(ht);
+          }
+        } else {
+          el.innerHTML = `
+            <div class="w-full h-full flex flex-col items-center justify-center text-gray-400 text-xs font-bold p-2 text-center">
+              <span>コマ ${idx + 1}</span>
+              <span class="text-[10px] font-normal mt-0.5">素材をクリック/ドロップ</span>
+            </div>
+          `;
+        }
+
+        // ドラッグ＆ドロップ受け入れ
+        el.addEventListener('dragover', e => {
+          e.preventDefault();
+          el.classList.add('ring-4', 'ring-cyan-400');
+        });
+        el.addEventListener('dragleave', () => {
+          el.classList.remove('ring-4', 'ring-cyan-400');
+        });
+        el.addEventListener('drop', e => {
+          e.preventDefault();
+          el.classList.remove('ring-4', 'ring-cyan-400');
+          const src = e.dataTransfer.getData('text/plain');
+          if (src) {
+            panel.imgSrc = src;
+            panel.offsetX = 0;
+            panel.offsetY = 0;
+            panel.scale = 1;
+            state.selected = { type: 'panel', id: panel.id };
+            renderAll();
+          }
+        });
+
+        // 選択＆コマ内画像のドラッグ移動
+        const startDrag = (clientX, clientY) => {
+          state.selected = { type: 'panel', id: panel.id };
+          renderInspector();
+          document.querySelectorAll('#panels-layer > div').forEach(d => d.classList.remove('panel-selected'));
+          document.querySelectorAll('#overlays-layer > div').forEach(d => d.classList.remove('overlay-selected'));
+          el.classList.add('panel-selected');
+
+          if (!panel.imgSrc) return;
+          const startX = clientX;
+          const startY = clientY;
+          const origX = panel.offsetX;
+          const origY = panel.offsetY;
+
+          const onMove = (cx, cy) => {
+            panel.offsetX = origX + (cx - startX);
+            panel.offsetY = origY + (cy - startY);
+            const img = el.querySelector('img');
+            if (img) {
+              const flip = panel.flipX ? -1 : 1;
+              img.style.transform = `translate(${panel.offsetX}px, ${panel.offsetY}px) scale(${panel.scale * flip}, ${panel.scale})`;
+            }
+          };
+
+          const mouseMove = e => onMove(e.clientX, e.clientY);
+          const touchMove = e => {
+            if (e.touches[0]) onMove(e.touches[0].clientX, e.touches[0].clientY);
+          };
+          const endDrag = () => {
+            window.removeEventListener('mousemove', mouseMove);
+            window.removeEventListener('mouseup', endDrag);
+            window.removeEventListener('touchmove', touchMove);
+            window.removeEventListener('touchend', endDrag);
+          };
+
+          window.addEventListener('mousemove', mouseMove);
+          window.addEventListener('mouseup', endDrag);
+          window.addEventListener('touchmove', touchMove, { passive: false });
+          window.addEventListener('touchend', endDrag);
+        };
+
+        el.addEventListener('mousedown', e => {
+          e.stopPropagation();
+          startDrag(e.clientX, e.clientY);
+        });
+        el.addEventListener('touchstart', e => {
+          e.stopPropagation();
+          if (e.touches[0]) startDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+
+        layer.appendChild(el);
+      });
+    }
+
+    function getBubbleSvg(style, tail) {
+      let tailPath = '';
+      if (style === 'normal' || style === 'cyber') {
+        if (tail === 'bottom-left') tailPath = '<polygon points="22,82 14,99 36,86" fill="BG" stroke="STROKE" stroke-width="2.5"/>';
+        if (tail === 'bottom-right') tailPath = '<polygon points="78,82 86,99 64,86" fill="BG" stroke="STROKE" stroke-width="2.5"/>';
+        if (tail === 'top-left') tailPath = '<polygon points="22,18 14,1 36,14" fill="BG" stroke="STROKE" stroke-width="2.5"/>';
+        if (tail === 'top-right') tailPath = '<polygon points="78,18 86,1 64,14" fill="BG" stroke="STROKE" stroke-width="2.5"/>';
+      } else if (style === 'thought') {
+        if (tail === 'bottom-left') tailPath = '<circle cx="22" cy="91" r="4" fill="#fff" stroke="#000" stroke-width="2"/><circle cx="15" cy="97" r="2.5" fill="#fff" stroke="#000" stroke-width="1.8"/>';
+        if (tail === 'bottom-right') tailPath = '<circle cx="78" cy="91" r="4" fill="#fff" stroke="#000" stroke-width="2"/><circle cx="85" cy="97" r="2.5" fill="#fff" stroke="#000" stroke-width="1.8"/>';
+      }
+
+      if (style === 'normal') {
+        return `
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="w-full h-full overflow-visible">
+            ${tailPath.replace(/BG/g, '#ffffff').replace(/STROKE/g, '#000000')}
+            <ellipse cx="50" cy="50" rx="47" ry="40" fill="#ffffff" stroke="#000000" stroke-width="2.8"/>
+          </svg>
+        `;
+      }
+      if (style === 'shout') {
+        return `
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="w-full h-full overflow-visible">
+            <polygon points="50,2 60,16 78,6 76,24 96,24 85,40 99,52 84,64 95,82 75,78 74,97 58,84 48,98 39,84 22,95 24,76 4,76 15,60 1,48 16,36 5,18 25,22 28,4 42,16"
+              fill="#ffffff" stroke="#000000" stroke-width="2.8" stroke-linejoin="miter"/>
+          </svg>
+        `;
+      }
+      if (style === 'thought') {
+        return `
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="w-full h-full overflow-visible">
+            ${tailPath}
+            <path d="M22,78 C10,78 4,66 10,55 C3,45 10,30 22,28 C25,14 42,10 52,18 C64,8 82,15 82,29 C94,32 97,48 89,58 C95,70 84,82 72,79 C64,88 46,88 40,80 C34,85 26,84 22,78 Z"
+              fill="#ffffff" stroke="#000000" stroke-width="2.5"/>
+          </svg>
+        `;
+      }
+      if (style === 'narration') {
+        return `
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="w-full h-full">
+            <rect x="3" y="3" width="94" height="94" fill="#ffffff" stroke="#000000" stroke-width="3"/>
+          </svg>
+        `;
+      }
+      if (style === 'cyber') {
+        return `
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="w-full h-full overflow-visible">
+            ${tailPath.replace(/BG/g, '#020617').replace(/STROKE/g, '#22d3ee')}
+            <polygon points="10,6 96,6 96,82 88,94 4,94 4,18" fill="#020617" fill-opacity="0.92" stroke="#22d3ee" stroke-width="3"/>
+          </svg>
+        `;
+      }
+      return '';
+    }
+
+    function renderOverlays() {
+      const layer = document.getElementById('overlays-layer');
+      layer.innerHTML = '';
+      const pageEl = document.getElementById('comic-page');
+
+      state.overlays.forEach(item => {
+        const isSelected = state.selected && state.selected.id === item.id;
+        const el = document.createElement('div');
+        el.className = `absolute pointer-events-auto cursor-move ${isSelected ? 'overlay-selected' : ''}`;
+        el.style.left = item.x + '%';
+        el.style.top = item.y + '%';
+        el.style.zIndex = isSelected ? 40 : 30;
+
+        if (item.type === 'bubble') {
+          el.style.width = item.w + '%';
+          el.style.height = item.h + '%';
+          const textColor = item.style === 'cyber' ? '#67e8f9' : '#000000';
+          el.innerHTML = `
+            <div class="relative w-full h-full flex items-center justify-center">
+              <div class="absolute inset-0 pointer-events-none">${getBubbleSvg(item.style, item.tail)}</div>
+              <div class="relative z-10 px-3 py-2 text-center font-bold leading-snug break-words overflow-hidden max-w-full max-h-full ${item.vertical ? 'writing-vertical' : ''}"
+                   style="font-size:${item.fontSize}px; color:${textColor}; white-space:pre-wrap;">${escapeHtml(item.text)}</div>
+            </div>
+          `;
+
+          el.addEventListener('dblclick', e => {
+            e.stopPropagation();
+            state.selected = { type: 'bubble', id: item.id };
+            renderAll();
+            const ta = document.getElementById('prop-bubble-text');
+            if (ta) ta.focus();
+          });
+        } else if (item.type === 'sfx') {
+          el.style.transform = `scale(${item.scale}) rotate(${item.rotate}deg)`;
+          el.innerHTML = `
+            <div class="sfx-text select-none px-1" style="font-size: 32px; color: ${item.color};">
+              ${escapeHtml(item.text)}
+            </div>
+          `;
+        }
+
+        // ドラッグ移動
+        const startDrag = (clientX, clientY) => {
+          state.selected = { type: item.type, id: item.id };
+          renderInspector();
+          document.querySelectorAll('#panels-layer > div').forEach(d => d.classList.remove('panel-selected'));
+          document.querySelectorAll('#overlays-layer > div').forEach(d => d.classList.remove('overlay-selected'));
+          el.classList.add('overlay-selected');
+
+          const rect = pageEl.getBoundingClientRect();
+          const startX = clientX;
+          const startY = clientY;
+          const origX = item.x;
+          const origY = item.y;
+
+          const onMove = (cx, cy) => {
+            const dxPct = ((cx - startX) / rect.width) * 100;
+            const dyPct = ((cy - startY) / rect.height) * 100;
+            item.x = Math.max(-10, Math.min(95, origX + dxPct));
+            item.y = Math.max(-10, Math.min(95, origY + dyPct));
+            el.style.left = item.x + '%';
+            el.style.top = item.y + '%';
+          };
+
+          const mouseMove = e => onMove(e.clientX, e.clientY);
+          const touchMove = e => {
+            if (e.touches[0]) onMove(e.touches[0].clientX, e.touches[0].clientY);
+          };
+          const endDrag = () => {
+            window.removeEventListener('mousemove', mouseMove);
+            window.removeEventListener('mouseup', endDrag);
+            window.removeEventListener('touchmove', touchMove);
+            window.removeEventListener('touchend', endDrag);
+          };
+
+          window.addEventListener('mousemove', mouseMove);
+          window.addEventListener('mouseup', endDrag);
+          window.addEventListener('touchmove', touchMove, { passive: false });
+          window.addEventListener('touchend', endDrag);
+        };
+
+        el.addEventListener('mousedown', e => {
+          e.stopPropagation();
+          startDrag(e.clientX, e.clientY);
+        });
+        el.addEventListener('touchstart', e => {
+          e.stopPropagation();
+          if (e.touches[0]) startDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+
+        layer.appendChild(el);
+      });
+    }
+
+    /*************************************************************************
+     * 9. プロパティ編集パネル（インスペクター）
+     *************************************************************************/
+    function renderInspector() {
+      const box = document.getElementById('inspector-content');
+      if (!state.selected) {
+        box.innerHTML = 'コマ、吹き出し、または効果音をクリックして選択すると、ここで詳細を編集できます。';
+        return;
+      }
+
+      if (state.selected.type === 'panel') {
+        const panel = state.panels.find(p => p.id === state.selected.id);
+        if (!panel) return;
+        box.innerHTML = `
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-white">選択中: コマ</span>
+              <button id="prop-panel-clear" class="text-[11px] text-rose-400 hover:underline">絵を外す</button>
+            </div>
+            <div>
+              <label class="block text-[11px] text-gray-400 mb-1">拡大・縮小 (${Math.round(panel.scale * 100)}%)</label>
+              <input type="range" id="prop-panel-scale" min="0.5" max="2.5" step="0.05" value="${panel.scale}" class="w-full accent-amber-400" />
+            </div>
+            <div class="flex gap-2">
+              <button id="prop-panel-flip" class="flex-1 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-white font-semibold">↔ 左右反転</button>
+              <button id="prop-panel-reset" class="flex-1 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-300 font-semibold">位置リセット</button>
+            </div>
+            <div>
+              <label class="block text-[11px] text-gray-400 mb-1">フィルター効果</label>
+              <select id="prop-panel-filter" class="w-full px-2 py-1.5 rounded-lg bg-gray-900 border border-gray-700 text-white">
+                <option value="none" ${panel.filter === 'none' ? 'selected' : ''}>カラー（そのまま）</option>
+                <option value="manga" ${panel.filter === 'manga' ? 'selected' : ''}>漫画モノクロ</option>
+                <option value="halftone" ${panel.filter === 'halftone' ? 'selected' : ''}>ハーフトーン風</option>
+                <option value="sepia" ${panel.filter === 'sepia' ? 'selected' : ''}>セピア（回想）</option>
+                <option value="cyber" ${panel.filter === 'cyber' ? 'selected' : ''}>サイバー反転</option>
+              </select>
+            </div>
+          </div>
+        `;
+        document.getElementById('prop-panel-scale').oninput = e => {
+          panel.scale = parseFloat(e.target.value);
+          renderPanels();
+        };
+        document.getElementById('prop-panel-flip').onclick = () => {
+          panel.flipX = !panel.flipX;
+          renderPanels();
+        };
+        document.getElementById('prop-panel-reset').onclick = () => {
+          panel.offsetX = 0; panel.offsetY = 0; panel.scale = 1; panel.flipX = false;
+          renderAll();
+        };
+        document.getElementById('prop-panel-filter').onchange = e => {
+          panel.filter = e.target.value;
+          renderPanels();
+        };
+        document.getElementById('prop-panel-clear').onclick = () => {
+          panel.imgSrc = null;
+          renderPanels();
+        };
+      } else if (state.selected.type === 'bubble') {
+        const item = state.overlays.find(o => o.id === state.selected.id);
+        if (!item) return;
+        box.innerHTML = `
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sky-300">選択中: 吹き出し</span>
+              <button id="prop-del" class="text-[11px] text-rose-400 hover:underline font-bold">削除</button>
+            </div>
+            <div>
+              <label class="block text-[11px] text-gray-400 mb-1">セリフ</label>
+              <textarea id="prop-bubble-text" rows="3" class="w-full px-2 py-1.5 rounded-lg bg-gray-900 border border-gray-700 text-white text-xs focus:outline-none focus:border-sky-400">${escapeHtml(item.text)}</textarea>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] text-gray-400 mb-1">幅 (${item.w}%)</label>
+                <input type="range" id="prop-bubble-w" min="15" max="80" value="${item.w}" class="w-full accent-sky-400" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-gray-400 mb-1">高さ (${item.h}%)</label>
+                <input type="range" id="prop-bubble-h" min="10" max="50" value="${item.h}" class="w-full accent-sky-400" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] text-gray-400 mb-1">文字サイズ (${item.fontSize}px)</label>
+                <input type="range" id="prop-bubble-fs" min="9" max="26" value="${item.fontSize}" class="w-full accent-sky-400" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-gray-400 mb-1">しっぽの向き</label>
+                <select id="prop-bubble-tail" class="w-full px-1.5 py-1 rounded bg-gray-900 border border-gray-700 text-white">
+                  <option value="bottom-left" ${item.tail === 'bottom-left' ? 'selected' : ''}>左下</option>
+                  <option value="bottom-right" ${item.tail === 'bottom-right' ? 'selected' : ''}>右下</option>
+                  <option value="top-left" ${item.tail === 'top-left' ? 'selected' : ''}>左上</option>
+                  <option value="top-right" ${item.tail === 'top-right' ? 'selected' : ''}>右上</option>
+                  <option value="none" ${item.tail === 'none' ? 'selected' : ''}>なし</option>
+                </select>
+              </div>
+            </div>
+            <button id="prop-bubble-dir" class="w-full py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-white font-semibold">
+              現在: ${item.vertical ? '縦書き（横書きに切替）' : '横書き（縦書きに切替）'}
+            </button>
+          </div>
+        `;
+        document.getElementById('prop-bubble-text').oninput = e => { item.text = e.target.value; renderOverlays(); };
+        document.getElementById('prop-bubble-w').oninput = e => { item.w = parseInt(e.target.value); renderOverlays(); };
+        document.getElementById('prop-bubble-h').oninput = e => { item.h = parseInt(e.target.value); renderOverlays(); };
+        document.getElementById('prop-bubble-fs').oninput = e => { item.fontSize = parseInt(e.target.value); renderOverlays(); };
+        document.getElementById('prop-bubble-tail').onchange = e => { item.tail = e.target.value; renderOverlays(); };
+        document.getElementById('prop-bubble-dir').onclick = () => { item.vertical = !item.vertical; renderAll(); };
+        document.getElementById('prop-del').onclick = () => {
+          state.overlays = state.overlays.filter(o => o.id !== item.id);
+          state.selected = null;
+          renderAll();
+        };
+      } else if (state.selected.type === 'sfx') {
+        const item = state.overlays.find(o => o.id === state.selected.id);
+        if (!item) return;
+        box.innerHTML = `
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-rose-300">選択中: 効果音</span>
+              <button id="prop-del" class="text-[11px] text-rose-400 hover:underline font-bold">削除</button>
+            </div>
+            <div>
+              <label class="block text-[11px] text-gray-400 mb-1">文字</label>
+              <input type="text" id="prop-sfx-text" value="${escapeHtml(item.text)}" class="w-full px-2 py-1.5 rounded-lg bg-gray-900 border border-gray-700 text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-gray-400 mb-1">サイズ (${Math.round(item.scale * 100)}%)</label>
+              <input type="range" id="prop-sfx-scale" min="0.5" max="2.5" step="0.1" value="${item.scale}" class="w-full accent-rose-400" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-gray-400 mb-1">回転 (${item.rotate}°)</label>
+              <input type="range" id="prop-sfx-rot" min="-45" max="45" value="${item.rotate}" class="w-full accent-rose-400" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-gray-400 mb-1">文字色</label>
+              <div class="flex gap-2">
+                ${['#000000', '#ef4444', '#9333ea', '#f59e0b', '#0284c7'].map(c => `
+                  <button data-color="${c}" class="sfx-color-btn w-6 h-6 rounded-full border-2 ${item.color === c ? 'border-white scale-110' : 'border-gray-600'}" style="background:${c}"></button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+        document.getElementById('prop-sfx-text').oninput = e => { item.text = e.target.value; renderOverlays(); };
+        document.getElementById('prop-sfx-scale').oninput = e => { item.scale = parseFloat(e.target.value); renderOverlays(); };
+        document.getElementById('prop-sfx-rot').oninput = e => { item.rotate = parseInt(e.target.value); renderOverlays(); };
+        box.querySelectorAll('.sfx-color-btn').forEach(btn => {
+          btn.onclick = () => { item.color = btn.dataset.color; renderAll(); };
+        });
+        document.getElementById('prop-del').onclick = () => {
+          state.overlays = state.overlays.filter(o => o.id !== item.id);
+          state.selected = null;
+          renderAll();
+        };
+      }
+    }
+
+    function renderAll() {
+      renderPanels();
+      renderOverlays();
+      renderInspector();
+    }
+
+    /*************************************************************************
+     * 10. ツールバー・パレットイベント
+     *************************************************************************/
+    document.querySelectorAll('.layout-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.layout;
+        const prevImgs = state.panels.map(p => p.imgSrc);
+        state.layoutKey = key;
+        state.panels = createInitialPanels(key);
+        state.panels.forEach((p, i) => {
+          if (prevImgs[i]) p.imgSrc = prevImgs[i];
+        });
+        state.selected = null;
+
+        document.querySelectorAll('.layout-btn').forEach(b => {
+          b.className = 'layout-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-gray-800 text-gray-300 hover:bg-gray-700 transition';
+        });
+        btn.className = 'layout-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-500 text-black transition';
+        renderAll();
+      });
+    });
+
+    document.getElementById('btn-clear-page').addEventListener('click', () => {
+      state.panels.forEach(p => {
+        p.imgSrc = null; p.offsetX = 0; p.offsetY = 0; p.scale = 1; p.flipX = false; p.filter = 'none';
+      });
+      state.overlays = [];
+      state.selected = null;
+      renderAll();
+      showToast('ページをクリアしました', 'info');
+    });
+
+    document.querySelectorAll('.add-bubble-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const style = btn.dataset.bubble;
+        const newItem = {
+          id: 'ov-' + Date.now(),
+          type: 'bubble',
+          style,
+          text: style === 'shout' ? 'なっ…\nなんだと！？' : style === 'cyber' ? 'SYSTEM:\n異常ヲ検知' : 'ここにセリフを\n入力しよう',
+          x: 25 + Math.random() * 20,
+          y: 20 + Math.random() * 30,
+          w: 34,
+          h: 18,
+          vertical: style !== 'cyber',
+          tail: 'bottom-left',
+          fontSize: 13
+        };
+        state.overlays.push(newItem);
+        state.selected = { type: 'bubble', id: newItem.id };
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll('.add-sfx-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const text = btn.dataset.sfx;
+        const newItem = {
+          id: 'sfx-' + Date.now(),
+          type: 'sfx',
+          text,
+          x: 20 + Math.random() * 35,
+          y: 25 + Math.random() * 40,
+          scale: 1.1,
+          rotate: Math.floor(Math.random() * 24 - 12),
+          color: text === 'ドン！！' ? '#ef4444' : text === 'ゴゴゴ…' ? '#9333ea' : '#000000'
+        };
+        state.overlays.push(newItem);
+        state.selected = { type: 'sfx', id: newItem.id };
+        renderAll();
+      });
+    });
+
+    document.getElementById('comic-page').addEventListener('mousedown', () => {
+      state.selected = null;
+      renderAll();
+    });
+
+    /*************************************************************************
+     * 11. 高解像度PNG書き出し（1000x1400px / CORS安全フォールバック付き）
+     *************************************************************************/
+    function loadImageForCanvas(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        if (!src.startsWith('data:')) {
+          img.crossOrigin = 'anonymous';
+        }
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error('Image load/CORS error'));
+        img.src = src;
+      });
+    }
+
+    document.getElementById('btn-export').addEventListener('click', async () => {
+      try {
+        showToast('PNG画像を書き出しています...', 'info');
+        const W = 1000;
+        const H = 1400;
+        const pageEl = document.getElementById('comic-page');
+        const domRect = pageEl.getBoundingClientRect();
+        const ratio = W / domRect.width;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, W, H);
+
+        let skippedCorsCount = 0;
+
+        // 1. コマの描画
+        for (const panel of state.panels) {
+          const px = (panel.x / 100) * W;
+          const py = (panel.y / 100) * H;
+          const pw = (panel.w / 100) * W;
+          const ph = (panel.h / 100) * H;
+
+          ctx.save();
+          ctx.translate(px + pw / 2, py + ph / 2);
+          if (panel.rot) ctx.rotate((panel.rot * Math.PI) / 180);
+
+          ctx.beginPath();
+          ctx.rect(-pw / 2, -ph / 2, pw, ph);
+          ctx.fillStyle = '#f3f4f6';
+          ctx.fill();
+          ctx.save();
+          ctx.clip();
+
+          if (panel.imgSrc) {
+            try {
+              const img = await loadImageForCanvas(panel.imgSrc);
+              const filterMap = {
+                none: 'none',
+                manga: 'grayscale(100%) contrast(185%) brightness(105%)',
+                halftone: 'grayscale(100%) contrast(225%) brightness(115%)',
+                sepia: 'sepia(85%) contrast(115%)',
+                cyber: 'invert(90%) hue-rotate(180deg) saturate(210%) contrast(120%)'
+              };
+              ctx.filter = filterMap[panel.filter] || 'none';
+
+              const imgAspect = img.width / img.height;
+              const boxAspect = pw / ph;
+              let drawW, drawH;
+              if (imgAspect > boxAspect) {
+                drawH = ph;
+                drawW = ph * imgAspect;
+              } else {
+                drawW = pw;
+                drawH = pw / imgAspect;
+              }
+
+              ctx.translate(panel.offsetX * ratio, panel.offsetY * ratio);
+              ctx.scale(panel.scale * (panel.flipX ? -1 : 1), panel.scale);
+              ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+              ctx.filter = 'none';
+            } catch (corsErr) {
+              // 外部ホストがCORSをブロックした場合はプレースホルダーを描画して継続
+              skippedCorsCount++;
+              ctx.fillStyle = '#e5e7eb';
+              ctx.fillRect(-pw / 2, -ph / 2, pw, ph);
+              ctx.fillStyle = '#6b7280';
+              ctx.font = '700 24px "Noto Sans JP", sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText('外部画像(CORS制限)', 0, 0);
+            }
+          }
+          ctx.restore();
+
+          ctx.lineWidth = 6;
+          ctx.strokeStyle = '#000000';
+          ctx.strokeRect(-pw / 2, -ph / 2, pw, ph);
+          ctx.restore();
+        }
+
+        // 2. 吹き出し・効果音の描画
+        for (const item of state.overlays) {
+          if (item.type === 'bubble') {
+            const bx = (item.x / 100) * W;
+            const by = (item.y / 100) * H;
+            const bw = (item.w / 100) * W;
+            const bh = (item.h / 100) * H;
+
+            const svgStr = getBubbleSvg(item.style, item.tail).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
+            const bImg = await loadImageForCanvas(svgToDataUrl(svgStr));
+            ctx.drawImage(bImg, bx, by, bw, bh);
+
+            const fs = item.fontSize * ratio;
+            ctx.font = `700 ${fs}px "Noto Sans JP", sans-serif`;
+            ctx.fillStyle = item.style === 'cyber' ? '#67e8f9' : '#000000';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            const lines = item.text.split('\n');
+            if (item.vertical) {
+              const colGap = fs * 1.25;
+              const startX = bx + bw / 2 + ((lines.length - 1) * colGap) / 2;
+              lines.forEach((line, li) => {
+                const chars = [...line];
+                const charGap = fs * 1.08;
+                const startY = by + bh / 2 - ((chars.length - 1) * charGap) / 2;
+                chars.forEach((ch, ci) => {
+                  ctx.fillText(ch, startX - li * colGap, startY + ci * charGap);
+                });
+              });
+            } else {
+              const lineGap = fs * 1.3;
+              const startY = by + bh / 2 - ((lines.length - 1) * lineGap) / 2;
+              lines.forEach((line, li) => {
+                ctx.fillText(line, bx + bw / 2, startY + li * lineGap);
+              });
+            }
+          } else if (item.type === 'sfx') {
+            const sx = (item.x / 100) * W;
+            const sy = (item.y / 100) * H;
+            ctx.save();
+            ctx.translate(sx + 60 * ratio, sy + 20 * ratio);
+            ctx.rotate((item.rotate * Math.PI) / 180);
+            ctx.scale(item.scale, item.scale);
+            ctx.font = `900 ${32 * ratio}px "Dela Gothic One", "Noto Sans JP", sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.lineWidth = 8;
+            ctx.strokeStyle = '#ffffff';
+            ctx.strokeText(item.text, 0, 0);
+            ctx.fillStyle = item.color;
+            ctx.fillText(item.text, 0, 0);
+            ctx.restore();
+          }
+        }
+
+        const link = document.createElement('a');
+        link.download = `scrapbook-comic-v2-${Date.now()}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+
+        if (skippedCorsCount > 0) {
+          showToast(`PNG保存完了（※一部外部画像はCORS制限により省略）`, 'info');
+        } else {
+          showToast('PNG画像を保存しました！', 'success');
+        }
+      } catch (err) {
+        showToast('書き出しに失敗しました: ' + err.message, 'error');
+      }
+    });
+
+    // 初回描画
+    renderAssetTray();
+    renderAll();
+  </script>
+<!-- riken-access-counter -->
+<script>(function(){try{var d=new Date();var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));var day=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-day+3);var f=new Date(Date.UTC(t.getUTCFullYear(),0,4));var w=1+Math.round(((t-f)/864e5-3+((f.getUTCDay()+6)%7))/7);var k=location.pathname.replace(/^\\/my-website\\//,'').replace(/[^a-zA-Z0-9_-]+/g,'_')+'__'+t.getUTCFullYear()+'W'+('0'+w).slice(-2);fetch('https://abacus.jasoncameron.dev/hit/riken-my-website/'+k,{mode:'no-cors',keepalive:true});}catch(e){}})();</script>
+</body>
+</html>

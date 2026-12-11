@@ -376,5 +376,12 @@
     "category": "アプリ（スマホ向け）",
     "url": "https://morinokum.github.io/my-website/apps/scrapbook_comic_maker.html",
     "added": "2026-12-12"
+  },
+  {
+    "id": "app:scrapbook_comic_maker_v2",
+    "title": "スクラップブック・コミックメーカー v2（無料画像サルベージ版）",
+    "category": "アプリ（スマホ向け）",
+    "url": "https://morinokum.github.io/my-website/apps/scrapbook_comic_maker_v2.html",
+    "added": "2026-12-12"
   }
 ]

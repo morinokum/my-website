@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>スペースウサギ ボウリング</title>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--win:#0018b8;--fg:#fff;--hi:#f8d800;--us:#58a8f8;--uk:#f87878;--ok:#58e878;--dim:#8898e8;box-sizing:border-box}
+*,*::before,*::after{box-sizing:inherit}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 'DotGothic16',monospace;min-height:100vh}
+body{max-width:480px;margin:0 auto;padding:6px;user-select:none;-webkit-tap-highlight-color:transparent}
+.w{background:var(--win);border:4px double var(--fg);padding:6px 8px;margin-bottom:6px}
+.row{display:flex;gap:6px;align-items:center}
+.between{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.sp{width:64px;height:64px;image-rendering:pixelated;border:2px solid var(--fg);background:#000;flex-shrink:0}
+.sm{width:36px;height:36px;image-rendering:pixelated;border:2px solid var(--dim);background:#000;flex-shrink:0}
+.xs{width:28px;height:28px;image-rendering:pixelated;border:1px solid var(--dim);background:#000;flex-shrink:0}
+h1{font:inherit;font-size:26px;line-height:1.25;text-align:center;margin:8px 0 4px;color:var(--hi);text-shadow:3px 3px 0 #c82800}
+.sub{text-align:center;margin:0 0 6px;letter-spacing:3px;font-size:12px;color:var(--dim)}
+.c{display:flex;align-items:center;width:100%;padding:5px 4px 5px 1.4em;position:relative;font:inherit;color:inherit;background:none;border:0;text-align:left;cursor:pointer}
+.c:hover,.c.s,.c:active{color:var(--hi)}
+.c.s::before,.c:hover::before,.c:active::before{content:"▶";position:absolute;left:0;color:var(--hi)}
+.c:disabled{opacity:.4;cursor:default}
+.c:disabled::before{content:""}
+.btn{font:inherit;font-size:14px;background:#000;color:var(--fg);border:2px solid var(--fg);padding:6px 10px;cursor:pointer}
+.btn:active,.btn.hi{border-color:var(--hi);color:var(--hi)}
+.btn:disabled{opacity:.38;cursor:default}
+.mini-btn{font:inherit;font-size:12px;background:#000;color:var(--fg);border:2px solid var(--fg);padding:2px 7px;cursor:pointer}
+.mini-btn.on{border-color:var(--hi);color:var(--hi)}
+.t{color:var(--hi)}.ok{color:var(--ok)}.red{color:var(--uk)}.us{color:var(--us)}.dim{color:var(--dim)}
+.lane-wrap{background:#000;border:4px double var(--fg);margin-bottom:6px;position:relative;overflow:hidden}
+#lane{display:block;width:100%;height:auto;image-rendering:pixelated;cursor:pointer;touch-action:manipulation}
+.score-tbl{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
+.score-tbl th,.score-tbl td{border:1px solid var(--dim);text-align:center;padding:2px 1px}
+.score-tbl th{background:rgba(0,0,0,.35);color:var(--dim);font-weight:normal}
+.score-tbl td.cur{background:rgba(248,216,0,.22);border-color:var(--hi)}
+.score-tbl .nm{width:72px;text-align:left;padding-left:4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.score-tbl .tot{width:42px;color:var(--hi);font-weight:bold}
+.rolls{font-size:11px;color:var(--fg);letter-spacing:1px;min-height:14px}
+.fsum{font-size:12px;color:var(--ok);min-height:15px}
+.pad{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:6px;margin-top:6px}
+.pad button{padding:10px 4px;font-size:15px}
+.meter-box{background:#000;border:2px solid var(--fg);padding:4px 6px;margin-bottom:6px}
+.meter-bar{height:16px;background:#101840;border:1px solid var(--dim);position:relative;overflow:hidden}
+.meter-fill{height:100%;background:var(--ok)}
+.meter-cur{position:absolute;top:0;bottom:0;width:6px;background:var(--hi);transform:translateX(-50%)}
+.meter-mid{position:absolute;top:0;bottom:0;left:50%;width:2px;background:#fff;opacity:.65}
+.list-scroll{max-height:320px;overflow-y:auto;padding-right:2px}
+.card-row{border-bottom:1px dashed var(--dim);padding:6px 0}
+.card-row:last-child{border-bottom:0}
+.tag-bar{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+.tbtn{font:inherit;font-size:12px;background:#000;color:var(--fg);border:2px solid var(--dim);padding:2px 6px;cursor:pointer}
+.tbtn.on{border-color:var(--hi);color:var(--hi)}
+.hero-box{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 4px}
+.hero-sp{width:96px;height:96px;image-rendering:pixelated;border:3px solid var(--hi);background:#000;flex-shrink:0}
+.parade{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:8px 0}
+.msg{min-height:2.9em;font-size:13px}
+.stat-mini{font-size:12px;color:var(--dim)}
+.kbd{font-size:11px;color:var(--dim);text-align:center;margin-top:4px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const BOWLERS = [{"id":"SU-00","name":"スペースウサギ","epithet":"リ研工業の宇宙うさぎ","tag":"リ研工業","pwr":4,"crv":4,"ctrl":5,"style":"しゅじんこう","skill":"super","skillName":"スペースストライク","quote":"ぜんピン たおすぴょん！"},{"id":"GB-01","name":"アメリカ猫","epithet":"反逆のトリックスター","tag":"アメリカ編","pwr":3,"crv":5,"ctrl":4,"style":"トリッキー","skill":"まきゅう","skillName":"茶会カーブ","quote":"トリッキーにきめるにゃ！"},{"id":"GB-02","name":"アメリカウサギ","epithet":"開拓の旗手","tag":"アメリカ編","pwr":4,"crv":3,"ctrl":5,"style":"バランス","skill":"heavy","skillName":"うさぎダッシュ球","quote":"スペースウサギの ほんきだ！"},{"id":"GB-03","name":"アメリカ犬","epithet":"1分で駆ける民兵","tag":"アメリカ編","pwr":5,"crv":2,"ctrl":3,"style":"パワー","skill":"heavy","skillName":"ミニット剛速球","quote":"まっすぐ ぶちぬくワン！"},{"id":"GB-04","name":"フランス狐","epithet":"海を越えた援軍貴族","tag":"アメリカ編","pwr":3,"crv":5,"ctrl":4,"style":"カーブ","skill":"curve","skillName":"貴族のワルツ球","quote":"エレガントに 曲げましょう"},{"id":"GB-05","name":"大陸軍ワシ","epithet":"自由の総司令官","tag":"アメリカ編","pwr":5,"crv":3,"ctrl":4,"style":"パワー","skill":"shock","skillName":"総司令の号令","quote":"全ピン まとめてなぎ倒す！"},{"id":"GB-06","name":"伝令馬","epithet":"真夜中の急使","tag":"アメリカ編","pwr":4,"crv":2,"ctrl":4,"style":"スピード","skill":"heavy","skillName":"真夜中の疾風球","quote":"だれより速く ストライク！"},{"id":"GB-09","name":"発明家リス","epithet":"独立の天才発明家","tag":"アメリカ編","pwr":3,"crv":4,"ctrl":5,"style":"コントロール","skill":"slow","skillName":"避雷針ねらいうち","quote":"計算どおりの コースだよ"},{"id":"GB-10","name":"開拓バイソン","epithet":"フロンティアの守護者","tag":"アメリカ編","pwr":5,"crv":1,"ctrl":3,"style":"パワー","skill":"giant","skillName":"バイソン重戦車","quote":"ピンごと 吹き飛ばしてやる"},{"id":"GB-11","name":"狙撃手ハヤブサ","epithet":"独立の狙撃手","tag":"アメリカ編","pwr":4,"crv":3,"ctrl":5,"style":"コントロール","skill":"slow","skillName":"ハヤブサ狙撃","quote":"ヘッドピンは 逃がさない"},{"id":"GB-14","name":"自由のビーバー","epithet":"大陸軍の工兵隊長","tag":"アメリカ編","pwr":3,"crv":3,"ctrl":4,"style":"ディフェンス","skill":"bumper","skillName":"工兵の防壁レーン","quote":"ガターは しっかり塞ぐよ！"},{"id":"GB-15","name":"バレンタイン伯爵","epithet":"大英帝国総督","tag":"大英帝国編","pwr":4,"crv":4,"ctrl":4,"style":"オールラウンド","skill":"shock","skillName":"総督の威厳","quote":"余のボウルに ひれ伏すがよい"},{"id":"GB-16","name":"ポム","epithet":"王立補給官","tag":"大英帝国編","pwr":3,"crv":4,"ctrl":5,"style":"コントロール","skill":"bumper","skillName":"王立補給ガード","quote":"ていねいに 狙いますわ！"},{"id":"GB-17","name":"レッドコート熊","epithet":"王立近衛兵","tag":"大英帝国編","pwr":5,"crv":2,"ctrl":3,"style":"パワー","skill":"giant","skillName":"近衛ベア砲","quote":"力こそ 正義クマ！"},{"id":"GB-18","name":"東インドフクロウ","epithet":"冷徹な紅茶商人","tag":"大英帝国編","pwr":3,"crv":5,"ctrl":4,"style":"カーブ","skill":"curve","skillName":"冷徹フクロウ回転","quote":"利益どおり 10本回収だ"},{"id":"GB-19","name":"王立海軍ライオン","epithet":"大英帝国提督","tag":"大英帝国編","pwr":5,"crv":3,"ctrl":4,"style":"パワー","skill":"shock","skillName":"提督の艦隊波","quote":"大海原のうねりを 見よ！"},{"id":"GB-20","name":"王党派スパイ黒猫","epithet":"ロイヤリスト諜報員","tag":"大英帝国編","pwr":3,"crv":5,"ctrl":4,"style":"トリッキー","skill":"curve","skillName":"黒猫シャドウ球","quote":"よめない曲がりで いくにゃ"},{"id":"GB-23","name":"解放のシカ","epithet":"解放の大統領","tag":"南北戦争編","pwr":4,"crv":3,"ctrl":5,"style":"バランス","skill":"slow","skillName":"解放のまっすぐ","quote":"正々堂々 勝負しよう"},{"id":"GB-24","name":"北軍将軍ウルフ","epithet":"北軍総司令官","tag":"南北戦争編","pwr":5,"crv":3,"ctrl":3,"style":"パワー","skill":"heavy","skillName":"北軍ウルフ強打","quote":"容赦なく たたき割るぜ"},{"id":"GB-25","name":"エリザベス女王","epithet":"太陽の沈まぬ玉座","tag":"大英帝国編","pwr":4,"crv":5,"ctrl":5,"style":"ロイヤル","skill":"shock","skillName":"太陽の玉座","quote":"王冠にふさわしい 一投を"},{"id":"GB-26","name":"王室コーギー","epithet":"宮殿の小さな護衛","tag":"大英帝国編","pwr":3,"crv":4,"ctrl":5,"style":"コントロール","skill":"bumper","skillName":"コーギーの守り","quote":"小さくても 負けないワン！"},{"id":"GB-27","name":"傭兵オオカミ","epithet":"金貨で動く歴戦の牙","tag":"大英帝国編","pwr":5,"crv":4,"ctrl":3,"style":"パワー","skill":"heavy","skillName":"歴戦の牙ショット","quote":"賞金ぶんは しっかり倒すぜ"},{"id":"GB-31","name":"ナイト・バレンタイン伯爵","epithet":"変身・王冠の聖騎士","tag":"聖騎士＆艦隊編","pwr":5,"crv":5,"ctrl":4,"style":"聖騎士","skill":"giant","skillName":"聖騎士メテオ球","quote":"変身完了！ これが真の力だ"},{"id":"GB-32","name":"ナイト・ポム","epithet":"変身・王立近衛騎士","tag":"聖騎士＆艦隊編","pwr":4,"crv":4,"ctrl":5,"style":"聖騎士","skill":"slow","skillName":"近衛騎士の精密球","quote":"一分のスキも ありません！"},{"id":"GB-33","name":"アイリッシュ犬","epithet":"誇り高き猟犬","tag":"アイルランド編","pwr":4,"crv":3,"ctrl":4,"style":"スピード","skill":"heavy","skillName":"猟犬ダッシュ","quote":"誇りにかけて ストライクだ！"},{"id":"GB-34","name":"シャムロック猫","epithet":"幸運の三つ葉","tag":"アイルランド編","pwr":3,"crv":5,"ctrl":5,"style":"トリッキー","skill":"shock","skillName":"幸運の三つ葉","quote":"ラッキーピンで 全倒しにゃ！"},{"id":"GB-35","name":"ケルト鹿","epithet":"森の角笛使い","tag":"アイルランド編","pwr":4,"crv":4,"ctrl":4,"style":"バランス","skill":"bumper","skillName":"森の角笛","quote":"風のむくまま 転がそう"},{"id":"GB-36","name":"ハープ白鳥","epithet":"自由の吟遊詩人","tag":"アイルランド編","pwr":3,"crv":5,"ctrl":5,"style":"カーブ","skill":"curve","skillName":"ハープの旋律球","quote":"美しい弧を えがきます"},{"id":"GB-37","name":"霧のアカギツネ","epithet":"ダブリンの智将","tag":"アイルランド編","pwr":4,"crv":5,"ctrl":4,"style":"トリッキー","skill":"curve","skillName":"霧の幻惑カーブ","quote":"ダブリンの霧に まどえ"},{"id":"GB-38","name":"黄金のワシフクロウ","epithet":"ケルトの賢者","tag":"アイルランド編","pwr":4,"crv":4,"ctrl":5,"style":"コントロール","skill":"slow","skillName":"賢者の見切り","quote":"すべての軌道は 見えておる"}];
+const TRUMPS = [{"id":"GB-07","name":"メイフラワー号の出航","epithet":"新大陸への希望","tag":"アメリカ編","fx":"slow","desc":"次の1投、ゲージが超ゆっくりになる"},{"id":"GB-08","name":"独立宣言","epithet":"1776年7月4日","tag":"アメリカ編","fx":"heavy","desc":"次の1投、球威が大幅アップしてピンを貫通"},{"id":"GB-12","name":"自由の鐘","epithet":"フィラデルフィアの響き","tag":"アメリカ編","fx":"shock","desc":"次の1投、衝撃波で周囲のピンが倒れやすい"},{"id":"GB-13","name":"バンカーヒルの防壁","epithet":"不屈の塹壕陣地","tag":"アメリカ編","fx":"bumper","desc":"このフレーム中、ガター防止の防壁が出現"},{"id":"GB-21","name":"印紙法の発布","epithet":"王冠の勅令","tag":"大英帝国編","fx":"curve","desc":"次の1投、カーブのキレが強化される"},{"id":"GB-22","name":"大英帝国の砲撃命令","epithet":"王立艦隊の一斉射撃","tag":"大英帝国編","fx":"shock","desc":"次の1投、砲撃の衝撃波でピンを吹き飛ばす"},{"id":"GB-28","name":"紅茶貿易船","epithet":"七つの海の商船団","tag":"大英帝国編","fx":"slow","desc":"次の1投、ゲージが安定して狙いやすい"},{"id":"GB-29","name":"無敵艦隊","epithet":"大洋を覆う王冠の艦隊","tag":"聖騎士＆艦隊編","fx":"giant","desc":"次の1投、ボウルが巨大化して当たり判定UP"},{"id":"GB-30","name":"変身ベルト","epithet":"王家の秘宝・緊急変身","tag":"聖騎士＆艦隊編","fx":"super","desc":"次の1投、巨大化＋衝撃波のスーパー投球！"},{"id":"GB-39","name":"エメラルドの防壁","epithet":"霧のバリケード","tag":"アイルランド編","fx":"bumper","desc":"このフレーム中、霧の防壁でガターを完全防止"},{"id":"GB-40","name":"ダブリン独立宣言","epithet":"自由国の夜明け","tag":"アイルランド編","fx":"heavy","desc":"次の1投、気合の剛速球でスプリットを粉砕"}];
+const SPRITES = {"GB-01":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAASFBMVEX//uf9+OH+89n88tv98NL68Nf97s7668nz69Ht5czg2sjTyrzIua7DmY6KjIuNaltjY2bLMi/EEx+INDcyQWIxNkEwNkAkIzlTEDanAAABvElEQVR42nWSCZbjIAxEY1YBYjPQuf9Np+SlnZ6ZrvjxbPGlUgSv1bwz1hqntFMh5cJsyVltnLPk29dLABDamMi5zbVWy9lhX7J8FYAAG61Nyn2s9V6jslWIoOoJeHs6oELfxxqdkzJKW+fcZQEDrYwh5n4qGaUOD7p7cMhQLvcb2KSE1vbqAQ6Qot73Dij3TGqTGk8PyFcqIjczfj2LI2Rd/bbAF1rshV1kANu2wUJfPVgl0gD27H0AQEEK3BZ0AMZUAD1hv+cY9RHyj4VSYrHvtQ4snAgRbal+z0Gjx32M0WoboyYmcbhHjX0ZSx5zzpZSaxwT6WfUAsugYgNQQigze/Y40HtQ6OGoUaZU4MizFT6O+x41hm6dSUgH06KAbD4PSw7TaMQToBm5gXKSdPUQyIkJz5lPoBS2x2G6Zw5ye3IJGRYhFXJHUbqv3KXAeEqJ+I/e0xEJAqz6u9oSYJd7cDwfep8SYJy7/Vfga/xP7ZQADY19KtKjo8lW5przPbEiY834erS1BSDyD23/ACHFFAl3JBBmEEValpTiBURshBADBUFOySfZG7AI2ABG3iRTnrDdFp+mfwnAHxadK/tU6pHrAAAAAElFTkSuQmCC","GB-02":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAASFBMVEX//eb9+OH889z+8tf98NT58Nj87s/97cz97Mv37dL26Mfr5c7p2MDY1MTavo7TnliNioB4b19/U0tjUUs7P1MwNT+rGSgpKjyUsrGvAAABuUlEQVR42nWSCY7lIAxEEwNO2Nd07n/TKZNFGU1P6StfmEfZ2CxHdbs1hjdF7D0Tk/V204Z3ttbVYxFgZxBM2gcLIARwekPsASxjRazJB0/aACDFWlwfwGhmRVrZEIyyMQUlSyS5AdByRA7HEEo9q8V65riAbWOtSGlSMeXcj7Ma4Y3RlwPugBSCKOyDOJMiEo+nBmNmQJHLUy3BDke0vlPskgMOFHJOYuJo6q0Bm0o8AJTiCgCl4cDPNVGDQsRZACkE2AShJYt7boEU6IFOkkI+pMX1TSF9IABB8iMDfNBRNIL3JwXuqYOc9TFHn3LEUKSVn1koEvOyLnFdSk6eZRjvNDFdxTGlMmJsMfYag4zT2qeG2UqbYqqlnb2cxafd6G1/pznn7XIqfYyfY5yjZqeN/dSwb8aE3EbvA0wbLTt5UE8N8LKGccnWjhPDbC0n931yt0KuQ46PUVO4QwIc7VKtrUPXp946BPj5TeclAfobbL8DZ2+/qF+aDql8Ff1X8xYFdaM50NHriMtH6wTiX6J/AY+w92Zue09Yym+uL8De+RCff/NrVnkmN2Ds3PYvgPX6SbEu/xWAP/rNLeDluRHxAAAAAElFTkSuQmCC","GB-03":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAASFBMVEX//uf999/98tf78tr979L97s7579b77Mry6tDr48vg1L7euIzCuarNn3eolIbEgFCYfnBzcGSMXk1xUEy0HytKSFExNkAqKzvlYTdMAAABvklEQVR42m2SCbKjMAxEg3fJC17G5P43nZYhJJWfDqky9rNaC4+jeW+cM1Zpq5RPZbYU8GK8dS604wHAWqO1sc4bE/ucc1TSyuKW8wsIbhHETDHvY4w9swTEnRfggFCE8r6UIynEsBcAM61V6rXwBew54Lr5yAEWZQ4B5AfAGFjoOweljM19rwnHvHxo09h7WcBhc9guMe7sKe4dEUTOvi0oZ+TIpTDXnnmD4GGuCApaReQ68KQAT2PuKsIJpAztPaJPSSOAQP5toZIkn1Hr6DkHHCqlX2WukpBE5jpqHzVG5CB9uiIELSUZFzy10edAuix31LvVYrEps/HofTapR69hXI3yfk3TbIpHrScQZBR3q2WwYJRJIyXkyOKh3UeZ+FyQtKU+WABCCLll/QUEKwO1qKERoQ2MnrFdxAnIuTMeFZYQ2uw1lVaxGcKZA3nvg/exY5RMBUmWOc9dEuDol0a/V2PMtnQAmP9+6XnqE9h/ARPAc/zUXJIILZUvUXhpJdnqPOaEGzTbPJ4zPF7aFsDpS9sXQEwISlBiZsfrHSsmfQLrLMjD+MtCvnKMUj9uADRxYHIn8GXxtvwjAP8BJ20sqU0aWboAAAAASUVORK5CYII=","GB-04":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAASFBMVEX//eb9+OD889r98NX979H68Nf87c787Mr47M7x69Lz58vl4dDa08jFwMO1qbGXjIuAdnVwb2x/VkxiW2S5Gig2QmwwNT8eHTJrj2W9AAABxUlEQVR42nWSi7KbMAxEg2UbvyTZuND//9OugBsybbpMGLCPtOug1zHWNYYQ1+AikXe4Qi3kPFZzGcfrGGVdfQjeu5xDadxa4+zI1tJ6ASnGGJz3lbnPMTflTJFc8OsNBNRjgTLzmMexTS3eOYprTCdgERx5WqixjDnBaHI+mscNRNQ7oiUjADfpk8E79wOkEMjbggsMCXMjt6BnvDMAcCbEwm4T3CoODNFj8dNBsqvWIyxW8mNB5C5lFkFQFS7ogLq3RSAyqqp2EVWRapber48FYgVs6dSOS9naPsc0C4qybahFh9G14R1l72PaP9mwr1xrk9E72x/j7wwFcbwruqF1rZV133dGBeruDKdHYmlIiDMOAGIWTwacIvrSXr3rEMH+roiIj3XPQ0aEGIrIHH2o7tr3XsiG6M6QkzVJ8O4nYCkqBia9B8b2fUQEPQExIK4pXyM3MXKl4JZK044Y2oCWa9WAY/umcekw4Nc3/b70CWz/Bb5azEsGTPuIH6r5UT2Pqcex72h2TBvp2V6Plm5AO0fVvsKp5R+gtpbxqya0bRWPGe+51gvIFZN6K78fMiZ/uYBwFrRzN5+QPXxYfJr+JQB/AIVnLRwiDpq3AAAAAElFTkSuQmCC","GB-05":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAASFBMVEX//+r/+uD/+d3/9tn59dz78ND+68X+6cP068/y48Dd28rUzLjFuqWnoJWSgm5oYlheV0tPT1NrNTqyEiNAOD8nLDklJzASGTairTVtAAABuElEQVR42nWS0bbjIAhFUxONiqBkMP7/nw6Y9DZ3Tec8tAa3wEGXs6V9371zLhaIbg229nfIt3O5gODdq9SSoZSSolK6/3q9LiCGMIkIVFB6q5SufbfuE/DOTyJS69LHeUqZ+6sP6QKUVSSUY4zOzH3U5GZo/wE0m+LIgoiAhJs1u7+B5Fcr6IGErUmk4mfR4MPtQpfr6oAqAqRUiJJG9NjD5uRz1gqaASyn+9hUfCoBmghB8126gPenR2paBWeF+8zHhXNrIhKhkrEWH6aJt03d1LZDEekdCxZCjawGXUCYfEh1qLhUJgxq3I7tHxfBlz66jhLrqKSf68PFdVU8OtAY1IaQTd6Qt01bo6Zfch/EQ2r01xO4gTlprcBl464AC0AJE7ld2E3syARFByXMUgnsNvZf171nHbMOs1JrgvC5bk4xpkvUpeoglECYQWAFhrR2mNohpz6nQ0yNuWmmU4HzzzedY+oHoH+AUxGZwJDji2Yde8KLvmF8CPJTs8mGIizmnrkyLE9t1QB4ZohfgKhpY94y5Lkwbdtmf/EG8jt+K0YF4vydwBY1lGd3YFmi7T1LbMt/pcBf4CQsQ9Cyg6IAAAAASUVORK5CYII=","GB-06":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAASFBMVEX//+z//OP/+t389tn889L/7cj07tP+6sPu5s3k3MHbx6TEoXu3d1CXj4V2YlWdRC1vSjtSTkuSJyarChtaJSQqLDAlKTApHSoeM5lHAAABxUlEQVR42nWSCZKjMAxFA16wFi84At//piMZOktXz4ciYD3L+lIe576p/Lqufv4ESPP1WtrPxwUE76ILCKsDYozB4suyXEAI+r0hgidOwF0qw4yvbpuAX33YdCM5rMy1ixHeDgo3oKw3IHquKjGCwFveH2BZsUjW/AZoil7Rwjdg9Tri2hA1PM/onWfl4XahZSpQFSicS5XWe07eaRXlx+ZGxIzAhEi9td7ITZsXYD6JkGibQMtNGmB8NcpaBkSWg4s+hbJIK2D7Xi6S1sBkDrmMrMkyvl3MpluR1IZIaWPsqL68Nfi2qa+AKDJGr63Lee7JOq0zew1LPccmQ3phA0YOny4svC4rWYdu4Cxg4/qxqVXoODbSIZTSZZxjDLLlG7Bsc6JFOmubxzhaMxchvIel8eBSkSYmRkxh+5imxXVmLmsZMkrRhuJ73JBSAlVK2LpcGbiVtAGgAef+lshxEXIcc+FUYDxVfd4fGpcOBeRZn/pHeXL9BtTrMYEhf+m4ZEfsmF9C+NYscs+zoGI15ce31tlJuDbbA/4EEuiVYozWjbTEuyu65i4gWo+SIbquWDQlvdxyAxbUHTCBBPH3Ee7xXynwD8fFLVtcSWYfAAAAAElFTkSuQmCC","GB-07":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAASFBMVEX//+z+/uz//uf7+Nzw7d/m5dz26cDs3sPc2sbkzKTLyMGjuMHCmmuPm52deVlShptLZnRGV2RrMitDOzqOFyMqO0YoKjAjJC4OXdNPAAABtklEQVR42m2TiZKtIAxEVfYloHLV///T1x2cVzVLlyhJjkkQWe5LSsnR5JKLXtlBIXhvNpuPe7mPAuUAb9YZ48ZsmzU2TAD+6II3LudSU4oEVmu3zXijQHRMa41DtHpjnF1XC3sziwKj8J3sbBQACYRZN8aZYpaIzlp2IFVqVcSaAM76MAHECYi0Vs+G/j06Mh4rSV+AQxVptfFKADioNBTIXHVEVAsExo3GaxtzFYGESE0EEuS3zcNonzdDjjGEghq1cakYDCP+AjEgHrRJMEkZsp8XiIF1vWiLTaE5Oc9TgTAbPsbZ2hjwarNI094m2SHs40bsOZ+noScsIwnyEBgi3MXS7/skc1bH/Y/oSYTA1XsvRaQfYwzBxLnS+Yb0PoF97/t+QHtXFskQmiJwa0CE0AVaLQzM9kOB6+CcDgBktCRsjIvA81wIsMg+b8yxq3XdAJ4bGhTumM05HvQ/zPD5S88UM4z/zvYNQIoJPPy6v/TWefSnlS/h+31X1r2QgSXsvGT5oXku8twLnqq/AcdcUY8Ofm6eAWZ3NCZgJ2DpgewELfUCeE0BfZjfJcyqWub9Zw//ACNoL0+P7pzMAAAAAElFTkSuQmCC","GB-08":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAASFBMVEX///Hx+/X08+T59Jbl5trb2s7p3I7ixHPZqk64upyopIy2hUCDdFSSTCRlPSpPRUQwODYpLzQqLTGPGiI1HB0bFh8XDQ0RBQtxOL9NAAABmElEQVR42nWTCXaDMBBDifG+AjXm/jetZJu8Jk0UHhDmI80YWPajXVTD4dz3rUSthZBCSaVU2faFQMu11dravqFuVgDiIfF7xAnk3K4BlGAMHJYOCHkDFREAzr0Ea602elXOYfMzotULMQBKtDZYY1YlpXbeuQGcTIBDzTFQpnfhPYARcdYEC9RTCEAwhdZKOe/17YBibTmlHGMMET04CoCfDhiTd4dEAD145Whg9IyoDIBBChYRFj10wD2nqLmyw5Rz7zEajyZGyj1FRJ0KBh6RNsYYj8DpUEJmhLVGGwBdHAj12QN7NAaLiBthQuHchrIT2DLGC6mX1yGeaKxpyB2AYQ6JT+EGVmRZDpxmRF9FOwjNlWYIxk71mA+LPYIInUI6i7jUrg5c843qzd7KlfU2HK6/IsiXB8t3TeBs30VgdPmuYwpA/fmkeqJ6ngNI82JKL8C2DeAo+YPwGKgdQMG78ZR6UyHgS4llyi0vEpGA8u4p+QkQ+Aolv0TuJb4nbv2/GIB8BaTokv1sALwq77ux+xexfBWAX/c7MPuvLx7fAAAAAElFTkSuQmCC","GB-09":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAASFBMVEX//+v/+9//+t3999r78dL+68b+6cPz7NDv5Mfg2cHYwKW8t6+6l4KUkY2cWUBiXlVUUU6cLiGtCxlXNDVRHRsqLTYmKC8cHSxipJ90AAABtklEQVR42m2Si7KkIAxERwF5RR4LyP//6XaCt3TubtdMCckhpoOfqxyQVvuu8diVOZzjJdYI5euzAGy33YSwq+MgAsWBbVuAMTehKVGC6M6DFkDv2qySVFmJnOQVwgsAq+VQqEvEL5RTPwCqYe8ohZC4xl30BtgCIyagOgO9kmSNNrcLY7SCz1AbBUoAauDQl02GbOoUAvVeW+CiPzaRYznnU00M1N4JJaEFrLWy3GDP55gokbwcelygR4cG28znnC335I/HhRaTJhBRPuM5RvSZLIduwMjywJRzifG8RrREWmZzPC6M9qnllvMAoLzX6uWC0/umAKQ2xpyn9wEh9QC83n2gXGptc+YYo5NTNyCT1phAvlpL6aToo1/Dey5LHwBgESYxzRCdftvk/OHgYF4gBtEZtXx2C/DWOu+9cy4P6JpniByDQgEwWymNVWDhYoLXS20C6H+gWvn3Up+iSwD+hnCRvwC0MwSY7b8aIn5FiedLwb8lTRbcXxklZ2krft7al00+GW/ZL0AJgCFYH2HcoqjasOUIb+wCrHfWRt5zYrMsJ/+7guZIXF1Zq/59xVfo87uHv4qRKjbzusbhAAAAAElFTkSuQmCC","GB-10":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAASFBMVEX//+z//OH/+9/++Nz89NT78ND/7cb/68X/6sTy6c3m3sbKvae4glKXi3x2X0mKTy1zSCxWTEZrMDK0DSBGJR8pLTclKTIfFh/+8khSAAABuElEQVR42m2SCZaEIAxEWzaFsA/I/W86FbBtZ6nns23ySVKB11mOfd+1EEIdh3PuOPCtsaSwpMv5WoBRYpMUa6uRrJSG49u2qciA1mYSrjRWCU6vuJDHzKCEYsLGtlTIzLjU5gLAAqE6LsBxfO66AcZDa6NmJghtcvgNHEoK7qeNEb33AITktnajzeXCGK1UHGNkIt8GacMrEnni2yayAWjN+zwaGQ5ut83DTFEDkFIbBYO4pNcc1h9KPqVaa/bOvPVwsVFM3qeYa0qk1GzyY1NIZUJKTNSSk7dCIL0xF2D4kxDMKeXee4rOrEmr/T4sx/GaAZw9JyJy6uECIyE0GJAhjXHmFGKMwcmPTS0D6jv2gRI5xlxyDahzAZg0dnt/ARGVYsoB12hdGM0mMxPex95LZiAz8DlNYcMi0GThVkCF+7idtdY5NIZB5N4YmBlwQR0DZ1lqvzQXTwDt6z/hcsDxuAHvv/wv4Byjj84lWv1HfYkzFApPuadougjwPp9eSizu9ZCYk3Qh0HzwIpJPQE4AQ8Ao5HxbxzNZsvYJXEsApMSPskpJuV0ArW3WzpFuf0r8qPpTAL4BpaMuaCP9mtEAAAAASUVORK5CYII=","GB-11":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAASFBMVEX//+3//+z//OD++d379dn68tP/7cf/68X1687y477f3cnHvaygl42GjJJnZ2hkUEhVT0o1QkCzEiNULSwuLC43IyAhLC0RHiCfQGK8AAABuklEQVR42n2TiZLjIAxEE5tb4lpA/v8/3QacY6pmtwubQw+JDs5DirfWu/M4tLU6EJE7TwytPrBU5LEAjuE8zmApxpSYnNnxQ+cJYEopkVKRIwA0vuPKLkAfynguMcRUQEQmXvFTG38DGCNJSbNNgNYS6ryBOffcEE+RIWRH+AVYda6ChtM8IXEkZRA3Rru8XWAISFGskbyn6A2kz/N24WcyQI4XQMxe76QvwGx5AIU5FUJ8awP6NePcJbH0zBzs3vNxcZwqSm9NUhmj5UT+40If2A26iow2amq55Aw/3tyA0dOUZRG5RuvSUgqcW2Z9/9QrmXHlkutCjt5yxp2mltTHJkyHei211mrHfcHOG0AYh0wbGDjoVUSi9foFqOnCYfEmBooJzbr6Y1MT4mXGkQJd9cZ+36Y2jG1csR9WxnUV97lu75z3Pl0inJFfOgDhtejnNyklF6iNmXzMN55etgTA+PObxvbUAbQ559V+AB0nXYC031Q7VPssUYm/Fb5F64/D9a2SSnh+6UwTCF/7idQOPVbbgAsBDY9aaZ1bnZqdugGnnHNKHXgHBWGs8Imhu4Hnv7RLqOf/gL+zKi7kjWDhswAAAABJRU5ErkJggg==","GB-12":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAASFBMVEX///D9/ezt6tbi3MXqx466ytPeqmbOllzEhVC8dDqNmKePalShWS2MVDBpUUJqOyRaNDKxFyhGTFRANzUxLjEnLTRCJiAgGyS34yrsAAABxUlEQVR42nWSWZbjMAhFY02A5rZsef877YeVVDp10u/HsriAGB7nHmO8VLOVnEspTc/6k2Lcz4cC+w10ya213kqZ17xaY+9/gFPtRYraodzmrAWAfwKaY7asEbpGKJLS3uQFaKQLHkXqRG4kF7be1+z+BXqKCwCRhYzxsYQ30M/qYy4A9lkQwZkNIXgBg/w+9mQiHjArAM6ZzGZ8FWerAonSrkBv0ccDAKVsjbEs4Qmk5GMwSQE/ZpNAxRlrQ34CdccDnEmzRWMB5EAwOedeEfqovgbDs5G1VYEgBLsLwS2gJQAWAFs3ro42ZIbdOA4KHKORq2RTluDSddy9yEEj5AXMTtxT6CIUuk6yZII9sGR+AikBwKyZ2sTMbm8mFvT2fkOvjFJFOgfBfYBgJRHJN1DSrRzAJEIfs/INExVeABFSpAl/2HTmTDAVZlqP7AlE0gZA2JmJQikI/MILYEbo2nTUTYvE0jBpKWEAALE05tLAAX9Dr04A8883zevSRT0+AP4AjnEs4OzfNJbOe+XiW/aX1trvb/nHhzYtc7fL+Q5kvgHYLqPhjB5U788LMOYn6W0y27atzwKePOSt1/tfKbbHfwXgL5hlLlgl5bF7AAAAAElFTkSuQmCC","GB-13":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAASFBMVEX///D+/ub56ajo5tHg2b7C29fpxHzer3DQjEudtcaRnqiEfX+lYzR4XEN8RSFjPB9OWGREQUBFNCiVHitGKSEpLjImLDMoHSBvJIUZAAABqElEQVR42nWTjXasIAyEFdBE+ZWCvv+bdhLY7u1tO+cgLPmcCXtwua9jaoPccZ6nL76UckHl6ssbEMYaB8ALhHJ5A8Wfm1psbpjkOmwEcNgrxZNzSqyWfAjRw8d7BXZj9sCBMDlrt8XsxMGLz3kOACJiwmScRYgxFCKqxwSk8hYKznCKUh4RkRgh8Cclmc/DUGTEBD8daDcrgB0AMTMdm5E6E5EANQRZs5QEwHuHkxm/NaK3nBKgkBKrA05gDaLY+wm03HLOqeWgHgA2S4Tyy0EkhGSx9nY4jtB06HfOSswo2GyOJTJGBZ6ntadmtUkp5eRps9JzyLl+Aa1iCNJqRIQ0CYsB1AddVgCPLq7i/bFz0nPVeYqYa2tq0fpVoicKo+nRwx3r6FJMagzyNyIe772alJBZf6oeNaeId+psEvlVTvpoFyHCHCNGbHcA6FLVhmRVX+o3gPbxm2B238/TvwH8Dei1D+Cuv+lSacQ1rqfcQfdDcsxyyhci8sv/WosATu6vfld/ANY6fA8rhpVZHrpc7fovMHexjbHO5xtwbhrY9WfEuvwpAJ+Cmi8VmvptoAAAAABJRU5ErkJggg==","GB-14":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAASFBMVEX//+v/++D/+t799tr78ND/68b/6sT16cnu4MDd28fVy7W3qZWnln6PdVuIVTZkWkxUVFB5QSlSOjO0ECJeKC4pNUonKS4jIy9qKactAAABuklEQVR42nWSh3LEIAxEz5YoBlHj8v9/mhUuubSd8xwjPRAr8dqrt9byPM+MvyUEz2N5hur+OgHD8zQbH1POWYiM5qdp4qKAM+YkSLKqLXzmZ7ID4JlOguLItxgkLdNEbC4ALNaGWQuk3PDlqCH7AAM3LE1iTK3pT292AY5oFDRW1uhDXlcAOVjscOV0gSXN5JHMUXKRqABCM5fbprU+lpJ6SVDwCcD02PQGPlF6LamWUuq2oZDH/vsEbRmFWJpUbBcANZhTby4mj1RNktJ2bFtyxn65YDhg9qUeXaIkHIAipL5vm2Npy7bh/ikfZQGj3aOr1cOFoYCsAimGghr05uIaZkhdmyx6kTBCj00mHYf0tTW0MTd0IqB9dNm0o9McWq84oLfcMJAs+mb4sYk3JK2LSNwA9N6avNsc4469o3gsSO49ifsat3fOQxFXhIfc134UxDQY9E0evdb+rh1CbEQPAPvHX9qPoR3AeoXSDwDINoBj/UtnoV1L1CiPwvJd45JVNhUuVWp8fdc8bGJKt5YfAJ3jXpy7z6SxcjTOD3QBd+WAjFvYYdTkGNADBE3qx8Ru+lWCXv8KwCdyjisdV+T2GgAAAABJRU5ErkJggg==","GB-15":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAASFBMVEX//+z99eP/7t3/7dv37t3/7Nn/69n/69jx7Nv/6db+5tHz6db24c3e2svYw7i8qKGtfHC5ZEupVkJuSEWHLSJ9IBgpJz0fEyppoYt+AAABmklEQVR42m2SCZaEIAxEWxBxIQkaxfvfdCrQbevM1MPlkU8qAV77OsdpijF6H5xbmNPk3RBCxOw8r/vLACgEhL0jISIHtALTG6jrncfomVlkwZ/lmOIXGLAeSmJKzgVkwbLLIlgBHUoQTpLJ2DAMcbqAlqBzlDOL5qWDIVJcAAxTFhTJOWcADJPq8QGCd7zl5DgrCNVVEA5hiDeLWTI7LCbKu2ruW4pbBtsBhwTMeS9FCSU8LdCAsJ4qosdZihUUwt3Ce1GEDntBOtU2vvsAS9JiEXudZyGPGr87iZI9trG8AT1P8bc2p1ircEnPYhYFVKFw2ygDbC+KAZotUxHMXqfZTstnzKNFyRUYLiDV+xI8aavPPmjUrtEbqBdimKQ1gOgHuDLYf2T9AOdRKjDP6Z1htpG1lLbYHhVMpQrsW9P+1LaadgCW76OPx1mOpieg/wM7zv+Ptsv3tW92zy5JWm5qXWSr76gL1nWj101dBYjv6v4C4zIuRBjMNBIGj/jQCF0AmersYsG+Q6yqAdTUI01fgV8WD9enAPwA6zYyk1KxX3MAAAAASUVORK5CYII=","GB-16":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAASFBMVEX+/un97t3/69r369r/6tf/6df/6db26dX+59T8483u5NLw2cTb1cTUuKS/d2C4YEebaVCcUTeLQzRcSTM8TTqdMyqaJhc9HjDsqHUfAAABiElEQVR42oWSiXaEMAhFzWacEBKIS///TwuJHbXtad/M4ShcnmSZjvqal2WeZ2+9DZAzpGBn7yWzLK96TApo2XtrbSy1lpzk+QGMfmtNwMrMBV/Ghu5xAcFbY41BpkJckhH+BvR+IQQghMIUhfYh3IBZDYQAAbBRknq3uBxkLBeNSURYGsqTeQC+d0seZEIBnNS9vzvIjBYQZEgE4pzMafF20AkdQELKshBI0T4d+ibZCLk04sYY1UKQxyfUQoEmAEDUDv/YB2sTovgzE8p5mG8bpVM4ARpzKyiEfe7D2CgHtK3rWgAxeh1yuQOK5G3bVvGJyziK92mexxlIAEJa81jkdyDAqg4SsPdfQ/YLIQhupyiN+3JdmEVNFvoCVpzHhRoAvIb6FwZQvlIKHExD3C6dqbor8CHaNv3/1AC2f4D2m3jo0CGxPATxUuqrKLzv+8F137nWyjDdVPoy8SHzA0g5peySBNEIGp0E04Go78l1pJc6m1TDwbn+Prmkv7MuUfLDYfpD5fgERdYrhZpTY1gAAAAASUVORK5CYII=","GB-17":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAASFBMVEX//eb9+uL78N3/7dz/69r/6tj869r/6df/6Nb/6NX/59X95tT9483v5tDv3snYsaXHeWe9YUuiaFXHPDiaJhfmISZ5Qz43HS8RdNxGAAABkElEQVR42n2Si5aDIAxEW0iEFUt4Sf//T3eCXWVfncOp1VwySeDW8vYRVu89syNi6V2IHLP3awhbbjcAiHrnECbL5fksCzN9A4LuJyZLSwTQY7CEDX71F4D9lqyFAYCeFibN4U8LeGoCW/pQ2awdKSYAYc1wEGJhiDpPwLFzbK01MaVSCgCI3GWhCaAlSkoiqSdr0TQ8LgtFlmiky7alIwOYHxkkS5QiWGgTJXy3IApprxk19CRx0Rp4svBOW6j7XrWKnALpMCdgdKk11ipSaw7axGWxap9IgZVqFOTZdJI8AWqBQZFBk4JaomXsmSY5Zj0OY9SwRzqO8+uw1nFaxNaJDqru4kaXXxmCEuO+xLqjlX0XPcr1PO5xIfTGsBaIeBa9Q2G6MOtwYZ8QBIBZDmA7gLidwqwKgCSv96hAK5N66621fr43BZ5vdAG4jP1H7AT6GymQMbxL8TFrFJlTbS/lXOU26360KZPMH4B5IG+U+IiaHz/HP11mAMv4fHyCzN1cmoCHGZvx/GVxv/0rAJ9t6jCy6rhnTwAAAABJRU5ErkJggg==","GB-18":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAASFBMVEX//eb89eD/7dz57dv/69n/6tf669n/6df/6db+59X95dD84svv5dHt1sPZ1MPQsZ/ChXCre2exY0miSjiZJheHQzZLNzk+GimuTAB9AAABmklEQVR42m2SjZKrIAyFK0gFmxBQwfd/03sCFd27e8apU/Ll5Adfx/YJIXjv59mb2RkpiRfvnPchrJ/teAFAFCfOzDx/pNQi5EwDwhfo+W42ImkvZcvRzAs8gl9vAGEAKae85UTGIQGno4RrBrNACRBY45bFh7sHhI15J2FOEKFbtQjrcHBKvFNWh7SJ4lrjAlq+McgWFsmbaFgnHSUWOMJBWo0dJUy3+AyHbkEgJAuby2GUAKGMRTSWIu9u4AbwnYKi9lBLxBQq99wDjlZOMWLV2dp3H8KPVbcxWXLWq9gSUzd4rLrvEVHE9x01nDb5Y5NuiTGf55kk78wt/77NdluBKNXjzEki8apDDof1C1hMgBqJJ1o1PK67AWiZ81nKeVasU0/Cuo4m+0fHtZYDbUjPAPAtcUkrlAoLvk5YgWO7VC7t4+hQ4Kz1+/zWA6h/ALUD5S/t/VeBTb+yh5hu9SnSfoDUp4lft6YGsDwVp18AxRgp2qgiwtviNto/2wHbAqQUtbclmkBamjowKWCpUR2k6UeJZ9H/BOAfEykwlmxymzkAAAAASUVORK5CYII=","GB-19":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAASFBMVEX//uf6+OL/7t3/7Nr27tr/69j/6tj/6tf06tf/6Nb459D74srl2sjfto3MjGPDbUa4YUefZ0+SSjqaNjCaJheRGx9TPUMyHjTaIuJhAAABnElEQVR42n1Si5KkIAwcRUUxAQNj+P8/vQ6MrlO1t10WlKTpzoPX+9i3bfPeO+cdsUiMwfl59h7H+/F+gYAoTubRkWhWzezmsRNCJ/T7UOBcVavEfXQLNDb/Q1hmN+4cWVJKkSMtzkHD3xYz/h1rZHAAjfBYFv/IAQJQSLEhRXJ2xV85tBTBoE84cRjH0TwugkXHMTD8idqKsFV6WyBHBwELwSjdEvuXgkXSpxDqCrcFBFyAwJGFJZuECcw3wSwCgyBZiOQAYXPuYWEeGx/oc460cs6JxmejtlYma6219UoVWbpHmVtrJVcbRC65qMZ9tiS/OklaFbEsckJncW2cl4WNMwhuF6aVcq1CVqT/Iswk5Sx4MVww8WDhe9zBCH6jmBUGyKIq++8H0x8dtzSk2KNqhP1jcUFUBcOMoiV+jozwlgtIMkvOfe94g3DW2jqg1qgfnOdZz1r+Jmgn5D9gFgfHByg80auISAo9KuXIR6HXE0MyAvED02+EhvW52jZh74SpnUzrhG8YJqCtg/11wmqE9fULOmF4/Rcg/AOhaC+Bshm0lAAAAABJRU5ErkJggg==","GB-20":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAASFBMVEX//+j+/eX68d7+7t3/7Nv/69n27Nf/6tj/6tf/6Nb95M7w5dDk2MbZv7GviXy1Y0quWEJ8TUifNS2bJhdyNzVfFBc5LTspFyxr2SolAAABkklEQVR42nWSi5KsIAxEXXkpJHFQBv7/T28HRh3r7nZNoUOOnQdMxxaXdV1CcCt5u6aUWNbgXAjYjtsxKRAW7LgkWTJUxVv7APR7a+0qtamqrMaqx7KcQEACa6zk2iXGuOFxpdD/1nCtirTsDRB8daYYBsZwQwEZOdgYqxbLBaBEENIEAgEACDxOoH8PoAqtEaWqg3NfgKawxnPNFKO0nMzH4naAhfcJMebaxGoN7pECQhxtbFtplYaBC88uErMU1mlJ78K6ry4wJpvQQSZpmAaNJu5J9jaRoPKsa+VucNWwdgsH88rEY9i9zcckHWHMreTyrppjHOfp0E8LY8pvSM+zivs+i3FfiFMHlCis4eWsAUWASCkO4J1F47gvl0PAe4hEMuKYNy4LNmMHXvEjilwQLxJvKXC8buW9lP6yfbQDKPVU+9Ko5n0DuEp/Aceef9Grr/uhRbLcovRUb1Ne+74fu9a28/TQTweIb/nfgEREiWYYUlcai8c6d8D3PT+rvPfjMZbLQX/z9L8G8DP9KQD/AKTvLoVg2ZtMAAAAAElFTkSuQmCC","GB-21":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAASFBMVEX///T9/O/t69rn2b/swHfenmTOeji+Xjy8UTPCOSeTTzJ3OCqBMB+iIxO4ERuYHxWCJxh8FBdaIxdXGQ9WDRAcHTozDgofBAVPVyjkAAABwklEQVR42n2RCZLjIAxFE9tsAiwEGnL/m85HTtKdrp75Zbtk6SG03Lg9THPOl/FQSWp2r/X2BObgNswSlRrJbKUXMOH0viHLFNEUe+/IpzUYAO9oKTnPqorziK8zD/xktgxTR6vJR4FSDNAiVKZoswyrAmmJB0txjnImgkv0DcypOkbrekpwNDoI1NJVWPkJGIIT7Anl5Y5gn3KeL6CUVSjq45jn7Lln6cLplHEBGqnkKQldcBm9F8bliMNcALdSffS9hoYUKaNUSAHN0ZsBTWKNEX2uFqmfYv3ymI9pwNCRWoreHUcgyqguUtfkfUZrlqE3HEd4Pw4fS84lUGFMLD+vGK2s8LHCqTaFuySodbJlVXqGXTqjD1XQy4pXjj4aEJ5APM9z+fk8ORLh5mZz4OKNcC6cl7h55z2GM6yLGv1FHK7Wyo0oIqcvhTA+m+QoFAIYh06/RAODNICxBjCIXnH/VB1YiwEizcS1llLWi++6zHw3lj+/CePF0vUToA+glXYBXP6jBcTjW+37D0UAwSUsOZhov33oHhawO+wR9Hq334Bt3/Dc7xu0m7297A9g+6b7hb+B3Q68oz+vuN/+KQB/AcTiL9SBPFJSAAAAAElFTkSuQmCC","GB-22":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAASFBMVEX///Py8OTp28bUsJauiHejbVOjWEVzaXRvUU9PXYFHS2SQMyZ9LiRRPkQ7PFCdIg+bHxJ3IBczPVclPWwmM1EmJzkUJ0sRGTSgSEA4AAABq0lEQVR42nWS25asIAxEteUaIUeRNP//p6cStOdhemotFMmmiAnLcY7xfr8vVbsIT3yNYYtjnP+Wo7x1PonryvbUhXcfN3A9ImqU84x37upTFOhXVl3E3JoBrbcOGpwBsFegYbmphSoSSwd6A/2iTI1VzeJEKTKcDdibbqRWE1Q5x5gp1eSpt6sZwESwrCEEH0DEGJP3zlemNgFNHkCqJQk8anQI+yqUUt4ViBlAshNS8rbbh1AlpjgBjTuHU1UIOudCSL5WT7TPIzIASk5DTjmHbHwi4glkANGZgCQ4b5hFjX8clNi2UESq33S6IQfBv02Ao8sIvDwaK063AziH4Icn0AFIcdsEHOoQ/C4foKBDkZqUUCoPNiD6xL3fhTKAOSG/2nuLml1NjGZBBmiOWReR1xAtMGlMcKkMOHGh0EMQooB1vAHAKlklT6ACR6kYIjdHGVVg1it3nF9U9gKd52EOj1jGI7lBA7qeiNFy+wBDXW7gKN+0Tymwb49evxUAhG1HZQO6vPzSasDrMfgLWNVrncLkNV86PsC6PoBp+ZlMwLYs33QDy58C8B/qlCxd1M4KWAAAAABJRU5ErkJggg==","GB-23":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAASFBMVEX//+r/+uD/+d3+99v78tP+7Mf+6cP97Mfx7NP15Lzn48/h2b/Txq60oIyZlo5vaWJvUUpTUU+hFyZOLTEvMDYsJSkkKDIXGSeIGvk5AAABoUlEQVR42m2Si5aDIAxEK0QBISDLw///052Are6ezrFah4vJRF89u23bjFaKNmcCR/ZaEyxSsHJ7TQC3i3YhnlDyuxnGskzAmIvwPIEQ5rrSbgCkyAyCLoDDWNfrdgH4TysIHVIDUNlJQdn1AfA0EE7Wc2nJob1V6k7AkVYLLIMeysF8IMdoyxhzpVgNAdLkjsKI4rEs1p+YwEn7AoCTGfzyienWt7g15nJY/dY1h89tOntM6NG8d9wpEIMo1N5rSjUSmRHiExObVzipQynkZKVjwoQnYNYZas/9lEdwDGZOmsydAhYqAOgZ43Dyeu8USE16URG7pYY7apAd+gYEVyb3CiYz156k6ErvQY2C5CUDegyp1rzTHN79smBwrmfHuz4yR63oGXOsb2T5xKR8rtGraU3AW+uG9nTWmmLDB+HsMIMAveS3Smut4HQ7HUD5+Sb5tKD2BPgvAKQOoJevqkOnNMnxoeCfGk3miMHgEKUcXk+pNGKOrXgOQ/YLsPsdsrv3cpZDfn639gLsAKYFaRyLXPUTsD7I+q5fX0r8M/8BvzTWK4do6qm9AAAAAElFTkSuQmCC","GB-24":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAASFBMVEX//+z//uz//eH/+t/999v789T/7cj/68X57c315r/l49XY076pp56DgX1iXlZXV1JmODw+PD4nMT8nKy+NFCQqJCgWIDIKDRkWD74nAAABqElEQVR42m2T2ZaDIBBEoyyCzRIgDf//p1MNifHkTD0oUJfeTB4t++M4jNqVwcuc5L2SJY7UbnJ7LGASPoRUciCl7TzYd5MEcO5NmFBqrwDM8pU+JmCUsStkaFx7DgggvjaHXwBYM4OGWkpNwa+ScHQBgtvDhTgVnNqljA/gjZ4JUWMkL5DTDr61xi1Allo5ijHFEDMe7yNl0tXmYR0CxFp6zzGSxLza9HaJQoZda2k14rboPYe1UTpyg9+hQuvOrQspMsOCP3rnOJu42lRo0h6Bh9weA698zqMFOFmiyjjEG/PZg8TU9tuFNVSms/yRzK0LsTVlOMxPYA1UI/kcnzYxE8os/utVuAnAEbc+g8JUXGIBELz1Jlm4SOA1ajeTwWSefRYhuNGtTXzbyINfAgABzBzd9bm9c56QYgIVo8yyCc57T/Kb7E9R4ZtkUzJUOgBU/o9YJoKZ34D4A3AfZQIrxa/KkqQo4Sv61fzj4N+QS04p5fj4kZpt0jeAHG5vE+9tASedkCZaC5Knxh5LfQOWtNbTVVqdsroAXDPwt39r0NvULf0d+ANKyC71mkZhEAAAAABJRU5ErkJggg==","GB-25":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAASFBMVEX//ur//er+9eP+8+H+8eD969n37Nn85tH748774s3w5dPz2sDg283hzrrUvJ7Fn3y2iVyJaFCfUj2WPCyKIxOQGgxRLDA+Dx02RWGPAAABvklEQVR42n2SiZLjIAxEHXODhYTP///TaYHHyWarpishGD0kteLpWEtKKZjZuJTcXAoW3UZn5tmtxzQAfbQhFWImP9s44jcQQxyEK9L2tbEPI25s6kAwLnTC0Lpu29lK7HHrYhlA36MBkwXaZBTUWw8AJOBa5lpZWJNp+BdIzvaCIRIXAJJ0j6LBhdsFtoCMq6IZhFyMOMK1t00wOElMpYowOatJnzkEKOpShTWDcLZDAwjIbmvBY5XGHagpdKXHhRXJjuCA0Ad+a4xvFwEOcLlE6k1WP5Owdw5ObpvoIKZKnqShxZy5NbZq3KW3i1AYcUhqu65dqvtwoX+EVX+tnY1lP45jleLsA0SdiYfHE2q0gtilpOCMu0etk8YQzgvAVesGgPtrFB6bxhU+tQVACyNFS/HDJuKxAsAEGoos7Tq2Rd+ADmwFfvGuyXX2DNeJ7bUzDgttAI6ta/9WPz0A7Bd0aoPX/9oVOB/9G8O1Dhz7H9ISW+Vf1fKl3uTKvZ0V4teXTJ8DjdsQTUOv1/07gLwsS8556R/v8URksHqz+AHQADrnPb55mbExWB5ARYuGZ019l5pGCfv0NH0Gb+AHzHcwIL9htQ4AAAAASUVORK5CYII=","GB-26":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAASFBMVEX//ur//er9+eL/9OP+8+L+79z47Nj75ND74s3w5dL13MTl2cbj0LrevZPapHPEn4/Del2dbF6iTTunKyCTKhmuFA13JR0nGS/uEExuAAABuElEQVR42m2Ti5arIAxFdYSERzCAov//p5ME29s7M6dLK8km5MR2OXsKIaDbHOQAzmGAzUtEnzfo5zIBWW5QUkoeg/dUkga2B0CcBHAmIknJLWne+WAAOK9IjEwUd1WmJHkPIU1AWMBUqBGVogAV0FD4Bwieam0l8T7lregDSFdSMLbem+SraK+kaQR8XCCCj611Trtm5do19J/NEJgb4V5LIkFYi75sJjTl1gm5Soe11+xMzxzmIvdOHkvr18U09+CHC+ekiQKhHlfnXoOZeNt04gpDIo5ljFr6GOQ8aGjaBMMxZk5V8scYg23Sz6jNBXo74+is+VHRf7jQkcjrztfdB0v9cYwjaehtE7y+jlCvcTTNV2nCij6ADkXygc/Rqp1ggCBz1LjNPDIzOb6vMTqD/7Rp+QCFkVu77/sip7+WFyBNJpMUuE0X2/aUSIHz7P1U6f2akpBJIst53X/pRX4A7RdxP8CfOm27HXEUfqnQT5kLPs5+HNoTrz/0ZQC9K9CyLOuyrotKvyYQKcecczRlko+s9TG6B8gvYF45AsgfESJ8TQA0bJCUkjAsb03Ar3ruI+viE/gGkt4wK2cixdsAAAAASUVORK5CYII=","GB-27":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAASFBMVEX//+z//+v//OL/+t7+9tj88tL77cz/6sTz6Mvx27jh3c3TyLW1ppyvkoWRdWFvammrTzhoQzSUIhN5KB+QGw9ILilOGRMYGzPN/eBuAAABrUlEQVR42n2SiZKjMAxEQ3yfQjGG///Tbdkxk0lNbRdFgvQsqQWPYw/OOaOUMi7kYMZ/s0L78ZgAHp/K5lpKcMboGXg+J2DtmzCFa60pJTvzSrsBGGXsIFIGwFzyLKjRaALPd9NUeQeQ88hLaAFSDUV8Ya5MmEON5wU4rTGwhDJRrTmXPHo6a+1yYY0wNgtBRGWFPmxKxGeqJQEqGVb8bXOm5ZZwNhQi5GP096KsDBBTMj4WadGrd0u3i5gL/FfuvfPJJf0GUCBT75SRbw033mWd9rZpbSiMfJEUc7+wjpST1u9Vi4vEZ43UubMAUi0Xv1wMoB07ujTUaNcFAvvy6gasjtz4us4mQ0i+Mxau3zadrKx2OXieuK4rAaaKg/bnZXmJIXsCpESgKXzsAe82YS70eLXzImL+BAIcB8gH7KihCPFr70wSE+B47Utt6Thwk8gBQGxdfVwfOqcmgM0QY8TfQJNLgKP9RwLsuSyl8K3horzWmOXxJTVtlvxW/Bvw+L4gH3WcGh+cjyl6PQFJirTEvTfyY5SXr3Ku2iMjh+ImZbdt+2qhV3R7/DHDP3lOLzlg18P2AAAAAElFTkSuQmCC","GB-28":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAASFBMVEX///D+/u/49NPs5sDo2bPsuWngo2HdllzcgUG+kFS9e0KxbEHDXTu9TTCgTzSpLiCXKBWZHhKLQiFsPzOHLhloLCFyIBksFiUxm0VAAAAB1klEQVR42nWTiZLjIAxEJ7E5JIGwMZD//9NtgTOz2antclwGPUnNka/z6H2MnlT1unqtkirHKJqSiF7H+XUeA8BlQ5WqylGj8zEJiZY6gQK1qsJCqokZgIvMklJMxQDM5lyqFe3KXDt7H2OI9ptASUQpt7OU2kH1nizoIM8LyDGEoLkU7ZoVAMowws6HbECGEup5xyhQe88p2YTVMKAkG+c8rUXWWmf/yDAyPRRrEGEZQCSWivIWA+bdagEiCmMiRRGuyg7f8ODvFnCQ6qiMzYwqeLCTPlr4Bqxce402BnYLvQPF4CjSXyYBjCOP0RoMYI3Vttzt2wIO21IED1SwKnVArSb3fG4LUBGxE11Aa3hazn7f3hXgPMgLsuxW0M1s7duOhZQFkNsXgeza2tGyczPuFYASYUXUAfSOQR14O4d4CLQq2GXCdVIhRiIuCiGXiNB7AhVBSPwshWIiwd7McZlELiOL5BKkMRMsekdMgWaLE6uCs08d2CybPAGM11vX60dj6f8AiHYDp5H215gzt96tDNDdf2v/V3OjfFHBediR+K9PPdKqsO937vYRfQNPnOuGs8P7ad94MLKpxw1YyILbIh6P560b2PaZsJKej98eAP7ol8k/6b4uxIGFtG4AAAAASUVORK5CYII=","GB-29":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAASFBMVEX///H+/vDy7c7q27vozpTqslfNp3ndkUbGk1/EeDqXfVmQaUiqWjeOWjmZPyGDLB+MJBWYHhFoWktiQzo8QktKLzFZGxYaIDoYjavmAAABwklEQVR42m2Si5qrIAyEawUhF0G51Pd/0zOBurvds/O1ivBnEiCPM19TrTT8iqqU2nrvNtXy+Thza3OdmYuIBh+jMFdMt2sCCG0GuI2JJXhnilIR9XZoBaGFsU6RAlZX5zaxoBtgYUxtLLsSHNanc2y+02HkjxsIRgWDcM5HxnofQJ8Fxhj3YPLeeRfNodcDwIFNjSpiVFIdSNyw19orJwMKxhDCY36llCgECqq6cxQDkuxDiuw1EyW8DQkkpAMgk0XobjaKRe/B6A56ABZgkZYHYCBvCgT67aBEI4v5YIx9AiD9BmQXAZZSTmagYTUHLTSBiBvaUVp6QTmn41SU4DXdDpGFasUZGJDgkZIBKb+BXEphnLXf+qt3OOAkcNQ+VpxvmpdVGJcp1jAF+USiwx5IEGl3kcyBrTsuu3jGZrBPQsjtMPoJn723IjjeAm8z4jgdDtxmv3qvSGKZyG52A4H1asCZP3XkUej8OO8Us6+vb72mjgG0Iev7nwDiJ/A7xYcsRUK33nLrL9k2dUsqitKVdXt8alEDVkSip/Hf1j+Bp3k9p8ZgwXs8lxsYE19almU+lxsYkW+X5Y8Uyy2b+a+Gf9GRLsEOKdlzAAAAAElFTkSuQmCC","GB-30":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAASFBMVEX///L+/fHz8OLl4tjtyanSwrPVoHvVlHXZgVnQYUyLd4l1VGupKiiSLymXHRdjPFp9KCRyHR49Om8sK2kpH04XGVwVD0gGCkRzwLltAAAByUlEQVR42m2Si5aDIAxE2woBEm2Ul///pzsR3J59zOmxam6GOPB47+cv9cqtlaolk77fjwm086y14q/2LrmVLKWw6nYDrUDMpdReq6hm4cxedB8AHJlzziwsx6EsIuz94lmGQ28t+wUIp3VdU6KAOogbQL1khkISFWYi5xwFq+sESsm2AF4FCiGGSLCKyw3YfFYn5yleopggklqvIZstkSXgdbRKJFhQXJP2Or/ibJjPKnBIWOEyWVNu/QIQj4ZtRXsIwQWAwGAnCO8AsNWzK6wDJbqWuOSCVlibw6ZIL60pzBGSXeCF4M8+AEW6af10R3KUpPY2AaSj7C0euj4EsyLLXHJp7QLgR+SRoFsc7vDEkQTZ5lKHg+0NsWUcE9JTRI7EsR2scwYVMkBk2zcoaSsydncbABrQKBi24zhUHBg7MSBGkr33ohnf0seRQ7sRiH8MuSOGXFE2jas9YAd1DPk+jmM/pvb7ug/ZoT3qR/1bs2EAZVSLlM/Rn24GvPf/tA0ZsCLhb7nllt05twJIhIN8N/jHDz2TAY68vx2W/4DX8hquLwj3HjfL9e51A1OvQQ3S2OcErODxs+Zlef5d4vGE8HT9P3/N8AXQ0jAI0RGeAgAAAABJRU5ErkJggg==","GB-31":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAASFBMVEX//+z//OH/+t799tr98tL67tD/68X/6sT058nl2cLLwKzKmYqhmY+SfW1wbG6xUjumSjhhTk2VIxV5Jx+QHA86LjtEFh0REi9/gT9wAAABwUlEQVR42nWTiZLiMAxEiW8pkmMTHP//n27bCUOo2ekqqER6bh3gx6vEGIMzxrgYnSeKbj6mGdpeDwABcmYxISQWZr/YEInMsiwn4P1FOOSVmY0LxGlZjI0TcAhMwpCsLCIJTmwW68IFgHWTYBV4ZI6oM0M/wDLw4EhXIlUiJjtMLyA6a0ZBf/aYhWAQRusuvKfwYIxNXKuWloGlM3QbExCJ9lZ2AKo8TN9jXkBYVauKVFFV8cb8LOp8Nkl0k3UVGZjyrck5hTGcW+VtY6m9Sv4GjHUuaO+ovkrOvdcqzvk3EOZKuB1HzRn53DoQC1MbPk1SrvVoeQpob2y+pnCclXG6tZprh1fL3nwA7ESQgXeDSUUzmhvhx7kALMUjOtJVh0Nv+BLszp97QDHuQ7Wsq1b0qNJ6jbc92DzyDcCGLeE0ANS4AEqJ2jSox94OTNp0jMoxUgHwepay/08FegHY0dupftNxagIjlzF4vhPHvh/4DOC1/63nADDal+iu0eS2Pp/l1LNsW0mPj8wYc6PbcVyb5ReQiJLHVRqW9uG9xTt245O1J+Dxlq6adggMkovF/+wEcH7clQkg96uEffwpAP8Aq48su+Cwx5YAAAAASUVORK5CYII=","GB-32":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAASFBMVEX//+v/++D++d3989T77s3+68X/6sT55sDp59fo2sHRwqjLnoqsmnyYfGWwV0GsTjKLWkJhWkmWPSqYIBOaGhJ7LiNJNTk/FSIY8YKYAAAB0klEQVR42n2Ti7bjIAhFGx+xIhg1wf7/n84h6euuOzOsZVXYIgfT276ldV2Dc86vq/dEGesAl4crbPvtAqJ3i4tryDJqCViZY1l8NSCEeB5YfKK6wUo4t4vz6cwQnL8IlwThsdV8nnchPgFjoxFBxmhtDLILzfUGThwEqxQeyqg4WtYLSEhuSZBRtCRSHWRlxRhivVTE4E1UFp1cRESVs7meKkwm+ECtcZsyG7E0SctbZoqn5cbEjbkJFb4L6kAlVx9sifzFk5RCJMJyJyEc+laRG2XpxET9IVxYef3IdN6HRNTmFLPZyS5LrwxQE9dErL3PJm105CLuLaMZbxWpDFXpcz+O/dEIhQBYPjJj2YYKzzk2a3YpRdoXgD6VkoX7hP6tsZyAoMNPAF0sOXPvrenQzsxUpEtaQ6gvmYiLNO6oQQXtYOnfMvGWaG/VPg8AHWFund7PnaGXmKGjdwBjtga1eNeUsgHHMNMxdlXdd/s97XQfAPQxH3Ne45ftBiAy0cSO8RVStWHAof8xu2KUj1H+aTQA1GLVVKm1jnL7aa4eAPJ1GJ9KyX8F7jnf75kwYb7dX2bbE9ieWzD5FcT/xqblAjzCZwYA+WJ+XLG52z8NwB/MuCvUcFVrCQAAAABJRU5ErkJggg==","GB-33":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAASFBMVEX///P///H///D9//L9/vD3/uzw/eTs/OHr/OD09uTp9dnk5tXW1L6msJuZm4dwd2JLdkJDbDkiXycyTiwjRxUNTB0WPh0PJhETgOvbAAABvklEQVR42m2TiRajIAxFtexrQBT+/0/nBax1zsyTKpBLIAndzuqNsVpsmzLWxxis2nZ0jRJic+XczuKt5eEmfKLWag6b1HNiuwGnzVzgcpsqXi27UH4BQmn2kdrofQyq0Vi2S21ugFljLfVWWiPKKcAuFRw/AOM+w4YfXkFs7NTaBXgleUO3jIw5rMamWps7CqOVkirlHGMEkOBcY+od5sQTMVAAqBkkUrMAvWQTvBNSEaW4defhOww4QqLeU8AWhvWKQggVqOWUj+u6StB8SvsAAkHzDo1yu1gZM788+IWHmIiLwUALHLi8Uz2LpREAVbqujufqWctXFJwHh9UoBS8fAy6iVvIBDPqxtTFNADo+5LHqC3BWEuo4PfTRE87RE66Adk+YkrB8OkC9RUaXfsWa5ea5MR2MpKhfgzi0CdTgvQ+xEPXzZCLD3lvEZIgVQK+32vlSW3MdwHlAldv1Ep8ZOidQj0rloPqyH32cY7QJ9ON/Whe88RYVN+mlFN/iQxb8HepseBUqYV/6fD77SlTM6S23/7SAEAO3EFycn68wuC8tD9iEjnsU5uAGHAM8Jfe/dRcLPSnl/sHzL/AH29kwunItzsEAAAAASUVORK5CYII=","GB-34":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAASFBMVEX//+/9//L//+78//H7/u/0/ej19Nvr++Dp+97t8Njk6M/W4MHTwqLYg0aQn3tXdEVMazm3Txk9UygmTRomOBoKWhYiRBQRMgxhr1z0AAABt0lEQVR42m1Ti3brIAzLFggBOwRIAv//p1cCuq73TM0LW9iyTZeawr7vdv36snwZt/tgrNsdTKs961KTB4FLIypBVQ+dfuwh4dycG4xwHEfGrX74V+MHgRFp8sdE6ClhnoT+DQFh+rMyoXXuTUA0rLVnyDmrWblj3/0Qac2oQeiPIBzSkzq7dUJALGtDlB36gjLE4WExZlTR+4DtUQUE0UzCxqCzzOQdoVGQIscuAiqIdfZhBawewujDzxzuowq2Ef6SILJEiB15/SsCikSPNRZUUU6RrNu7DyiTve6EhAsEdMz33vhfVSgKuJKe95M0BHXmXUVgS4x4ibWed2s1axCB6Yfg2ErREEuDv7WMbMJdr/PQR+thHYQTGfDjgLf3sKwLyH/X52kRXlEK33/6wOEJ/K22ElmPhj7PWYX3AYjlvu/rSSDEqL4bJYFQS+ooVyWuQqRpqyQ8A+n5jTYwCJ38nOmTcPMioV1/oYwHCQWaXlD5hFLkGaEJuk4gLp8YB0bmbtQnfxIwGY9JEPiyePDivQ0COuI9TYPQl2Hjy84zibXnH5ekzSzfBOJ/v1Jsy7AN8/8a/gERfC3GR7ClogAAAABJRU5ErkJggg==","GB-35":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAASFBMVEX+//P///H///D+/vD8//L2/eru/OPr/N/x+OHt89zm6NfY2sXLuqGdqZCFeFdKdUEqaC4qXCZYSylKMRcjRxUlNxMcQRQTIgxhNffYAAABsUlEQVR42m2SgZKkIAxEmRFQCEEB0f//0+sEXd2t66lSTF4SGsbsa5zn2VtjFgrOWD97vBFyH2uWdTf7Gmb5tCZw9Nb6sCTyGjA34L0SgRMRMyemkbcuKLBYp4QjzhXKKV35+QJkDSRyhpRAXkM/wEAoozi3xos12vQCgpvsILhyyrUxtipp728X3jtnrXVck7SodIWMe2xKhHLDjIoZ2IS4vAE/RMid2GU7a45W5S6bQ8j3Ey76cTaeteblwuCcWu+19K7AmHsD6IUJvPdWez/3/WjJOoRum17POrBU9x2qNTkjZeFxAVd5P0QAcs1herkQi9ZQ7acSR4Xd4N30ALK2jPEnPOAhHaTpDejVUek146qrALmQzl0emy6dBYU4itZarmdyb5ty9XxCreG2m6zYuh8ghhBjzBLuUt9llTVIAhxlXbdtK7s6VGFRVvlz1UOB7VJ56dCGOFUAkkOTdf0FiOl9AOW/klEYC2BL/BL9lrrgUmS+Dlrpc+v7/X7GSdK7Q/y8NYBI+MUQCU95i3/Sj+UGRopiWMIiAhSCLB9gFIdn/nvEMkH4mr7T548A/APhty48L3jurgAAAABJRU5ErkJggg==","GB-36":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAASFBMVEX//+/9//H//+78//D8/u71/Ont++Lp+t7z9eLo89jm4c7X28fRzL7Bxr+3tamynHuTooVzfVpGdEJZZjg5XTIWXiMlSBkcOhS3Q2gKAAAB1UlEQVR42nWTCxKkIAxEdRCFEIJB1PvfdDvgfHartstShEeSjjJdR9y2bXXzFOK2hhBjmCaPKe+cC8c1DQCvc+BEISSmeVn7xDwPIKyDCDmTj5zS4se683EAzhvifQbBxPysg3sAG1vQJFkApL7epz7A7CxtEhFiyRH19aAPEP3SE24pCxGJrB2HtXV7u1i9X5YEoCAAW5GrTc3+axMJOKOGsiOFLZrLN7CaKGdVZkYdgnDQp1EBI4cEelZJqAEcwa7t+rqY0SU9T82lqGqB5OsiuGXxKKCeCLHrripShDxMxHcNW0SAdp5NhZEiU+GA3jyt7i5y3o/jOiuIopIK+x8X1oeIElpFiCK9Bl7Rhg8A1y7V80CTpJRDixayXe4B7NMFOeueRCuX4zg0+N7r8P1YBhxHa2rArYvzPzb7l0IJ940aVPFUN3diABRjJG4A4GJHp9qt0USUDLhb1zX0DBsKQULsma7rhFq/fnQPXR2A/VpPXP8CVwfu679ql6Vosv8If/2PuJmL3QqrtV124+mt1+s1jUax7RQZtzi9pi8zAGK0gRInO3pkOSIe+Kk4vIFECRf1s4m24Y5HIPoAOdkOHFuyoz2iWw1PirBguIyZ6W8B+APBIzAg2yuy9AAAAABJRU5ErkJggg==","GB-37":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAASFBMVEX///P///H///D9//L+/vD3/ezw/OTs/ODr/N/09uPp9djl5tbZ2sXMvqS0kXhqhVxeZkMdYCRESCYjRxRrHRkrLSQbOhsWIBfwT7ZJAAABuklEQVR42m2T25KlIAxFPSKgEDAi4P//6exEtM909X5QKlnmKtPJwfvVmWmyPtC2OG8XPLy3HzNtfE4A1nX11kzGUc6RYkzRqWEawAZeDRZArQzKq9/YcAPGOo1hUuYK5aB+JBqAsBLD7uLNNa+S0KKOFwCCPCR+SrUS0iHout5AsIsmpCxAwjNZ55HUuacL76w1UfycKHElD6eVst82V7+KH4BGcKhYEg/AibwAV9lzQ57F3Bpz0HPk2q7WOLerZkmBJtx3F1QbdJXMVyPrnM73AcxiHXG7VVpDipAkRnhqwKwH0A/GrIlSMvjM/3SBdEjQSu/HntBKDl9d6ByyVKBBsvjJ2eUF8AdgsRfU7kZy5oig9gF0tbsAVwdQ4MdXMuvtbdNoCb2jBcwqc5b9PsvSdScE7wrsAApbJW4ghhDiLvmlCukWLxJjJAF6YS7lfDROMHLh0gGcx1/qWvN1PsC+H/svAEhRoP8ZoahOSVEwt6FEv6Vd5HIwVsTo7/OleZ4/96BwXRLmD9FwvdAN4Lbhvm1EMUSS87bhDROM9y70/NhghcZrAOq+CXjCVx1jWfNnXoZgXP4H/gHYBTAArDpSPgAAAABJRU5ErkJggg==","GB-38":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAASFBMVEX+//L///D//+/8//H8/fD3/evw/OXr++Dq+9/09eLp9djn59Xb38XTzKSuq4SthktPdEIvZStiVycuViU+PB4iSRYjRRQXMxOHrJ3IAAABtUlEQVR42n2S2ZasIAxF6RJkSBgElf//03sCDtX9cE8tXVSyM6I6S3DWrYtSntyqjbVeq9U6a5ZF+XIqAZyzICgxxxgpkh5+pS7Ar9YKQTmniCfzOv2LCRNYzCo5TMoZQM5sJaHSq72AcQbBWeJzCg7xC7p5gYlIeMSLES9JnZtAMHoUJPGzAKhppeh6T4H6xvgkFQQgdC0mrcwzprM8+qu51hzXFU7RBVhRvNx7zQk7mrr2IEdKcLc2gEzW0Yj6miJKfNtq2wFFw4ml7g2ga8p138W577VF5EMjd4aAY0AFRFdoLy2VGrVa9LVqTCE97kfvCEeeE42Q/poCfkNJ/CBEvSc3Jr3HxFkn+Gvv0gVOUe7G3MC42tSPUk9AAFDBjF37Z8zFcGn7KIEuC8tlPpfl1fgbuHRBakPOaboADiEwM1He64ke6hYJpkAwCnBut47zPIZwLrKSup0Aju0lXvWpByhFnr9AG0Bv/1EHsKVXkX8rbjJFam3b2tZKKenn1efz+ZmL4jcDD8cLTYAYP/LYhCeisRGiIC9/fdXDAo833k/7ownAhARE+qr9t4S/LF+OL+AfzIowGdTw/jwAAAAASUVORK5CYII=","GB-39":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAASFBMVEX///f///b+/vbr6t7K5KqG54S5xJVzw3qGk3hJqmVDh148dll0WW1FWGw3V0wsYDEtVC0sQzwUYiokThkjSx8dNG0bNxsWICaS05UqAAABtUlEQVR42mWTi5KsIAxER0UC4S3o/P+f3k5wZt27XZal5JB0iL76OH8r6XWeb9Hor16fsZTYex9u4DzrE0gpOUe7iFJrF+IfIKlcSjO8Gxtjaw0BBdIn7pwxZifErXMxyuINRJGLzhqJWeOiNZRSzlmBmKJzyK/xaK3Zrd13Ro02gfZuWoMJEWuJaCdiDjHn1gXILacUpD/YdySCSaIY0p0hBzWJvIa0DzEJllMqAgSVJDB29gmjdkeV2yQHFgCb0eR9DrDiUeEGmDw7x14A1CHCKdSBnCHcALNjbhkpsD1covcVvOcJZCkQ2jt7BYqO8WIAgcXkwHmg43cDIHO65py9SgG8towrswBe949aa+FZQgEIC2iS6qzQShkllC+QcyhFSvhDHKLEqCU8M2SWT4nIl6pdCFCazmKgpevKcpQiLgOvvY8+xrgEwE0krkov/bcuAP34KBw/0rSXZugH/MHwEfyDgIs6JiBu/qpOyX9RMPwpfHL/S04yOGlYJ7a+HlqW5bWyADJ9lRFgecRvYNs2s/2RLK1f4KFVb6s+fQGzmZ8cixZZtMoE1mWFZGFdl68HFYB/CWgv1mth4xEAAAAASUVORK5CYII=","GB-40":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAASFBMVEX///T9/uz565jp7Mrg37m/5LPsxmvNzKfZsmTOnE2upXd8oniff1GQaj5qa05MbUlJXEoaaClXTzQxTyIkTBYkSRc+QCweICQVZrjUAAAB10lEQVR42n2TjbKbIBCFFZSFBRYCgu//pj2LyZ22k/ZE4wgfZ3/AbfRaJXKsNRJ+qtMQcxTBWL+2B6ADE0zHGcsrRgIKYdUbqJHNSQfRAeJVpMTzPKylDyBY7BwtYgEvAOdBLPIDRE6SmMgYQIx5eyIf5vIAzCxztpZzCt4bq/MnsOMsQ4GYc7shMDmHFIy1x7kU30nOienWFAjOBWeMUQMAK4RUXQ5ARNRiIUSIQ7SAVG9FEGUKklDlABNzMLfl8CSQcbe7PUTwDoHILyDle6LUtIDZppaCOM449wAhzDmjZE1Dr4x6ExxUC8guNVikeTfRCwBqXUHc06jkvGA7Gqq8W54ZlYTlYB6HWpNhAAVFTAmrnwAIWT5Aq8hrFlZJ9lqHVweCxdMHl9BMwQJOyK8Fg0Z4CK1QYAhyiajLhORbhYdLKXu8vEOM6R2OiHceCUjySCGl4FYrVh/GjapAxFjY6CLdlOSCMll3E+q9j6tfV++l9PWEWlvD27he3zTue+i9gPIeLOV3YHQAl4bo/9HAkavEH+HY/6l1YAr3IhUfQylx+0u7KICDQ6xfEh3fAUs4xbDDv7W71Re778/jATC+ENz7rlN2/zx/gH15YMm3EPv2TwH4BTXBLlH3jjgQAAAAAElFTkSuQmCC","SU-00":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAASFBMVEX78+r56t3y5Nzx2dDb1tbnycDhu7LGwsm6sLiqmJmJh5V3cH5tZGpeW2tWUFRNT2ZKR05GRElEQUZAQExAPkQ8O0MxMj0AAACKWJ+AAAABc0lEQVR42m3SWZLjIAwAUBaJRewY8P1v2kp7Jo476ANT8JCQC3H+C1DnHQDvqfg/0eIDKP0NpL5TgN4AgRI+5hugUbwLoPoGShtxpQBh9B6oa1kJIzddgEQl0hwzKaHv/RvwQaA+ehvVC7sDToU1OsecdO5ADblx9NZq3IHZcq6Zh9RqzRswWh+Dt5i10do3eN2vtcgg5t7mN2jzVZxCIM9ibEGlmFHKGGLvO9Cb9ySl8ib2zSW5/RYQtZTa5LHrYs4RjUTjJfZzD3o2UhnUcexAW7P1aLR2cewyrM5glhhyKaOeJxd7AmqrzJ7CEenodZ1o9AOg9BHDzMZ4TUecTv8BSqGRtiwvrcQaUtbiWcIJRMlnM/8oHao/3u/6AisKtAAuLgcWbCXyeHyCObQpABCW44C0WJQHWOhKSscKQI7Ey+WUbjBLIW7vmMsKsiRoWksl3GCEUpzloTBwBCGAsnSl+AUpFeKtlBIBUXD8Aeeut/0DZRlFjZuciu0AAAAASUVORK5CYII="};
+const SPACE_USAGI_TITLE = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAMAAABg3Am1AAADAFBMVEUAAAD8+/f78eX76dfv5+Dy2s/c19fnycHiu7XEvsi2np6KhpF1a3VjZHtfWmZTUFpPSU1HSFNGQ0dDQkhBQEo8PEUxMj8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC0VOj9AAAAAXRSTlMAQObYZgAAAsZJREFUeNqVlYtu5CAMRYeEp23MK/D/n7o3rdRtO7OMFmlGCfLBxvdCHo/v4/CP/xrWHk9zxmyAI9jfKbxz/87qDxd+r2fCuQGMC9b+LNLtgeCi8T9mojvtLoOL7vu+jQ9uk+EBIHxPgQTB7VqNTQP4W4KxN7DT4QwxHl+NSsbH6HZaooQYrKHPN7bGImHaSW0CpDNptD7HVG+8dXuzeGutT2XOOcaYndNxpDdu8gfNed3xIFZJ79xIlvrsn/Fj9Km0j1+VZHwNcCp7YIwmWksdtbZaei0quoufbZZae6m9alG9a5p1C/TPSnrvFaNXvLW+reijnbWrVhRWtN8rvAHu1QF8DKnIMTdAh1g3UEgE4Uxa0OO3QBEVCfApVZVe3wG1E+vk8zhOgSooagusASCKpuM8T2Ywfd+lhRbJiVOA+NPFoLVvdYDfoAA5nGSkwAkv2/gbmKsqIz5QJHfG+g5YYCqhnEBE58H9LbCwS4k3gT/ude3NOtcafRSJ9yYiRBhr77255tVnU8IOJN9WugE04V/uXjie6G0uRVvLCvdC5/vqeU0UJGjXqktzWUsEjw06o2HOvYp3ketkWTATEVOMskoZBfMUzhfxwTmndAbBuuSixIN0is6HCxRelQRhHaE7pNeUw0M2x1N5Tdjk5f0aDpjHQWNsdoTbSwddg2TJ+XrPDODW2HGuiz6slGQxtQzypQhIHbwPnrgs8d4njDITXeF4dTuNe1XmO8yXVe54/HgV5nzm9pxgLj5cUY/LOOmSRCmx9wo9PJMUfQHIeYoWztecjb1SytbwWpS4Sc5PFbWrOG4IaGstfEtQXfaGAPgkMz8Rl2rmSdRau66ZjCE2OQHAjU8+tycAM61hw1xyaZkAZCvJIOdHvzD3C8i5XELeimbNmW8gaUp49NYkxkK/gdKY8dlMrAUFI5WmQqRCyd6JvwL/AD1xMH9SMlUWAAAAAElFTkSuQmCC";
+const BOWLER_MAP = Object.fromEntries(BOWLERS.map(b => [b.id, b]));
+const TRUMP_MAP = Object.fromEntries(TRUMPS.map(t => [t.id, t]));
+
+const CUP_STAGES = [
+  {stage: 1, title: "1かいせん・うらろじレーン", oppId: "GB-01", reward: "GB-01"},
+  {stage: 2, title: "2かいせん・はつめいボウル", oppId: "GB-09", reward: "GB-09"},
+  {stage: 3, title: "3かいせん・おうりつクラブ", oppId: "GB-16", reward: "GB-16"},
+  {stage: 4, title: "じゅんけっしょう・そうとく杯", oppId: "GB-15", reward: "GB-15"},
+  {stage: 5, title: "けっしょう・せいきし王座戦", oppId: "GB-31", reward: "GB-31"}
+];
+
+const SAVE_KEY = "space_usagi_bowling_fc_v2";
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) {
+      const d = JSON.parse(raw);
+      return {
+        unlocked: Array.isArray(d.unlocked) && d.unlocked.length ? d.unlocked : ["SU-00", "GB-02", "GB-01", "GB-16"],
+        wins: d.wins && typeof d.wins === "object" ? d.wins : {},
+        best3: Number(d.best3) || 0,
+        best5: Number(d.best5) || 0,
+        playerId: BOWLER_MAP[d.playerId] ? d.playerId : "SU-00",
+        trumpId: TRUMP_MAP[d.trumpId] ? d.trumpId : "GB-13",
+        frames: d.frames === 5 ? 5 : 3,
+        sfx: d.sfx !== false
+      };
+    }
+  } catch (e) {}
+  return {
+    unlocked: ["SU-00", "GB-02", "GB-01", "GB-16"],
+    wins: {},
+    best3: 0,
+    best5: 0,
+    playerId: "SU-00",
+    trumpId: "GB-13",
+    frames: 3,
+    sfx: true
+  };
+}
+function saveData() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) {}
+}
+const SAVE = loadSave();
+
+// 8-bit Web Audio SFX
+let AC = null;
+function ensureAudio() {
+  if (!SAVE.sfx) return null;
+  if (!AC) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx) AC = new Ctx();
+  }
+  if (AC && AC.state === "suspended") AC.resume().catch(() => {});
+  return AC;
+}
+function beep(freq, dur, type = "square", vol = 0.08, delay = 0) {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const t = ctx.currentTime + delay;
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  osc.connect(g);
+  g.connect(ctx.destination);
+  osc.start(t);
+  osc.stop(t + dur);
+}
+function noiseBurst(dur, vol = 0.12) {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(vol, ctx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+  src.connect(g);
+  g.connect(ctx.destination);
+  src.start();
+}
+const SFX = {
+  cur: () => beep(660, 0.04, "square", 0.05),
+  ok: () => { beep(523, 0.05, "square", 0.07, 0); beep(784, 0.07, "square", 0.07, 0.05); },
+  roll: () => beep(160, 0.12, "triangle", 0.08),
+  hit: () => { noiseBurst(0.18, 0.14); beep(220, 0.08, "square", 0.07); },
+  bumper: () => { beep(440, 0.05, "square", 0.08, 0); beep(880, 0.07, "square", 0.08, 0.04); },
+  gutter: () => { beep(220, 0.12, "sawtooth", 0.07, 0); beep(130, 0.22, "sawtooth", 0.07, 0.12); },
+  strike: () => { [523, 659, 784, 1046].forEach((f, i) => beep(f, 0.11, "square", 0.09, i * 0.07)); },
+  spare: () => { [440, 554, 659, 880].forEach((f, i) => beep(f, 0.09, "square", 0.08, i * 0.06)); },
+  skill: () => { [330, 494, 659, 988].forEach((f, i) => beep(f, 0.07, "triangle", 0.09, i * 0.04)); },
+  win: () => { [523, 659, 784, 659, 1046].forEach((f, i) => beep(f, 0.14, "square", 0.09, i * 0.1)); },
+  lose: () => { [392, 349, 311, 261].forEach((f, i) => beep(f, 0.16, "sawtooth", 0.07, i * 0.12)); }
+};
+
+function stars(n) { return "★".repeat(n) + "☆".repeat(5 - n); }
+
+// Scoring logic for N-frame bowling (supports 3 or 5 frames cleanly with final-frame bonus rolls)
+function calcScores(rolls, maxFrames) {
+  const frames = [];
+  let idx = 0;
+  let running = 0;
+  for (let f = 0; f < maxFrames; f++) {
+    const isLast = f === maxFrames - 1;
+    if (!isLast) {
+      if (idx >= rolls.length) {
+        frames.push({r: [], sum: null});
+      } else if (rolls[idx] === 10) {
+        const bonus = (rolls[idx + 1] !== undefined && rolls[idx + 2] !== undefined)
+          ? rolls[idx + 1] + rolls[idx + 2] : null;
+        if (bonus !== null) running += 10 + bonus;
+        frames.push({r: ["X"], sum: bonus !== null ? running : null});
+        idx += 1;
+      } else {
+        const r1 = rolls[idx];
+        const r2 = rolls[idx + 1];
+        if (r2 === undefined) {
+          frames.push({r: [r1 === 0 ? "-" : String(r1)], sum: null});
+          idx += 1;
+        } else if (r1 + r2 === 10) {
+          const bonus = rolls[idx + 2] !== undefined ? rolls[idx + 2] : null;
+          if (bonus !== null) running += 10 + bonus;
+          frames.push({r: [r1 === 0 ? "-" : String(r1), "/"], sum: bonus !== null ? running : null});
+          idx += 2;
+        } else {
+          running += r1 + r2;
+          frames.push({r: [r1 === 0 ? "-" : String(r1), r2 === 0 ? "-" : String(r2)], sum: running});
+          idx += 2;
+        }
+      }
+    } else {
+      const rem = rolls.slice(idx);
+      const disp = [];
+      let sum = null;
+      if (rem.length) {
+        const r1 = rem[0], r2 = rem[1], r3 = rem[2];
+        disp.push(r1 === 10 ? "X" : (r1 === 0 ? "-" : String(r1)));
+        if (r2 !== undefined) {
+          if (r1 === 10) disp.push(r2 === 10 ? "X" : (r2 === 0 ? "-" : String(r2)));
+          else if (r1 + r2 === 10) disp.push("/");
+          else disp.push(r2 === 0 ? "-" : String(r2));
+        }
+        if (r3 !== undefined) {
+          if (r1 === 10 && r2 < 10 && r2 + r3 === 10) disp.push("/");
+          else disp.push(r3 === 10 ? "X" : (r3 === 0 ? "-" : String(r3)));
+        }
+        const done = (r1 === 10 || (r2 !== undefined && r1 + r2 === 10)) ? rem.length >= 3 : rem.length >= 2;
+        if (done) {
+          running += rem.reduce((a, b) => a + b, 0);
+          sum = running;
+        }
+      }
+      frames.push({r: disp, sum});
+    }
+  }
+  const total = frames.reduce((acc, f) => f.sum !== null ? f.sum : acc, 0);
+  return {frames, total};
+}
+
+// App State
+const ST = {
+  screen: "title", // title | select | free | zukan | match | result
+  tagFilter: "すべて",
+  zukanTab: "bowlers", // bowlers | trumps
+  cupIdx: 0,
+  mode: "cup", // cup | free
+  oppId: "GB-01",
+  match: null,
+  rafId: null
+};
+
+// Preload sprite Image objects for canvas rendering
+const IMG_CACHE = {};
+function getSpriteImg(id) {
+  if (!IMG_CACHE[id] && SPRITES[id]) {
+    const img = new Image();
+    img.src = SPRITES[id];
+    IMG_CACHE[id] = img;
+  }
+  return IMG_CACHE[id];
+}
+
+// Physics pin coordinates in normalized lane space: x in [-1, 1], y in [0 (foul), 1 (back)]
+function makePins() {
+  const pins = [];
+  const rows = [
+    [0],
+    [-0.17, 0.17],
+    [-0.34, 0, 0.34],
+    [-0.51, -0.17, 0.17, 0.51]
+  ];
+  let id = 1;
+  rows.forEach((xs, r) => {
+    xs.forEach(x => {
+      pins.push({
+        id: id++,
+        x, y: 0.78 + r * 0.055,
+        vx: 0, vy: 0,
+        standing: true,
+        fallen: false,
+        angle: 0,
+        va: 0
+      });
+    });
+  });
+  return pins;
+}
+
+function startMatch(oppId, mode) {
+  ST.mode = mode;
+  ST.oppId = oppId;
+  const maxF = SAVE.frames;
+  const pl = BOWLER_MAP[SAVE.playerId];
+  const op = BOWLER_MAP[oppId];
+  ST.match = {
+    maxFrames: maxF,
+    frame: 0, // 0 .. maxFrames-1
+    turn: "p1", // p1 | cpu
+    rollInFrame: 0, // 0, 1, or 2 (last frame)
+    p1Rolls: [],
+    cpuRolls: [],
+    p1SkillUsed: false,
+    trumpUsed: false,
+    activeFx: null, // heavy | curve | slow | bumper | shock | giant | super
+    bumperFrame: false,
+    phase: "pos", // pos | spin | power | rolling | settle | cpuWait | done
+    aimX: 0,
+    spinVal: 0, // -1 .. 1
+    spinDir: 1,
+    powerVal: 0.2, // 0 .. 1
+    powerDir: 1,
+    pins: makePins(),
+    ball: null,
+    banner: "",
+    bannerTimer: 0,
+    msg: `${op.name}「${op.quote}」`,
+    settleTimer: 0,
+    cpuTimer: 0,
+    prevStanding: 10,
+    lastFrameRollCount: 0,
+    lastFrameFirst: 0,
+    lastFrameSecond: 0
+  };
+  ST.screen = "match";
+  render();
+  startLoop();
+}
+
+function stopLoop() {
+  if (ST.rafId) {
+    cancelAnimationFrame(ST.rafId);
+    ST.rafId = null;
+  }
+}
+
+function getCurrentBowler() {
+  const m = ST.match;
+  return m.turn === "p1" ? BOWLER_MAP[SAVE.playerId] : BOWLER_MAP[ST.oppId];
+}
+
+function triggerPlayerSkill() {
+  const m = ST.match;
+  if (!m || m.turn !== "p1" || m.p1SkillUsed || (m.phase !== "pos" && m.phase !== "spin" && m.phase !== "power")) return;
+  const pl = BOWLER_MAP[SAVE.playerId];
+  m.p1SkillUsed = true;
+  m.activeFx = pl.skill === "まきゅう" ? "curve" : pl.skill;
+  if (m.activeFx === "bumper") m.bumperFrame = true;
+  m.banner = pl.skillName + "!";
+  m.bannerTimer = 55;
+  m.msg = `★わざ「${pl.skillName}」はつどう！`;
+  SFX.skill();
+  updateMatchHUD();
+}
+
+function triggerTrumpCard() {
+  const m = ST.match;
+  if (!m || m.turn !== "p1" || m.trumpUsed || (m.phase !== "pos" && m.phase !== "spin" && m.phase !== "power")) return;
+  const tr = TRUMP_MAP[SAVE.trumpId];
+  m.trumpUsed = true;
+  m.activeFx = tr.fx;
+  if (tr.fx === "bumper") m.bumperFrame = true;
+  m.banner = tr.name + "!";
+  m.bannerTimer = 55;
+  m.msg = `★きりふだ「${tr.name}」：${tr.desc}`;
+  SFX.skill();
+  updateMatchHUD();
+}
+
+function launchBall(aimX, spinVal, powerVal, bowler, fx) {
+  const m = ST.match;
+  const pwrFactor = 0.72 + bowler.pwr * 0.08 + (fx === "heavy" || fx === "super" ? 0.25 : 0);
+  const crvFactor = (0.25 + bowler.crv * 0.14) * (fx === "curve" ? 1.45 : 1.0);
+  const radius = (fx === "giant" || fx === "super") ? 0.165 : 0.115;
+  m.prevStanding = m.pins.filter(p => p.standing).length;
+  m.ball = {
+    x: aimX,
+    y: 0.04,
+    vx: spinVal * 0.008,
+    vy: (0.015 + powerVal * 0.014) * pwrFactor,
+    spin: spinVal * crvFactor * 0.00055,
+    radius,
+    power: (0.65 + powerVal * 0.65) * pwrFactor,
+    gutter: false,
+    shockDone: false,
+    fx
+  };
+  m.phase = "rolling";
+  SFX.roll();
+  updateMatchHUD();
+}
+
+function pressAction() {
+  const m = ST.match;
+  if (!m || m.turn !== "p1") return;
+  ensureAudio();
+  if (m.phase === "pos") {
+    m.phase = "spin";
+    m.spinVal = 0;
+    m.spinDir = 1;
+    m.msg = "カーブの むきを きめよう！";
+    SFX.cur();
+    updateMatchHUD();
+  } else if (m.phase === "spin") {
+    m.phase = "power";
+    m.powerVal = 0.1;
+    m.powerDir = 1;
+    m.msg = "パワーゲージを とめろ！";
+    SFX.cur();
+    updateMatchHUD();
+  } else if (m.phase === "power") {
+    const pl = BOWLER_MAP[SAVE.playerId];
+    m.msg = `${pl.name} の とうきゅう！`;
+    launchBall(m.aimX, m.spinVal, m.powerVal, pl, m.activeFx);
+  }
+}
+
+function moveAim(dir) {
+  const m = ST.match;
+  if (!m || m.turn !== "p1" || m.phase !== "pos") return;
+  m.aimX = Math.max(-0.78, Math.min(0.78, m.aimX + dir * 0.11));
+  SFX.cur();
+}
+
+function finishRoll() {
+  const m = ST.match;
+  const nowStanding = m.pins.filter(p => p.standing).length;
+  const knocked = Math.max(0, m.prevStanding - nowStanding);
+  const rolls = m.turn === "p1" ? m.p1Rolls : m.cpuRolls;
+  rolls.push(knocked);
+
+  const isLast = m.frame === m.maxFrames - 1;
+  let frameOver = false;
+  let resetPins = false;
+
+  if (!isLast) {
+    if (m.rollInFrame === 0) {
+      if (knocked === 10) {
+        m.banner = "STRIKE!!";
+        m.bannerTimer = 65;
+        m.msg = `${getCurrentBowler().name} ストライク！！ 10ほん ぜんたおし！`;
+        SFX.strike();
+        frameOver = true;
+      } else {
+        if (knocked === 0) {
+          m.banner = m.ball && m.ball.gutter ? "GUTTER..." : "MISS...";
+          m.bannerTimer = 45;
+          m.msg = `${getCurrentBowler().name} 0ほん… つぎで とりかえそう！`;
+          SFX.gutter();
+        } else {
+          m.banner = `${knocked} PINS!`;
+          m.bannerTimer = 40;
+          m.msg = `${knocked}ほん たおした！ のこり ${nowStanding}ほん`;
+        }
+        m.rollInFrame = 1;
+      }
+    } else {
+      if (nowStanding === 0) {
+        m.banner = "SPARE!";
+        m.bannerTimer = 60;
+        m.msg = `${getCurrentBowler().name} スペア！ ナイスカバー！`;
+        SFX.spare();
+      } else {
+        m.banner = knocked === 0 ? "OPEN" : `+${knocked} PINS`;
+        m.bannerTimer = 40;
+        m.msg = `このフレーム ${10 - nowStanding}ほん！`;
+      }
+      frameOver = true;
+    }
+  } else {
+    // Final frame with up to 3 rolls
+    if (m.rollInFrame === 0) {
+      m.lastFrameFirst = knocked;
+      if (knocked === 10) {
+        m.banner = "STRIKE!!";
+        m.bannerTimer = 60;
+        m.msg = `ラストフレーム ストライク！ ボーナスとうきゅう！`;
+        SFX.strike();
+        resetPins = true;
+      } else {
+        m.banner = knocked === 0 ? "GUTTER..." : `${knocked} PINS!`;
+        m.bannerTimer = 40;
+        m.msg = `ラスト1とうめ ${knocked}ほん！`;
+        if (knocked === 0) SFX.gutter();
+      }
+      m.rollInFrame = 1;
+    } else if (m.rollInFrame === 1) {
+      m.lastFrameSecond = knocked;
+      if (m.lastFrameFirst === 10) {
+        if (knocked === 10) {
+          m.banner = "DOUBLE!!";
+          m.bannerTimer = 60;
+          m.msg = "ダブルストライク！ もう1とう！";
+          SFX.strike();
+          resetPins = true;
+        } else {
+          m.banner = `${knocked} PINS!`;
+          m.bannerTimer = 40;
+          m.msg = `のこり ${nowStanding}ほん、さいごの1とう！`;
+        }
+        m.rollInFrame = 2;
+      } else if (m.lastFrameFirst + knocked === 10) {
+        m.banner = "SPARE!";
+        m.bannerTimer = 60;
+        m.msg = "スペア！ さいごのボーナス1とう！";
+        SFX.spare();
+        resetPins = true;
+        m.rollInFrame = 2;
+      } else {
+        m.banner = "FINISH!";
+        m.bannerTimer = 45;
+        m.msg = `ラストフレーム しゅうりょう！`;
+        frameOver = true;
+      }
+    } else {
+      if (knocked === 10) {
+        m.banner = "STRIKE!!";
+        m.bannerTimer = 60;
+        SFX.strike();
+      } else if (nowStanding === 0) {
+        m.banner = "SPARE!";
+        m.bannerTimer = 55;
+        SFX.spare();
+      } else {
+        m.banner = "FINISH!";
+        m.bannerTimer = 45;
+      }
+      m.msg = `${getCurrentBowler().name} ぜんフレーム しゅうりょう！`;
+      frameOver = true;
+    }
+  }
+
+  m.activeFx = null;
+  if (resetPins) m.pins = makePins();
+  m.ball = null;
+
+  if (frameOver) {
+    m.bumperFrame = false;
+    m.rollInFrame = 0;
+    m.lastFrameFirst = 0;
+    m.lastFrameSecond = 0;
+    m.pins = makePins();
+    if (m.turn === "p1") {
+      m.turn = "cpu";
+      m.phase = "cpuWait";
+      m.cpuTimer = 42;
+    } else {
+      if (m.frame + 1 >= m.maxFrames) {
+        m.phase = "done";
+        endMatch();
+        return;
+      } else {
+        m.frame += 1;
+        m.turn = "p1";
+        m.phase = "pos";
+        m.aimX = 0;
+      }
+    }
+  } else {
+    if (m.turn === "p1") {
+      m.phase = "pos";
+      m.aimX = 0;
+    } else {
+      m.phase = "cpuWait";
+      m.cpuTimer = 36;
+    }
+  }
+  updateMatchHUD();
+}
+
+function endMatch() {
+  stopLoop();
+  const m = ST.match;
+  const p1 = calcScores(m.p1Rolls, m.maxFrames).total;
+  const cpu = calcScores(m.cpuRolls, m.maxFrames).total;
+  const won = p1 >= cpu;
+  if (m.maxFrames === 3 && p1 > SAVE.best3) SAVE.best3 = p1;
+  if (m.maxFrames === 5 && p1 > SAVE.best5) SAVE.best5 = p1;
+  let newlyUnlocked = null;
+  if (won) {
+    SAVE.wins[ST.oppId] = (SAVE.wins[ST.oppId] || 0) + 1;
+    if (!SAVE.unlocked.includes(ST.oppId)) {
+      SAVE.unlocked.push(ST.oppId);
+      newlyUnlocked = BOWLER_MAP[ST.oppId];
+    }
+    SFX.win();
+  } else {
+    SFX.lose();
+  }
+  saveData();
+  m.result = {p1, cpu, won, newlyUnlocked};
+  ST.screen = "result";
+  render();
+}
+
+function stepSimulation() {
+  const m = ST.match;
+  if (!m) return;
+  if (m.bannerTimer > 0) m.bannerTimer--;
+
+  const bowler = getCurrentBowler();
+  const slowMult = m.activeFx === "slow" ? 0.45 : 1.0;
+
+  if (m.phase === "spin") {
+    const spd = (0.048 - bowler.ctrl * 0.005) * slowMult;
+    m.spinVal += m.spinDir * spd;
+    if (m.spinVal >= 1) { m.spinVal = 1; m.spinDir = -1; }
+    if (m.spinVal <= -1) { m.spinVal = -1; m.spinDir = 1; }
+    updateMetersOnly();
+  } else if (m.phase === "power") {
+    const spd = (0.036 - bowler.ctrl * 0.004) * slowMult;
+    m.powerVal += m.powerDir * spd;
+    if (m.powerVal >= 1) { m.powerVal = 1; m.powerDir = -1; }
+    if (m.powerVal <= 0.1) { m.powerVal = 0.1; m.powerDir = 1; }
+    updateMetersOnly();
+  } else if (m.phase === "cpuWait") {
+    m.cpuTimer--;
+    if (m.cpuTimer <= 0) {
+      const op = BOWLER_MAP[ST.oppId];
+      // Smart aim toward remaining standing pins
+      const standing = m.pins.filter(p => p.standing);
+      const avgX = standing.length ? standing.reduce((a, p) => a + p.x, 0) / standing.length : 0;
+      const spread = (6 - op.ctrl) * 0.07;
+      const aim = Math.max(-0.7, Math.min(0.7, avgX + (Math.random() * 2 - 1) * spread));
+      const spin = (Math.random() * 2 - 1) * (0.25 + op.crv * 0.08);
+      const power = Math.min(1, Math.max(0.45, 0.55 + op.pwr * 0.07 + (Math.random() * 0.25 - 0.1)));
+      m.aimX = aim;
+      m.msg = `${op.name} の とうきゅう！`;
+      launchBall(aim, spin, power, op, null);
+    }
+  } else if (m.phase === "rolling") {
+    const b = m.ball;
+    if (b) {
+      if (!b.gutter) {
+        b.vx += b.spin;
+        b.x += b.vx;
+        b.y += b.vy;
+        if (Math.abs(b.x) > 0.88) {
+          if (m.bumperFrame) {
+            b.x = Math.sign(b.x) * 0.86;
+            b.vx = -b.vx * 0.85;
+            b.spin = -b.spin * 0.5;
+            SFX.bumper();
+          } else {
+            b.gutter = true;
+            b.x = Math.sign(b.x) * 0.96;
+            b.vx = 0;
+            b.spin = 0;
+            SFX.gutter();
+          }
+        }
+      } else {
+        b.y += b.vy * 1.1;
+      }
+
+      // Ball-to-pin collisions
+      if (!b.gutter) {
+        let hitAny = false;
+        for (const p of m.pins) {
+          if (!p.standing) continue;
+          const dx = p.x - b.x;
+          const dy = p.y - b.y;
+          const dist = Math.hypot(dx, dy);
+          const hitDist = b.radius + 0.068;
+          if (dist < hitDist) {
+            p.standing = false;
+            p.fallen = true;
+            const nx = dist > 0.001 ? dx / dist : (Math.random() - 0.5);
+            const ny = dist > 0.001 ? dy / dist : 1;
+            const imp = 0.032 * b.power;
+            p.vx = nx * imp + b.vx * 0.65 + (Math.random() - 0.5) * 0.008;
+            p.vy = Math.max(0.015, ny * imp + b.vy * 0.55);
+            p.va = (Math.random() > 0.5 ? 1 : -1) * (0.22 + Math.random() * 0.18);
+            b.vx -= nx * 0.0025;
+            hitAny = true;
+          }
+        }
+        if (hitAny) {
+          SFX.hit();
+          if ((b.fx === "shock" || b.fx === "super") && !b.shockDone) {
+            b.shockDone = true;
+            // Shockwave knocks nearby pins!
+            for (const p of m.pins) {
+              if (p.standing && Math.hypot(p.x - b.x, p.y - b.y) < 0.42) {
+                p.standing = false;
+                p.fallen = true;
+                p.vx = (p.x - b.x) * 0.09;
+                p.vy = 0.035;
+                p.va = 0.3;
+              }
+            }
+          }
+        }
+      }
+
+      // Pin-to-pin chain reactions
+      for (const p of m.pins) {
+        if (!p.fallen) continue;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx *= 0.94;
+        p.vy *= 0.94;
+        p.angle += p.va;
+        for (const q of m.pins) {
+          if (!q.standing) continue;
+          const dx = q.x - p.x;
+          const dy = q.y - p.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 0.145 && Math.hypot(p.vx, p.vy) > 0.007) {
+            q.standing = false;
+            q.fallen = true;
+            const nx = dist > 0.001 ? dx / dist : 0;
+            const ny = dist > 0.001 ? dy / dist : 1;
+            q.vx = nx * 0.024 + p.vx * 0.5;
+            q.vy = Math.max(0.01, ny * 0.024 + p.vy * 0.4);
+            q.va = (Math.random() > 0.5 ? 1 : -1) * 0.25;
+          }
+        }
+      }
+
+      if (b.y > 1.12) {
+        m.phase = "settle";
+        m.settleTimer = 26;
+      }
+    }
+  } else if (m.phase === "settle") {
+    for (const p of m.pins) {
+      if (p.fallen) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx *= 0.9;
+        p.vy *= 0.9;
+        p.angle += p.va * 0.8;
+      }
+    }
+    m.settleTimer--;
+    if (m.settleTimer <= 0) {
+      finishRoll();
+    }
+  }
+}
+
+// Draw FC-style perspective bowling alley on 320x200 canvas
+function drawLane() {
+  const cv = document.getElementById("lane");
+  if (!cv || !ST.match) return;
+  const ctx = cv.getContext("2d");
+  const W = cv.width, H = cv.height;
+  const m = ST.match;
+
+  // Perspective projection helper: lane y=0 (front) -> H-14, y=1 (back) -> 56
+  function proj(lx, ly) {
+    const t = Math.max(0, Math.min(1.2, ly));
+    const sy = (H - 16) - t * (H - 74);
+    const halfW = 128 - t * 72; // 128px at front, 56px at back
+    const sx = W / 2 + lx * halfW;
+    const sc = 1.0 - t * 0.52;
+    return {sx, sy, sc, halfW};
+  }
+
+  // Sky / alley backdrop
+  ctx.fillStyle = "#080818";
+  ctx.fillRect(0, 0, W, H);
+
+  // Retro neon stars & top marquee board
+  ctx.fillStyle = "#0018b8";
+  ctx.fillRect(0, 0, W, 46);
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 44, W, 2);
+
+  // Draw bowler & opponent mini portraits on marquee
+  const plImg = getSpriteImg(SAVE.playerId);
+  const opImg = getSpriteImg(ST.oppId);
+  ctx.fillStyle = "#000";
+  ctx.fillRect(6, 5, 34, 34);
+  ctx.fillRect(W - 40, 5, 34, 34);
+  ctx.strokeStyle = m.turn === "p1" ? "#f8d800" : "#8898e8";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(6, 5, 34, 34);
+  ctx.strokeStyle = m.turn === "cpu" ? "#f8d800" : "#8898e8";
+  ctx.strokeRect(W - 40, 5, 34, 34);
+  ctx.imageSmoothingEnabled = false;
+  if (plImg && plImg.complete) ctx.drawImage(plImg, 7, 6, 32, 32);
+  if (opImg && opImg.complete) ctx.drawImage(opImg, W - 39, 6, 32, 32);
+
+  // Center LED banner
+  ctx.fillStyle = "#000";
+  ctx.fillRect(48, 7, W - 96, 30);
+  ctx.strokeStyle = "#8898e8";
+  ctx.strokeRect(48, 7, W - 96, 30);
+  ctx.font = "14px 'DotGothic16', monospace";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  if (m.bannerTimer > 0 && m.banner) {
+    ctx.fillStyle = (Math.floor(m.bannerTimer / 4) % 2 === 0) ? "#f8d800" : "#fff";
+    ctx.fillText(m.banner, W / 2, 22);
+  } else {
+    const turnLbl = m.turn === "p1" ? "P1 じぶんのばん" : "CPU あいてのばん";
+    ctx.fillStyle = m.turn === "p1" ? "#58e878" : "#f87878";
+    ctx.fillText(`F${m.frame + 1}/${m.maxFrames} ${turnLbl}`, W / 2, 22);
+  }
+
+  // Gutters (trapezoid)
+  const fL = proj(-1.08, 0), fR = proj(1.08, 0);
+  const bL = proj(-1.08, 1.02), bR = proj(1.08, 1.02);
+  ctx.fillStyle = "#202038";
+  ctx.beginPath();
+  ctx.moveTo(fL.sx, fL.sy + 16);
+  ctx.lineTo(fR.sx, fR.sy + 16);
+  ctx.lineTo(bR.sx, bR.sy);
+  ctx.lineTo(bL.sx, bL.sy);
+  ctx.closePath();
+  ctx.fill();
+
+  // Lane wood surface
+  const lfL = proj(-0.88, 0), lfR = proj(0.88, 0);
+  const lbL = proj(-0.88, 1.02), lbR = proj(0.88, 1.02);
+  ctx.fillStyle = "#c88840";
+  ctx.beginPath();
+  ctx.moveTo(lfL.sx, lfL.sy + 16);
+  ctx.lineTo(lfR.sx, lfR.sy + 16);
+  ctx.lineTo(lbR.sx, lbR.sy);
+  ctx.lineTo(lbL.sx, lbL.sy);
+  ctx.closePath();
+  ctx.fill();
+
+  // Wood board stripes
+  ctx.strokeStyle = "#a86828";
+  ctx.lineWidth = 1;
+  for (let gx = -0.66; gx <= 0.67; gx += 0.22) {
+    const p0 = proj(gx, 0), p1 = proj(gx, 1.02);
+    ctx.beginPath();
+    ctx.moveTo(p0.sx, p0.sy + 16);
+    ctx.lineTo(p1.sx, p1.sy);
+    ctx.stroke();
+  }
+
+  // Bumper rails if active!
+  if (m.bumperFrame) {
+    ctx.strokeStyle = "#58e878";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(lfL.sx, lfL.sy + 14); ctx.lineTo(lbL.sx, lbL.sy);
+    ctx.moveTo(lfR.sx, lfR.sy + 14); ctx.lineTo(lbR.sx, lbR.sy);
+    ctx.stroke();
+  }
+
+  // Foul line & arrows
+  const fl0 = proj(-0.88, 0.05), fl1 = proj(0.88, 0.05);
+  ctx.strokeStyle = "#d82800";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(fl0.sx, fl0.sy); ctx.lineTo(fl1.sx, fl1.sy);
+  ctx.stroke();
+
+  ctx.fillStyle = "#582800";
+  [-0.5, -0.25, 0, 0.25, 0.5].forEach(ax => {
+    const a = proj(ax, 0.30);
+    ctx.fillRect(Math.round(a.sx - 2), Math.round(a.sy - 2), 4, 4);
+  });
+
+  // Pin deck back wall
+  ctx.fillStyle = "#181830";
+  ctx.fillRect(bL.sx, 46, bR.sx - bL.sx, 14);
+
+  // Draw pins sorted back-to-front
+  const sortedPins = [...m.pins].sort((a, b) => b.y - a.y);
+  for (const p of sortedPins) {
+    if (p.y > 1.15) continue;
+    const pt = proj(p.x, p.y);
+    const pw = Math.max(4, Math.round(9 * pt.sc));
+    const ph = Math.max(10, Math.round(24 * pt.sc));
+    ctx.save();
+    ctx.translate(Math.round(pt.sx), Math.round(pt.sy));
+    if (p.fallen) ctx.rotate(p.angle);
+    // Pin body (pixelated FC style)
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(-pw / 2, -ph, pw, ph);
+    ctx.fillStyle = "#e82828";
+    ctx.fillRect(-pw / 2, -ph + Math.round(ph * 0.28), pw, Math.max(2, Math.round(ph * 0.14)));
+    ctx.fillStyle = "#b8c8e8";
+    ctx.fillRect(pw / 2 - 2, -ph, 2, ph);
+    ctx.restore();
+  }
+
+  // Aim indicator when choosing pos/spin/power
+  if (m.turn === "p1" && (m.phase === "pos" || m.phase === "spin" || m.phase === "power")) {
+    const a0 = proj(m.aimX, 0.04);
+    const a1 = proj(m.aimX + (m.phase !== "pos" ? m.spinVal * 0.45 : 0), 0.55);
+    ctx.strokeStyle = "#f8d800";
+    ctx.setLineDash([4, 4]);
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(a0.sx, a0.sy);
+    ctx.lineTo(a1.sx, a1.sy);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    // Draw ball at aim position
+    const br = (m.activeFx === "giant" || m.activeFx === "super") ? 13 : 9;
+    ctx.fillStyle = m.activeFx ? "#f8d800" : "#2040d8";
+    ctx.beginPath();
+    ctx.arc(a0.sx, a0.sy - 2, br, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
+  // Rolling ball
+  if (m.ball && m.ball.y <= 1.1) {
+    const bp = proj(m.ball.x, m.ball.y);
+    const br = Math.max(4, Math.round((m.ball.radius > 0.13 ? 15 : 10) * bp.sc));
+    ctx.fillStyle = m.turn === "p1" ? (m.ball.fx ? "#f8d800" : "#2040d8") : "#d82828";
+    ctx.beginPath();
+    ctx.arc(bp.sx, bp.sy - br * 0.4, br, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(Math.round(bp.sx - br * 0.35), Math.round(bp.sy - br * 0.75), 2, 2);
+  }
+}
+
+function startLoop() {
+  stopLoop();
+  function tick() {
+    if (ST.screen !== "match" || !ST.match) return;
+    stepSimulation();
+    drawLane();
+    ST.rafId = requestAnimationFrame(tick);
+  }
+  ST.rafId = requestAnimationFrame(tick);
+}
+
+function updateMetersOnly() {
+  const m = ST.match;
+  if (!m) return;
+  const sc = document.getElementById("spin-cur");
+  const pf = document.getElementById("pwr-fill");
+  if (sc) sc.style.left = `${(m.spinVal + 1) * 50}%`;
+  if (pf) pf.style.width = `${Math.round(m.powerVal * 100)}%`;
+}
+
+function scoreTableHtml() {
+  const m = ST.match;
+  const p1 = calcScores(m.p1Rolls, m.maxFrames);
+  const cpu = calcScores(m.cpuRolls, m.maxFrames);
+  const pl = BOWLER_MAP[SAVE.playerId];
+  const op = BOWLER_MAP[ST.oppId];
+  let hdr = `<th class="nm">選手</th>`;
+  for (let i = 0; i < m.maxFrames; i++) hdr += `<th>${i + 1}F</th>`;
+  hdr += `<th class="tot">計</th>`;
+
+  function rowHtml(name, data, isTurn) {
+    let cells = `<td class="nm ${isTurn ? "t" : ""}">${name}</td>`;
+    data.frames.forEach((f, i) => {
+      const cur = isTurn && i === m.frame;
+      cells += `<td class="${cur ? "cur" : ""}"><div class="rolls">${f.r.join(" ") || "&nbsp;"}</div><div class="fsum">${f.sum !== null ? f.sum : "&nbsp;"}</div></td>`;
+    });
+    cells += `<td class="tot">${data.total}</td>`;
+    return `<tr>${cells}</tr>`;
+  }
+
+  return `<table class="score-tbl"><thead><tr>${hdr}</tr></thead><tbody>${rowHtml(pl.name, p1, m.turn === "p1")}${rowHtml(op.name, cpu, m.turn === "cpu")}</tbody></table>`;
+}
+
+function updateMatchHUD() {
+  const m = ST.match;
+  if (!m || ST.screen !== "match") return;
+  const sb = document.getElementById("scoreboard");
+  if (sb) sb.innerHTML = scoreTableHtml();
+  const mg = document.getElementById("match-msg");
+  if (mg) mg.textContent = m.msg;
+  const act = document.getElementById("btn-act");
+  const lft = document.getElementById("btn-left");
+  const rgt = document.getElementById("btn-right");
+  const skb = document.getElementById("btn-skill");
+  const trb = document.getElementById("btn-trump");
+  const pl = BOWLER_MAP[SAVE.playerId];
+  const tr = TRUMP_MAP[SAVE.trumpId];
+  if (act) {
+    const lbls = {pos: "決定(いち)", spin: "決定(カーブ)", power: "なげる！", rolling: "とうきゅう中", settle: "はんてい中", cpuWait: "あいてのばん"};
+    act.textContent = lbls[m.phase] || "まつ";
+    act.disabled = m.turn !== "p1" || !(m.phase === "pos" || m.phase === "spin" || m.phase === "power");
+  }
+  if (lft) lft.disabled = m.turn !== "p1" || m.phase !== "pos";
+  if (rgt) rgt.disabled = m.turn !== "p1" || m.phase !== "pos";
+  if (skb) {
+    skb.textContent = m.p1SkillUsed ? `わざ済` : `わざ:${pl.skillName}`;
+    skb.disabled = m.turn !== "p1" || m.p1SkillUsed || !(m.phase === "pos" || m.phase === "spin" || m.phase === "power");
+  }
+  if (trb) {
+    trb.textContent = m.trumpUsed ? `カード済` : `札:${tr.name}`;
+    trb.disabled = m.turn !== "p1" || m.trumpUsed || !(m.phase === "pos" || m.phase === "spin" || m.phase === "power");
+  }
+  updateMetersOnly();
+}
+
+function render() {
+  const app = document.getElementById("app");
+  if (ST.screen === "title") {
+    stopLoop();
+    const pl = BOWLER_MAP[SAVE.playerId];
+    const tr = TRUMP_MAP[SAVE.trumpId];
+    const paradeIds = ["GB-02", "GB-01", "GB-15", "GB-16", "GB-31", "GB-34"];
+    app.innerHTML = `
+      <div class="w">
+        <div class="between">
+          <span class="dim">RIKEN KOGYO FC</span>
+          <button class="mini-btn ${SAVE.sfx ? "on" : ""}" id="btn-sfx">おと:${SAVE.sfx ? "ON" : "OFF"}</button>
+        </div>
+        <div class="hero-box">
+          <img class="hero-sp" src="${SPACE_USAGI_TITLE}" alt="スペースウサギ">
+          <div style="text-align:left">
+            <h1 style="text-align:left;margin:0;font-size:24px">スペースウサギ<br>ボウリング</h1>
+            <p class="sub" style="text-align:left;margin:4px 0 0;letter-spacing:2px">CARD BOWLING FC</p>
+          </div>
+        </div>
+        <div class="parade">
+          ${paradeIds.map(id => `<img class="sm" src="${SPRITES[id]}" alt="${BOWLER_MAP[id].name}">`).join("")}
+        </div>
+        <div class="stat-mini" style="text-align:center">
+          かいほう: <span class="t">${SAVE.unlocked.length}/30</span> ／ ハイスコア: 3F <span class="ok">${SAVE.best3}</span> / 5F <span class="ok">${SAVE.best5}</span>
+        </div>
+      </div>
+      <div class="w">
+        <div class="row" style="margin-bottom:6px">
+          <img class="sm" src="${SPRITES[pl.id]}" alt="${pl.name}">
+          <div style="flex:1;min-width:0">
+            <div>じぶん: <span class="t">${pl.name}</span> <span class="dim">[${pl.style}]</span></div>
+            <div class="stat-mini">きりふだ: <span class="us">${tr.name}</span></div>
+          </div>
+          <button class="mini-btn" id="btn-frames">${SAVE.frames}Fせい</button>
+        </div>
+        <button class="c s" id="go-cup">かちぬきカップ（全5せん）</button>
+        <button class="c" id="go-free">フリーたいせん（30キャラからえらぶ）</button>
+        <button class="c" id="go-select">マイキャラ・きりふだへんこう</button>
+        <button class="c" id="go-zukan">カードずかん（全41まい）</button>
+      </div>
+      <div class="kbd">操作: タップ または ←→ / Space / S(わざ)</div>
+    `;
+    document.getElementById("btn-sfx").addEventListener("click", () => {
+      SAVE.sfx = !SAVE.sfx;
+      saveData();
+      if (SAVE.sfx) SFX.ok();
+      render();
+    });
+    document.getElementById("btn-frames").addEventListener("click", () => {
+      SAVE.frames = SAVE.frames === 3 ? 5 : 3;
+      saveData();
+      SFX.cur();
+      render();
+    });
+    document.getElementById("go-cup").addEventListener("click", () => {
+      SFX.ok();
+      ST.cupIdx = 0;
+      startMatch(CUP_STAGES[0].oppId, "cup");
+    });
+    document.getElementById("go-free").addEventListener("click", () => {
+      SFX.ok();
+      ST.screen = "free";
+      render();
+    });
+    document.getElementById("go-select").addEventListener("click", () => {
+      SFX.ok();
+      ST.screen = "select";
+      render();
+    });
+    document.getElementById("go-zukan").addEventListener("click", () => {
+      SFX.ok();
+      ST.screen = "zukan";
+      render();
+    });
+  } else if (ST.screen === "select") {
+    const unlockedList = BOWLERS.filter(b => SAVE.unlocked.includes(b.id));
+    app.innerHTML = `
+      <div class="w">
+        <div class="between">
+          <span class="t">マイキャラ ＆ きりふだ</span>
+          <button class="mini-btn" id="back-title">もどる</button>
+        </div>
+      </div>
+      <div class="w">
+        <div class="t" style="margin-bottom:4px">じぶんのキャラ（かいほう ${unlockedList.length}/30）</div>
+        <div class="list-scroll" style="max-height:190px">
+          ${unlockedList.map(b => `
+            <button class="c ${SAVE.playerId === b.id ? "s" : ""}" data-pick-pl="${b.id}">
+              <img class="xs" src="${SPRITES[b.id]}" alt="${b.name}" style="margin-right:6px">
+              <span>${b.name} <span class="stat-mini">力${b.pwr} 曲${b.crv} 制${b.ctrl} [${b.skillName}]</span></span>
+            </button>
+          `).join("")}
+        </div>
+      </div>
+      <div class="w">
+        <div class="t" style="margin-bottom:4px">きりふだカード（全11まい）</div>
+        <div class="list-scroll" style="max-height:190px">
+          ${TRUMPS.map(t => `
+            <button class="c ${SAVE.trumpId === t.id ? "s" : ""}" data-pick-tr="${t.id}">
+              <img class="xs" src="${SPRITES[t.id]}" alt="${t.name}" style="margin-right:6px">
+              <span>${t.name}<br><span class="stat-mini">${t.desc}</span></span>
+            </button>
+          `).join("")}
+        </div>
+      </div>
+    `;
+    document.getElementById("back-title").addEventListener("click", () => { SFX.cur(); ST.screen = "title"; render(); });
+    app.querySelectorAll("[data-pick-pl]").forEach(el => {
+      el.addEventListener("click", () => {
+        SAVE.playerId = el.getAttribute("data-pick-pl");
+        saveData();
+        SFX.ok();
+        render();
+      });
+    });
+    app.querySelectorAll("[data-pick-tr]").forEach(el => {
+      el.addEventListener("click", () => {
+        SAVE.trumpId = el.getAttribute("data-pick-tr");
+        saveData();
+        SFX.ok();
+        render();
+      });
+    });
+  } else if (ST.screen === "free") {
+    const tags = ["すべて", ...new Set(BOWLERS.map(b => b.tag))];
+    const list = ST.tagFilter === "すべて" ? BOWLERS : BOWLERS.filter(b => b.tag === ST.tagFilter);
+    app.innerHTML = `
+      <div class="w">
+        <div class="between" style="margin-bottom:6px">
+          <span class="t">フリーたいせん（あいてをえらぶ）</span>
+          <button class="mini-btn" id="back-title">もどる</button>
+        </div>
+        <div class="tag-bar">
+          ${tags.map(tg => `<button class="tbtn ${ST.tagFilter === tg ? "on" : ""}" data-tag="${tg}">${tg}</button>`).join("")}
+        </div>
+        <div class="list-scroll">
+          ${list.map(b => `
+            <div class="card-row row">
+              <img class="sm" src="${SPRITES[b.id]}" alt="${b.name}">
+              <div style="flex:1;min-width:0">
+                <div><span class="t">${b.name}</span> <span class="stat-mini">${SAVE.wins[b.id] ? `★${SAVE.wins[b.id]}しょう` : ""}</span></div>
+                <div class="stat-mini">力${b.pwr} 曲${b.crv} 制${b.ctrl} ／ ${b.style}</div>
+              </div>
+              <button class="mini-btn" data-fight="${b.id}">たいせん</button>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+    document.getElementById("back-title").addEventListener("click", () => { SFX.cur(); ST.screen = "title"; render(); });
+    app.querySelectorAll("[data-tag]").forEach(el => {
+      el.addEventListener("click", () => {
+        ST.tagFilter = el.getAttribute("data-tag");
+        SFX.cur();
+        render();
+      });
+    });
+    app.querySelectorAll("[data-fight]").forEach(el => {
+      el.addEventListener("click", () => {
+        SFX.ok();
+        startMatch(el.getAttribute("data-fight"), "free");
+      });
+    });
+  } else if (ST.screen === "zukan") {
+    app.innerHTML = `
+      <div class="w">
+        <div class="between" style="margin-bottom:6px">
+          <span class="t">カードずかん（全41まい）</span>
+          <button class="mini-btn" id="back-title">もどる</button>
+        </div>
+        <div class="tag-bar">
+          <button class="tbtn ${ST.zukanTab === "bowlers" ? "on" : ""}" id="tab-b">選手カード(30)</button>
+          <button class="tbtn ${ST.zukanTab === "trumps" ? "on" : ""}" id="tab-t">きりふだカード(11)</button>
+        </div>
+        <div class="list-scroll">
+          ${ST.zukanTab === "bowlers" ? BOWLERS.map(b => `
+            <div class="card-row row">
+              <img class="sm" src="${SPRITES[b.id]}" alt="${b.name}">
+              <div style="flex:1;min-width:0">
+                <div><span class="t">${b.id} ${b.name}</span> ${SAVE.unlocked.includes(b.id) ? '<span class="ok">[開放]</span>' : '<span class="dim">[未]</span>'}</div>
+                <div class="stat-mini">${b.epithet} ／ わざ: ${b.skillName}</div>
+                <div class="stat-mini">力:${stars(b.pwr)} 曲:${b.crv} 制:${b.ctrl}</div>
+              </div>
+            </div>
+          `).join("") : TRUMPS.map(t => `
+            <div class="card-row row">
+              <img class="sm" src="${SPRITES[t.id]}" alt="${t.name}">
+              <div style="flex:1;min-width:0">
+                <div><span class="us">${t.id} ${t.name}</span></div>
+                <div class="stat-mini">${t.desc}</div>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+    document.getElementById("back-title").addEventListener("click", () => { SFX.cur(); ST.screen = "title"; render(); });
+    document.getElementById("tab-b").addEventListener("click", () => { ST.zukanTab = "bowlers"; SFX.cur(); render(); });
+    document.getElementById("tab-t").addEventListener("click", () => { ST.zukanTab = "trumps"; SFX.cur(); render(); });
+  } else if (ST.screen === "match") {
+    const m = ST.match;
+    const pl = BOWLER_MAP[SAVE.playerId];
+    const op = BOWLER_MAP[ST.oppId];
+    const stageLbl = ST.mode === "cup" ? CUP_STAGES[ST.cupIdx].title : `フリーたいせん vs ${op.name}`;
+    app.innerHTML = `
+      <div class="w">
+        <div class="between" style="margin-bottom:4px">
+          <span class="t" style="font-size:13px">${stageLbl}</span>
+          <button class="mini-btn" id="btn-quit">やめる</button>
+        </div>
+        <div id="scoreboard">${scoreTableHtml()}</div>
+      </div>
+      <div class="lane-wrap">
+        <canvas id="lane" width="320" height="200"></canvas>
+      </div>
+      <div class="w">
+        <div class="row" style="gap:8px;margin-bottom:6px">
+          <div style="flex:1">
+            <div class="stat-mini">カーブ</div>
+            <div class="meter-bar"><div class="meter-mid"></div><div class="meter-cur" id="spin-cur" style="left:50%"></div></div>
+          </div>
+          <div style="flex:1">
+            <div class="stat-mini">パワー</div>
+            <div class="meter-bar"><div class="meter-fill" id="pwr-fill" style="width:20%"></div></div>
+          </div>
+        </div>
+        <div class="msg" id="match-msg">${m.msg}</div>
+        <div class="pad">
+          <button class="btn" id="btn-left">◀ ひだり</button>
+          <button class="btn hi" id="btn-act">決定(いち)</button>
+          <button class="btn" id="btn-right">みぎ ▶</button>
+        </div>
+        <div class="row" style="margin-top:6px">
+          <button class="mini-btn" id="btn-skill" style="flex:1">わざ:${pl.skillName}</button>
+          <button class="mini-btn" id="btn-trump" style="flex:1">札:${TRUMP_MAP[SAVE.trumpId].name}</button>
+        </div>
+      </div>
+    `;
+    document.getElementById("btn-quit").addEventListener("click", () => {
+      stopLoop();
+      SFX.cur();
+      ST.screen = "title";
+      render();
+    });
+    document.getElementById("btn-left").addEventListener("click", () => moveAim(-1));
+    document.getElementById("btn-right").addEventListener("click", () => moveAim(1));
+    document.getElementById("btn-act").addEventListener("click", () => pressAction());
+    document.getElementById("btn-skill").addEventListener("click", () => triggerPlayerSkill());
+    document.getElementById("btn-trump").addEventListener("click", () => triggerTrumpCard());
+    document.getElementById("lane").addEventListener("click", () => pressAction());
+    updateMatchHUD();
+    drawLane();
+  } else if (ST.screen === "result") {
+    const m = ST.match;
+    const r = m.result;
+    const pl = BOWLER_MAP[SAVE.playerId];
+    const op = BOWLER_MAP[ST.oppId];
+    const hasNextCup = ST.mode === "cup" && r.won && ST.cupIdx + 1 < CUP_STAGES.length;
+    const cupClear = ST.mode === "cup" && r.won && ST.cupIdx + 1 >= CUP_STAGES.length;
+    app.innerHTML = `
+      <div class="w" style="text-align:center">
+        <h1 style="font-size:28px;margin:4px 0">${cupClear ? "カップゆうしょう!!" : (r.won ? "しょうり!!" : "まけ...")}</h1>
+        <div class="row" style="justify-content:center;margin:10px 0">
+          <div>
+            <img class="sp" src="${SPRITES[pl.id]}" alt="${pl.name}">
+            <div>${pl.name}</div>
+            <div class="t" style="font-size:22px">${r.p1}</div>
+          </div>
+          <div style="font-size:20px;padding:0 10px">VS</div>
+          <div>
+            <img class="sp" src="${SPRITES[op.id]}" alt="${op.name}">
+            <div>${op.name}</div>
+            <div class="red" style="font-size:22px">${r.cpu}</div>
+          </div>
+        </div>
+        ${r.newlyUnlocked ? `<div class="ok" style="margin:6px 0">★「${r.newlyUnlocked.name}」が マイキャラに かいほうされた！</div>` : ""}
+        <div id="scoreboard" style="margin-top:8px">${scoreTableHtml()}</div>
+      </div>
+      <div class="w">
+        ${hasNextCup ? `<button class="c s" id="btn-next">つぎのしあいへ（${CUP_STAGES[ST.cupIdx + 1].title}）</button>` : ""}
+        <button class="c ${hasNextCup ? "" : "s"}" id="btn-retry">もういちど たいせん</button>
+        <button class="c" id="btn-home">タイトルへ もどる</button>
+      </div>
+    `;
+    if (hasNextCup) {
+      document.getElementById("btn-next").addEventListener("click", () => {
+        SFX.ok();
+        ST.cupIdx += 1;
+        startMatch(CUP_STAGES[ST.cupIdx].oppId, "cup");
+      });
+    }
+    document.getElementById("btn-retry").addEventListener("click", () => {
+      SFX.ok();
+      startMatch(ST.oppId, ST.mode);
+    });
+    document.getElementById("btn-home").addEventListener("click", () => {
+      SFX.cur();
+      ST.screen = "title";
+      render();
+    });
+  }
+}
+
+window.addEventListener("keydown", e => {
+  if (ST.screen !== "match") return;
+  if (e.key === "ArrowLeft" || e.key === "a") { e.preventDefault(); moveAim(-1); }
+  else if (e.key === "ArrowRight" || e.key === "d") { e.preventDefault(); moveAim(1); }
+  else if (e.key === " " || e.key === "Enter") { e.preventDefault(); pressAction(); }
+  else if (e.key === "s" || e.key === "S") { e.preventDefault(); triggerPlayerSkill(); }
+  else if (e.key === "c" || e.key === "C") { e.preventDefault(); triggerTrumpCard(); }
+});
+
+window.onload = () => {
+  render();
+};
+</script>
+<!-- riken-access-counter -->
+<script>(function(){try{var d=new Date();var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));var day=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-day+3);var f=new Date(Date.UTC(t.getUTCFullYear(),0,4));var w=1+Math.round(((t-f)/864e5-3+((f.getUTCDay()+6)%7))/7);var k=location.pathname.replace(/^\/my-website\//,'').replace(/[^a-zA-Z0-9_-]+/g,'_')+'__'+t.getUTCFullYear()+'W'+('0'+w).slice(-2);fetch('https://abacus.jasoncameron.dev/hit/riken-my-website/'+k,{mode:'no-cors',keepalive:true});}catch(e){}})();</script>
+</body>
+</html>

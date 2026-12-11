@@ -1,67 +1,71 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sketch2AI — 下絵＆プロンプト作成スタジオ</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <style>
-    body {
-      font-family: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
-    }
-    .canvas-checker {
-      background-color: #ffffff;
-      background-image:
-        linear-gradient(45deg, #f1f5f9 25%, transparent 25%),
-        linear-gradient(-45deg, #f1f5f9 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, #f1f5f9 75%),
-        linear-gradient(-45deg, transparent 75%, #f1f5f9 75%);
-      background-size: 16px 16px;
-      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
-    }
-    #drawCanvas {
-      touch-action: none;
-    }
-    /* Custom scrollbar for prompt area */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-  </style>
+<!-- AI-GAME-PORTFOLIO -->
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sketch2AI v2 — 下絵・プロンプト＆制作プロセスSNSカードスタジオ</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  body { font-family: 'Inter', 'Noto Sans JP', sans-serif; }
+  canvas { touch-action: none; }
+  .grid-overlay {
+    background-image:
+      linear-gradient(to right, rgba(99, 102, 241, 0.14) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(99, 102, 241, 0.14) 1px, transparent 1px);
+    background-size: 25% 25%;
+  }
+  .color-dot.active {
+    box-shadow: 0 0 0 2px #fff, 0 0 0 4px #4f46e5;
+    transform: scale(1.08);
+  }
+  .step-card.active-slot {
+    border-color: #4f46e5;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.18);
+  }
+</style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
-  <!-- Header -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
-          <i data-lucide="pen-tool" class="w-4 h-4"></i>
-        </div>
-        <div class="min-w-0">
-          <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate leading-tight">Sketch2AI</h1>
-          <p class="text-[11px] text-slate-500 hidden sm:block leading-tight">下絵を描いて、プロンプトと一緒にAIへ渡すスタジオ</p>
-        </div>
+<!-- Header -->
+<header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+  <div class="max-w-7xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+        <i data-lucide="pen-tool" class="w-4 h-4"></i>
       </div>
+      <div class="min-w-0">
+        <div class="flex items-center gap-1.5">
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate leading-tight">Sketch2AI</h1>
+          <span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-indigo-100 text-indigo-700">v2</span>
+        </div>
+        <p class="text-[11px] text-slate-500 hidden md:block leading-tight">下絵→AI生成→直接編集の軌跡まで作品化するスタジオ</p>
+      </div>
+    </div>
 
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <!-- Sample Sketch Dropdown / Quick Load -->
+    <!-- Main Mode Tabs -->
+    <nav class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+      <button id="tabBtnSketch" type="button" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-indigo-700 shadow-sm flex items-center gap-1.5">
+        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+        <span>1. 下絵＆プロンプト</span>
+      </button>
+      <button id="tabBtnProcess" type="button" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
+        <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+        <span>2. 制作プロセス＆SNSカード</span>
+      </button>
+    </nav>
+
+    <!-- Header Right Actions -->
+    <div class="flex items-center gap-1.5">
+      <div id="sketchHeaderActions" class="flex items-center gap-1.5">
         <div class="relative">
-          <button id="sampleMenuBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors">
+          <button id="sampleBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition-colors">
             <i data-lucide="sparkles" class="w-3.5 h-3.5 text-indigo-600"></i>
             <span class="hidden sm:inline">サンプル下絵</span>
-            <span class="sm:hidden">サンプル</span>
           </button>
           <div id="sampleMenu" class="hidden absolute right-0 mt-1.5 w-52 bg-white border border-slate-200 rounded-xl shadow-lg py-1.5 z-40">
             <div class="px-3 py-1 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">構図サンプルを読み込む</div>
@@ -75,34 +79,33 @@
             </button>
             <button type="button" data-sample="cafe" class="sample-item w-full text-left px-3 py-2 text-xs hover:bg-indigo-50 text-slate-700 flex items-center gap-2">
               <i data-lucide="coffee" class="w-3.5 h-3.5 text-amber-600"></i>
-              <span>カフェテーブルの静物</span>
+              <span>カフェテーブル静物ラフ</span>
             </button>
           </div>
         </div>
-
-        <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer transition-colors" title="手持ちの画像を下絵として読み込む">
+        <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 cursor-pointer transition-colors">
           <i data-lucide="image-plus" class="w-3.5 h-3.5 text-slate-600"></i>
-          <span class="hidden md:inline">画像読込</span>
-          <input id="bgImageInput" type="file" accept="image/*" class="hidden" />
+          <span class="hidden sm:inline">画像読込</span>
+          <input id="bgUploadInput" type="file" accept="image/*" class="hidden" />
         </label>
-
-        <button id="helpBtn" type="button" class="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors" title="使い方">
-          <i data-lucide="help-circle" class="w-4 h-4"></i>
-        </button>
       </div>
+      <button id="helpBtn" type="button" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors" title="使い方ガイド">
+        <i data-lucide="help-circle" class="w-4 h-4"></i>
+      </button>
     </div>
-  </header>
+  </div>
+</header>
 
-  <!-- Main Workspace -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-
-    <!-- Left Column: Drawing Studio (7 cols on lg) -->
-    <section class="lg:col-span-7 flex flex-col gap-3">
-      <!-- Top Tool Bar -->
-      <div class="bg-white border border-slate-200 rounded-xl p-2.5 shadow-sm flex flex-wrap items-center justify-between gap-2">
-        <!-- Tools -->
-        <div class="flex items-center gap-1 flex-wrap" role="group" aria-label="描画ツール">
-          <button type="button" data-tool="pen" class="tool-btn active inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors bg-indigo-600 text-white" title="ペン (B)">
+<!-- ==================== TAB 1: SKETCH & PROMPT ==================== -->
+<main id="panelSketch" class="max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
+  <!-- Left Column: Canvas Studio (7 cols) -->
+  <section class="lg:col-span-7 flex flex-col gap-3">
+    <!-- Toolbar -->
+    <div class="bg-white border border-slate-200 rounded-2xl p-2.5 shadow-sm flex flex-col gap-2.5">
+      <!-- Row 1: Drawing Tools + History -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+        <div class="flex flex-wrap items-center gap-1">
+          <button type="button" data-tool="pen" class="tool-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors bg-indigo-600 text-white" title="ペン (P)">
             <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
             <span class="hidden sm:inline">ペン</span>
           </button>
@@ -124,7 +127,6 @@
           </button>
         </div>
 
-        <!-- History & Clear -->
         <div class="flex items-center gap-1">
           <button id="undoBtn" type="button" class="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 disabled:opacity-35 disabled:pointer-events-none transition-colors" title="元に戻す (Ctrl+Z)" disabled>
             <i data-lucide="undo-2" class="w-4 h-4"></i>
@@ -132,1042 +134,1445 @@
           <button id="redoBtn" type="button" class="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 disabled:opacity-35 disabled:pointer-events-none transition-colors" title="やり直す (Ctrl+Y)" disabled>
             <i data-lucide="redo-2" class="w-4 h-4"></i>
           </button>
-          <div class="w-px h-5 bg-slate-200 mx-1"></div>
-          <button id="gridToggleBtn" type="button" class="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors" title="三分割ガイド線の表示切替">
+          <button id="gridBtn" type="button" class="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors" title="構図グリッド表示">
             <i data-lucide="grid-3x3" class="w-4 h-4"></i>
           </button>
-          <button id="clearBtn" type="button" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50 transition-colors" title="キャンバスを白紙に戻す">
+          <button id="clearCanvasBtn" type="button" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50 transition-colors" title="キャンバスを全消去">
             <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-            <span class="hidden sm:inline">消去</span>
+            <span class="hidden sm:inline">全消去</span>
           </button>
         </div>
       </div>
 
-      <!-- Color, Brush Size & Aspect Ratio Bar -->
-      <div class="bg-white border border-slate-200 rounded-xl px-3 py-2.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
-        <!-- Colors -->
+      <!-- Row 2: Colors, Brush Size, Aspect Ratio -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
         <div class="flex items-center gap-1.5 flex-wrap">
           <span class="text-[11px] font-medium text-slate-500 mr-0.5">色:</span>
-          <button type="button" data-color="#1e293b" class="color-swatch w-6 h-6 rounded-full bg-slate-800 ring-2 ring-offset-2 ring-indigo-600 transition-transform hover:scale-110" title="黒（下絵線）"></button>
-          <button type="button" data-color="#64748b" class="color-swatch w-6 h-6 rounded-full bg-slate-500 border border-slate-200 transition-transform hover:scale-110" title="グレー（アタリ線）"></button>
-          <button type="button" data-color="#ef4444" class="color-swatch w-6 h-6 rounded-full bg-red-500 transition-transform hover:scale-110" title="赤"></button>
-          <button type="button" data-color="#f97316" class="color-swatch w-6 h-6 rounded-full bg-orange-500 transition-transform hover:scale-110" title="オレンジ"></button>
-          <button type="button" data-color="#eab308" class="color-swatch w-6 h-6 rounded-full bg-yellow-500 transition-transform hover:scale-110" title="黄"></button>
-          <button type="button" data-color="#22c55e" class="color-swatch w-6 h-6 rounded-full bg-green-500 transition-transform hover:scale-110" title="緑"></button>
-          <button type="button" data-color="#0ea5e9" class="color-swatch w-6 h-6 rounded-full bg-sky-500 transition-transform hover:scale-110" title="水色（ラフ線）"></button>
-          <button type="button" data-color="#6366f1" class="color-swatch w-6 h-6 rounded-full bg-indigo-500 transition-transform hover:scale-110" title="青紫"></button>
-          <button type="button" data-color="#ec4899" class="color-swatch w-6 h-6 rounded-full bg-pink-500 transition-transform hover:scale-110" title="ピンク"></button>
-          <label class="w-6 h-6 rounded-full border border-slate-300 overflow-hidden cursor-pointer flex items-center justify-center bg-gradient-to-tr from-rose-400 via-amber-300 to-sky-400" title="カスタムカラー">
-            <input id="customColorInput" type="color" value="#1e293b" class="opacity-0 w-0 h-0" />
+          <div id="colorPalette" class="flex items-center gap-1.5"></div>
+          <label class="w-6 h-6 rounded-full border border-slate-300 cursor-pointer overflow-hidden relative flex items-center justify-center" title="自由な色を選ぶ" style="background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red);">
+            <input id="customColorInput" type="color" value="#1e293b" class="opacity-0 absolute inset-0 cursor-pointer" />
           </label>
         </div>
 
-        <!-- Brush Size & Aspect Ratio -->
         <div class="flex items-center gap-3 flex-wrap">
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-1.5">
             <span class="text-[11px] font-medium text-slate-500">太さ</span>
             <input id="brushSizeInput" type="range" min="1" max="36" value="4" class="w-20 sm:w-24 accent-indigo-600 cursor-pointer" />
             <span id="brushSizeLabel" class="text-xs font-mono text-slate-600 w-7 text-right">4px</span>
           </div>
-
           <div class="flex items-center gap-1.5">
             <span class="text-[11px] font-medium text-slate-500">比率</span>
             <select id="aspectSelect" class="text-xs bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
               <option value="1:1">1:1 (正方形)</option>
-              <option value="4:3">4:3 (横長)</option>
+              <option value="4:3">4:3 (横標準)</option>
               <option value="16:9">16:9 (ワイド)</option>
-              <option value="3:4">3:4 (縦長)</option>
+              <option value="3:4">3:4 (縦ポートレート)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Canvas Container -->
+    <div class="bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 shadow-sm flex flex-col items-center justify-center flex-1">
+      <div id="canvasWrapper" class="relative w-full max-w-[580px] aspect-square bg-white rounded-xl border border-slate-300 shadow-inner overflow-hidden">
+        <canvas id="sketchCanvas" width="800" height="800" class="w-full h-full block cursor-crosshair"></canvas>
+        <div id="gridOverlay" class="hidden grid-overlay pointer-events-none absolute inset-0"></div>
+      </div>
+      <div class="w-full max-w-[580px] mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+        <span id="canvasDimLabel">800 × 800 px</span>
+        <button id="sendToStep0Btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-colors">
+          <i data-lucide="arrow-right-circle" class="w-3.5 h-3.5"></i>
+          <span>この下絵をプロセスStep 0へ送る</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Right Column: Prompt Builder & AI Handoff (5 cols) -->
+  <section class="lg:col-span-5 flex flex-col gap-3.5">
+    <!-- Prompt Card -->
+    <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col gap-3.5">
+      <div>
+        <div class="flex items-center justify-between mb-1.5">
+          <label for="mainPrompt" class="text-xs font-semibold text-slate-700">描いてほしい内容（日本語・英語どちらでもOK）</label>
+          <button id="clearPromptBtn" type="button" class="text-[11px] text-slate-400 hover:text-slate-600">クリア</button>
+        </div>
+        <textarea id="mainPrompt" rows="3" placeholder="例：漫画風イラスト 味のある雰囲気。夕焼けの通学路に立つツインテールの少女。" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 resize-y"></textarea>
+      </div>
+
+      <!-- Quick Style Tags -->
+      <div>
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-medium text-slate-600">スタイル・雰囲気タグ（タップで追加）</span>
+        </div>
+        <div id="styleTagsContainer" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- Reference Strength & Negative Prompt -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-slate-100">
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="sketchStrength" class="text-xs font-medium text-slate-600">下絵の忠実度</label>
+            <span id="strengthLabel" class="text-xs font-semibold text-indigo-600">しっかり (75%)</span>
+          </div>
+          <input id="sketchStrength" type="range" min="20" max="100" step="5" value="75" class="w-full accent-indigo-600 cursor-pointer" />
+          <p class="text-[11px] text-slate-400 mt-0.5">低いとアレンジ強め、高いと構図を厳密に維持</p>
+        </div>
+        <div>
+          <label for="negativePrompt" class="block text-xs font-medium text-slate-600 mb-1">避けたい要素（任意）</label>
+          <input id="negativePrompt" type="text" placeholder="例：文字、ぼやけ、暗い色" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+      </div>
+    </div>
+
+    <!-- AI Handoff Package -->
+    <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-1.5">
+          <i data-lucide="send" class="w-4 h-4 text-indigo-600"></i>
+          <h2 class="text-sm font-bold text-slate-800">AIに渡すパッケージ</h2>
+        </div>
+        <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 text-[11px] font-semibold">コピペ・保存対応</span>
+      </div>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">送信テキストプレビュー</span>
+          <span id="charCountLabel" class="text-[11px] text-slate-400">0文字</span>
+        </div>
+        <pre id="compiledPreview" class="text-xs text-slate-700 whitespace-pre-wrap font-sans leading-relaxed max-h-36 overflow-y-auto"></pre>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button id="copyPromptBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition-colors">
+          <i data-lucide="copy" class="w-4 h-4"></i>
+          <span>指示文をコピー</span>
+        </button>
+        <button id="copyImageBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold shadow-sm transition-colors">
+          <i data-lucide="clipboard-paste" class="w-4 h-4"></i>
+          <span>下絵画像をコピー</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button id="downloadSketchBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium transition-colors">
+          <i data-lucide="download" class="w-3.5 h-3.5 text-slate-500"></i>
+          <span>下絵PNG保存</span>
+        </button>
+        <button id="downloadCardBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 text-indigo-800 text-xs font-medium transition-colors" title="下絵とプロンプトを1枚の画像にまとめて保存">
+          <i data-lucide="layout-template" class="w-3.5 h-3.5 text-indigo-600"></i>
+          <span>指示カードPNG保存</span>
+        </button>
+      </div>
+
+      <button id="downloadJsonBtn" type="button" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-medium text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-colors">
+        <i data-lucide="file-json" class="w-3.5 h-3.5"></i>
+        <span>JSONパッケージとして保存</span>
+      </button>
+    </div>
+  </section>
+</main>
+
+<!-- ==================== TAB 2: PROCESS & SNS CARD ==================== -->
+<main id="panelProcess" class="hidden max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 flex-col gap-4 flex-1">
+  <!-- Top Guide Banner -->
+  <div class="bg-indigo-50 border border-indigo-200 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-start sm:items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0">
+        <i data-lucide="sparkles" class="w-4 h-4"></i>
+      </div>
+      <div class="text-xs text-indigo-950 leading-relaxed">
+        <strong>制作プロセスをそのまま作品にしよう：</strong>
+        Gemini等の画像編集画面で画像をコピー → この画面で <kbd class="px-1.5 py-0.5 bg-white border border-indigo-300 rounded font-mono text-[11px]">Ctrl+V</kbd>（Macは <kbd class="px-1.5 py-0.5 bg-white border border-indigo-300 rounded font-mono text-[11px]">⌘+V</kbd>）で貼り付けできます。
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button id="pullCanvasToStep0Btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-indigo-300 hover:bg-indigo-100 text-indigo-800 text-xs font-semibold transition-colors">
+        <i data-lucide="import" class="w-3.5 h-3.5"></i>
+        <span>タブ1の下絵をStep 0に取込</span>
+      </button>
+      <button id="addStepBtn" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors">
+        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+        <span>ステップ追加</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Step Cards Grid -->
+  <section>
+    <div class="flex items-center justify-between mb-2">
+      <h2 class="text-xs font-bold text-slate-600 uppercase tracking-wider flex items-center gap-1.5">
+        <i data-lucide="git-commit-horizontal" class="w-4 h-4 text-indigo-600"></i>
+        <span>制作タイムライン（クリックで選択 → Ctrl+Vで貼付 / ドラッグ&ドロップ対応）</span>
+      </h2>
+      <span id="stepCountLabel" class="text-xs text-slate-400">4 ステップ</span>
+    </div>
+    <div id="stepsContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+  </section>
+
+  <!-- Bottom: Preview & Export Studio -->
+  <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+    <!-- Left: Live Card Preview (7 cols) -->
+    <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+          <i data-lucide="image" class="w-4 h-4 text-indigo-600"></i>
+          <span>SNSメイキングカード プレビュー</span>
+        </h2>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button type="button" data-layout="timeline16x9" class="card-layout-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition-colors">16:9 進化シート</button>
+          <button type="button" data-layout="grid2x2" class="card-layout-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">1:1 2×2グリッド</button>
+          <button type="button" data-layout="beforeAfter" class="card-layout-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">Before/After 2分割</button>
+        </div>
+      </div>
+
+      <div class="bg-slate-100 rounded-xl p-2 sm:p-3 border border-slate-200 flex items-center justify-center min-h-[260px]">
+        <canvas id="snsCardCanvas" width="1600" height="900" class="w-full h-auto max-h-[460px] object-contain rounded-lg shadow-md bg-slate-900"></canvas>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <button id="copySnsCardBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition-colors">
+          <i data-lucide="clipboard-copy" class="w-4 h-4"></i>
+          <span>SNSカードを画像コピー（Xへ直貼りOK）</span>
+        </button>
+        <button id="downloadSnsCardBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold shadow-sm transition-colors">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>SNSカードをPNG保存</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Right: Card Settings & SNS Post Text (5 cols) -->
+    <div class="lg:col-span-5 flex flex-col gap-3.5">
+      <!-- Card Metadata -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col gap-3">
+        <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider">カード刻印・デザイン設定</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="workTitleInput" class="block text-[11px] font-medium text-slate-500 mb-1">作品タイトル</label>
+            <input id="workTitleInput" type="text" value="夕焼けの通学路（制作プロセス）" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="authorInput" class="block text-[11px] font-medium text-slate-500 mb-1">作者名 / ID（クレジット）</label>
+            <input id="authorInput" type="text" placeholder="例：@your_id / リ研工業" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="aiToolInput" class="block text-[11px] font-medium text-slate-500 mb-1">使用ツール表記</label>
+            <input id="aiToolInput" type="text" value="Sketch2AI + Gemini 画像編集" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="cardThemeSelect" class="block text-[11px] font-medium text-slate-500 mb-1">カード背景テーマ</label>
+            <select id="cardThemeSelect" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="dark">ダークスタジオ（映え重視）</option>
+              <option value="light">クリーンホワイト（展示風）</option>
+              <option value="warm">ウォームペーパー（画集風）</option>
             </select>
           </div>
         </div>
       </div>
 
-      <!-- Clear Confirmation Inline Banner (hidden by default) -->
-      <div id="clearConfirmBar" class="hidden bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-3">
-        <p class="text-xs text-rose-800 font-medium">下絵をすべて消去して白紙に戻しますか？（「元に戻す」で復帰できます）</p>
-        <div class="flex items-center gap-2 shrink-0">
-          <button id="cancelClearBtn" type="button" class="px-2.5 py-1 text-xs font-medium text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50">キャンセル</button>
-          <button id="confirmClearBtn" type="button" class="px-2.5 py-1 text-xs font-medium text-white bg-rose-600 rounded-lg hover:bg-rose-700">消去する</button>
-        </div>
-      </div>
-
-      <!-- Canvas Frame -->
-      <div class="bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 shadow-sm flex flex-col items-center justify-center">
-        <div id="canvasWrapper" class="relative w-full max-w-[600px] aspect-square rounded-xl overflow-hidden border border-slate-300 shadow-inner canvas-checker flex items-center justify-center">
-          <canvas id="drawCanvas" width="800" height="800" class="w-full h-full block cursor-crosshair bg-white"></canvas>
-          <!-- Rule of Thirds Overlay -->
-          <div id="gridOverlay" class="hidden pointer-events-none absolute inset-0 grid grid-cols-3 grid-rows-3">
-            <div class="border-r border-b border-indigo-400/35"></div>
-            <div class="border-r border-b border-indigo-400/35"></div>
-            <div class="border-b border-indigo-400/35"></div>
-            <div class="border-r border-b border-indigo-400/35"></div>
-            <div class="border-r border-b border-indigo-400/35"></div>
-            <div class="border-b border-indigo-400/35"></div>
-            <div class="border-r border-indigo-400/35"></div>
-            <div class="border-r border-indigo-400/35"></div>
-            <div></div>
-          </div>
-        </div>
-        <div class="w-full max-w-[600px] mt-2 flex items-center justify-between text-[11px] text-slate-400">
-          <span id="canvasDimLabel">800 × 800 px</span>
-          <span>ドラッグで描画 / タッチ・ペン対応</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- Right Column: Prompt Builder & AI Handoff (5 cols on lg) -->
-    <section class="lg:col-span-5 flex flex-col gap-3.5">
-
-      <!-- Prompt Card -->
-      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col gap-3.5">
+      <!-- SNS Post Text Generator -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col gap-2.5 flex-1">
         <div class="flex items-center justify-between">
-          <h2 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+          <h3 class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
             <i data-lucide="message-square-text" class="w-4 h-4 text-indigo-600"></i>
-            <span>プロンプト（AIへの指示）</span>
-          </h2>
-          <button id="clearPromptBtn" type="button" class="text-[11px] text-slate-400 hover:text-slate-600 transition-colors">入力をリセット</button>
+            <span>SNS投稿テキスト（自動生成）</span>
+          </h3>
+          <span id="snsPostLen" class="text-[11px] text-slate-400">0文字</span>
         </div>
-
-        <div>
-          <label for="mainPrompt" class="block text-xs font-medium text-slate-600 mb-1">描いてほしい内容（日本語・英語どちらでもOK）</label>
-          <textarea id="mainPrompt" rows="3" placeholder="例：青い空と雪山、手前の湖に反射する朝日。水彩画のような透明感のあるイラストにして。" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 resize-y"></textarea>
-        </div>
-
-        <!-- Quick Style Tags -->
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-xs font-medium text-slate-600">スタイル・雰囲気タグ（タップで追加）</span>
-          </div>
-          <div id="styleTagsContainer" class="flex flex-wrap gap-1.5">
-            <!-- Populated by JS -->
-          </div>
-        </div>
-
-        <!-- Reference Strength & Negative Prompt -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-slate-100">
-          <div>
-            <div class="flex items-center justify-between mb-1">
-              <label for="sketchStrength" class="text-xs font-medium text-slate-600">下絵の忠実度</label>
-              <span id="strengthLabel" class="text-xs font-semibold text-indigo-600">しっかり (75%)</span>
-            </div>
-            <input id="sketchStrength" type="range" min="20" max="100" step="5" value="75" class="w-full accent-indigo-600 cursor-pointer" />
-            <p class="text-[11px] text-slate-400 mt-0.5">低いとアレンジ強め、高いと構図を厳密に維持</p>
-          </div>
-          <div>
-            <label for="negativePrompt" class="block text-xs font-medium text-slate-600 mb-1">避けたい要素（任意）</label>
-            <input id="negativePrompt" type="text" placeholder="例：文字、ぼやけ、暗い色" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          </div>
-        </div>
-      </div>
-
-      <!-- AI Handoff / Export Card -->
-      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col gap-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-            <i data-lucide="send" class="w-4 h-4 text-indigo-600"></i>
-            <span>AIに渡すパッケージ</span>
-          </h2>
-          <span class="text-[11px] bg-indigo-50 text-indigo-700 font-medium px-2 py-0.5 rounded-full">コピペ・保存対応</span>
-        </div>
-
-        <!-- Generated AI Instruction Preview -->
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">送信テキストプレビュー</span>
-            <span id="charCountLabel" class="text-[11px] text-slate-400">0文字</span>
-          </div>
-          <pre id="compiledPreview" class="text-xs text-slate-700 whitespace-pre-wrap font-sans leading-relaxed max-h-36 overflow-y-auto"></pre>
-        </div>
-
-        <!-- Primary Action Buttons -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <button id="copyPromptBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition-colors">
-            <i data-lucide="copy" class="w-4 h-4"></i>
-            <span>指示文をコピー</span>
+        <textarea id="snsPostText" rows="7" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y"></textarea>
+        <div class="flex gap-2">
+          <button id="copySnsTextBtn" type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span>投稿テキストをコピー</span>
           </button>
-          <button id="copyImageBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold shadow-sm transition-colors">
-            <i data-lucide="clipboard-paste" class="w-4 h-4"></i>
-            <span>下絵画像をコピー</span>
+          <button id="regenSnsTextBtn" type="button" class="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-medium transition-colors" title="ステップ内容から再生成">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span>再生成</span>
           </button>
         </div>
-
-        <!-- Download Buttons -->
-        <div class="grid grid-cols-2 gap-2 pt-1">
-          <button id="downloadSketchBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium transition-colors">
-            <i data-lucide="download" class="w-3.5 h-3.5 text-slate-500"></i>
-            <span>下絵PNG保存</span>
-          </button>
-          <button id="downloadCardBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 text-indigo-800 text-xs font-medium transition-colors" title="下絵とプロンプトを1枚の画像にまとめて保存">
-            <i data-lucide="layout-template" class="w-3.5 h-3.5 text-indigo-600"></i>
-            <span>指示カードPNG保存</span>
-          </button>
-        </div>
-
-        <button id="downloadJsonBtn" type="button" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-medium text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-colors">
-          <i data-lucide="file-json" class="w-3.5 h-3.5"></i>
-          <span>プロンプト＋画像データをJSONで書き出す（API連携用）</span>
-        </button>
-      </div>
-    </section>
-  </main>
-
-  <!-- Help Modal -->
-  <div id="helpModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200">
-      <div class="flex items-center justify-between mb-3">
-        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
-          <i data-lucide="sparkles" class="w-4 h-4 text-indigo-600"></i>
-          <span>AIへの渡し方ガイド</span>
-        </h3>
-        <button id="closeHelpBtn" type="button" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-      <ol class="space-y-2.5 text-xs text-slate-600 leading-relaxed list-decimal list-inside">
-        <li>左のキャンバスに<strong>大まかな構図やポーズの下絵</strong>を描きます（四角や丸ツールでアタリを取ると簡単です）。</li>
-        <li>右の欄に<strong>描いてほしい内容</strong>を入力し、好みでスタイルタグを選びます。</li>
-        <li><strong>「下絵画像をコピー」</strong>（または「下絵PNG保存」）でチャットAIの入力欄に画像を貼り付け、続けて<strong>「指示文をコピー」</strong>の内容を貼り付けて送信します。</li>
-        <li><strong>「指示カードPNG保存」</strong>を使うと、下絵とプロンプトが1枚にまとまった画像として保存・共有できます。</li>
-      </ol>
-      <div class="mt-4 flex justify-end">
-        <button id="closeHelpConfirmBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700">閉じる</button>
       </div>
     </div>
-  </div>
+  </section>
+</main>
 
-  <!-- Toast Notification -->
-  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 z-50 opacity-0 translate-y-2 transition-all duration-200">
-    <div class="bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
-      <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
-      <span id="toastMsg">コピーしました</span>
+<!-- Help Modal -->
+<div id="helpModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl border border-slate-200">
+    <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+      <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+        <i data-lucide="sparkles" class="w-4 h-4 text-indigo-600"></i>
+        <span>Sketch2AI v2 使い方ガイド</span>
+      </h3>
+      <button id="closeHelpBtn" type="button" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
     </div>
+    <ol class="mt-3 space-y-2.5 text-xs text-slate-600 leading-relaxed list-decimal list-inside">
+      <li><strong>下絵を描く（タブ1）</strong>：ラフ構図を描き、内容とスタイルタグを選んで「指示文をコピー」「下絵画像をコピー」でAI（Gemini等）に渡します。</li>
+      <li><strong>AIで生成＆直接編集</strong>：出てきた画像をGeminiの画像編集などで数回追い込みます。</li>
+      <li><strong>プロセスを並べる（タブ2）</strong>：「この下絵をStep 0へ送る」を押し、途中経過や完成画像を右クリックコピー → このタブで <strong>Ctrl+V</strong> でポンポン貼り付けます。</li>
+      <li><strong>SNSカード化</strong>：各ステップの「こだわり・修正メモ」を入力し、<strong>SNSカードを画像コピー</strong>＋<strong>投稿テキストをコピー</strong>でそのままSNSへ投稿できます。</li>
+    </ol>
   </div>
+</div>
 
-  <script>
-    (() => {
-      // --- State ---
-      const ASPECT_SIZES = {
-        '1:1': { w: 800, h: 800, css: 'aspect-square' },
-        '4:3': { w: 960, h: 720, css: 'aspect-[4/3]' },
-        '16:9': { w: 1024, h: 576, css: 'aspect-video' },
-        '3:4': { w: 720, h: 960, css: 'aspect-[3/4]' }
-      };
+<!-- Toast -->
+<div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2">
+  <span id="toastMsg"></span>
+</div>
 
-      const STYLE_TAGS = [
-        { id: 'anime', label: 'アニメ調', prompt: 'アニメ調の鮮明なイラスト' },
-        { id: 'watercolor', label: '水彩画風', prompt: '透明感のある水彩画風' },
-        { id: 'oil', label: '油絵・厚塗り', prompt: '重厚な油絵・厚塗りタッチ' },
-        { id: 'realistic', label: '写真・写実的', prompt: '写実的でリアルな質感' },
-        { id: 'pixel', label: 'ドット絵', prompt: 'レトロなピクセルアート風' },
-        { id: 'ghibli_vibe', label: '温かみのある背景美術', prompt: '手描き風の温かみのある背景美術' },
-        { id: 'backlight', label: '逆光・シネマティック', prompt: 'ドラマチックな逆光とシネマティックなライティング' },
-        { id: 'pastel', label: 'パステル・柔らかい光', prompt: '淡いパステル調と柔らかい自然光' }
-      ];
+<script>
+(function() {
+  lucide.createIcons();
 
-      const state = {
-        tool: 'pen',
-        color: '#1e293b',
-        size: 4,
-        aspect: '1:1',
-        showGrid: false,
-        isDrawing: false,
-        startX: 0,
-        startY: 0,
-        snapshot: null,
-        history: [],
-        historyIndex: -1,
-        selectedTags: new Set(['watercolor']),
-        strength: 75
-      };
+  // ==================== SHARED UTILITIES ====================
+  const toastEl = document.getElementById('toast');
+  const toastMsg = document.getElementById('toastMsg');
+  let toastTimer = null;
+  function showToast(msg) {
+    toastMsg.textContent = msg;
+    toastEl.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2600);
+  }
 
-      // --- DOM Elements ---
-      const canvas = document.getElementById('drawCanvas');
-      const ctx = canvas.getContext('2d', { willReadFrequently: true });
-      const canvasWrapper = document.getElementById('canvasWrapper');
-      const canvasDimLabel = document.getElementById('canvasDimLabel');
-      const gridOverlay = document.getElementById('gridOverlay');
+  function triggerDownload(url, filename) {
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
 
-      const toolBtns = document.querySelectorAll('.tool-btn');
-      const colorSwatches = document.querySelectorAll('.color-swatch');
-      const customColorInput = document.getElementById('customColorInput');
-      const brushSizeInput = document.getElementById('brushSizeInput');
-      const brushSizeLabel = document.getElementById('brushSizeLabel');
-      const aspectSelect = document.getElementById('aspectSelect');
-
-      const undoBtn = document.getElementById('undoBtn');
-      const redoBtn = document.getElementById('redoBtn');
-      const gridToggleBtn = document.getElementById('gridToggleBtn');
-      const clearBtn = document.getElementById('clearBtn');
-      const clearConfirmBar = document.getElementById('clearConfirmBar');
-      const cancelClearBtn = document.getElementById('cancelClearBtn');
-      const confirmClearBtn = document.getElementById('confirmClearBtn');
-
-      const mainPrompt = document.getElementById('mainPrompt');
-      const negativePrompt = document.getElementById('negativePrompt');
-      const styleTagsContainer = document.getElementById('styleTagsContainer');
-      const sketchStrength = document.getElementById('sketchStrength');
-      const strengthLabel = document.getElementById('strengthLabel');
-      const compiledPreview = document.getElementById('compiledPreview');
-      const charCountLabel = document.getElementById('charCountLabel');
-      const clearPromptBtn = document.getElementById('clearPromptBtn');
-
-      const copyPromptBtn = document.getElementById('copyPromptBtn');
-      const copyImageBtn = document.getElementById('copyImageBtn');
-      const downloadSketchBtn = document.getElementById('downloadSketchBtn');
-      const downloadCardBtn = document.getElementById('downloadCardBtn');
-      const downloadJsonBtn = document.getElementById('downloadJsonBtn');
-
-      const sampleMenuBtn = document.getElementById('sampleMenuBtn');
-      const sampleMenu = document.getElementById('sampleMenu');
-      const bgImageInput = document.getElementById('bgImageInput');
-      const helpBtn = document.getElementById('helpBtn');
-      const helpModal = document.getElementById('helpModal');
-      const closeHelpBtn = document.getElementById('closeHelpBtn');
-      const closeHelpConfirmBtn = document.getElementById('closeHelpConfirmBtn');
-      const toast = document.getElementById('toast');
-      const toastMsg = document.getElementById('toastMsg');
-
-      let toastTimer = null;
-
-      // --- Helpers ---
-      function showToast(msg) {
-        toastMsg.textContent = msg;
-        toast.classList.remove('opacity-0', 'translate-y-2');
-        toast.classList.add('opacity-100', 'translate-y-0');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          toast.classList.remove('opacity-100', 'translate-y-0');
-          toast.classList.add('opacity-0', 'translate-y-2');
-        }, 2600);
-      }
-
-      function fillWhiteBackground() {
-        ctx.save();
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.restore();
-      }
-
-      function pushHistory() {
-        if (state.historyIndex < state.history.length - 1) {
-          state.history = state.history.slice(0, state.historyIndex + 1);
-        }
-        state.history.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
-        if (state.history.length > 30) {
-          state.history.shift();
-        }
-        state.historyIndex = state.history.length - 1;
-        updateHistoryButtons();
-      }
-
-      function updateHistoryButtons() {
-        undoBtn.disabled = state.historyIndex <= 0;
-        redoBtn.disabled = state.historyIndex >= state.history.length - 1;
-      }
-
-      function undo() {
-        if (state.historyIndex > 0) {
-          state.historyIndex--;
-          ctx.putImageData(state.history[state.historyIndex], 0, 0);
-          updateHistoryButtons();
-        }
-      }
-
-      function redo() {
-        if (state.historyIndex < state.history.length - 1) {
-          state.historyIndex++;
-          ctx.putImageData(state.history[state.historyIndex], 0, 0);
-          updateHistoryButtons();
-        }
-      }
-
-      function getCanvasPoint(e) {
-        const rect = canvas.getBoundingClientRect();
-        const scaleX = canvas.width / rect.width;
-        const scaleY = canvas.height / rect.height;
-        return {
-          x: (e.clientX - rect.left) * scaleX,
-          y: (e.clientY - rect.top) * scaleY
-        };
-      }
-
-      // Flood fill with tolerance
-      function hexToRgb(hex) {
-        const clean = hex.replace('#', '');
-        const num = parseInt(clean, 16);
-        return [(num >> 16) & 255, (num >> 8) & 255, num & 255, 255];
-      }
-
-      function floodFill(startX, startY, fillHex) {
-        const x0 = Math.floor(startX);
-        const y0 = Math.floor(startY);
-        if (x0 < 0 || x0 >= canvas.width || y0 < 0 || y0 >= canvas.height) return;
-
-        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        const data = imgData.data;
-        const w = canvas.width;
-        const h = canvas.height;
-        const idx0 = (y0 * w + x0) * 4;
-        const target = [data[idx0], data[idx0 + 1], data[idx0 + 2], data[idx0 + 3]];
-        const fill = hexToRgb(fillHex);
-
-        if (
-          Math.abs(target[0] - fill[0]) < 8 &&
-          Math.abs(target[1] - fill[1]) < 8 &&
-          Math.abs(target[2] - fill[2]) < 8
-        ) {
+  async function copyCanvasToClipboard(canvas, successMsg) {
+    return new Promise((resolve) => {
+      canvas.toBlob(async (blob) => {
+        if (!blob) {
+          showToast('画像の生成に失敗しました');
+          resolve(false);
           return;
         }
-
-        const tolerance = 36;
-        const visited = new Uint8Array(w * h);
-        const stack = [x0, y0];
-
-        while (stack.length > 0) {
-          const y = stack.pop();
-          const x = stack.pop();
-          const p = y * w + x;
-          if (visited[p]) continue;
-          const idx = p * 4;
-          const diff =
-            Math.abs(data[idx] - target[0]) +
-            Math.abs(data[idx + 1] - target[1]) +
-            Math.abs(data[idx + 2] - target[2]);
-          if (diff > tolerance) continue;
-
-          visited[p] = 1;
-          data[idx] = fill[0];
-          data[idx + 1] = fill[1];
-          data[idx + 2] = fill[2];
-          data[idx + 3] = 255;
-
-          if (x > 0) stack.push(x - 1, y);
-          if (x < w - 1) stack.push(x + 1, y);
-          if (y > 0) stack.push(x, y - 1);
-          if (y < h - 1) stack.push(x, y + 1);
-        }
-        ctx.putImageData(imgData, 0, 0);
-      }
-
-      // --- Drawing Events ---
-      function startDraw(e) {
-        if (e.button !== undefined && e.button !== 0) return;
-        const pt = getCanvasPoint(e);
-
-        if (state.tool === 'fill') {
-          floodFill(pt.x, pt.y, state.color);
-          pushHistory();
-          return;
-        }
-
-        state.isDrawing = true;
-        state.startX = pt.x;
-        state.startY = pt.y;
-        state.snapshot = ctx.getImageData(0, 0, canvas.width, canvas.height);
-
-        if (state.tool === 'pen' || state.tool === 'eraser') {
-          ctx.beginPath();
-          ctx.moveTo(pt.x, pt.y);
-          ctx.lineCap = 'round';
-          ctx.lineJoin = 'round';
-          ctx.lineWidth = state.tool === 'eraser' ? state.size * 2.2 : state.size;
-          ctx.strokeStyle = state.tool === 'eraser' ? '#ffffff' : state.color;
-          // Draw a dot for single click
-          ctx.lineTo(pt.x + 0.01, pt.y + 0.01);
-          ctx.stroke();
-        }
-      }
-
-      function moveDraw(e) {
-        if (!state.isDrawing) return;
-        const pt = getCanvasPoint(e);
-
-        if (state.tool === 'pen' || state.tool === 'eraser') {
-          ctx.lineTo(pt.x, pt.y);
-          ctx.stroke();
-        } else {
-          ctx.putImageData(state.snapshot, 0, 0);
-          ctx.beginPath();
-          ctx.lineCap = 'round';
-          ctx.lineJoin = 'round';
-          ctx.lineWidth = state.size;
-          ctx.strokeStyle = state.color;
-
-          if (state.tool === 'line') {
-            ctx.moveTo(state.startX, state.startY);
-            ctx.lineTo(pt.x, pt.y);
-            ctx.stroke();
-          } else if (state.tool === 'rect') {
-            ctx.strokeRect(state.startX, state.startY, pt.x - state.startX, pt.y - state.startY);
-          } else if (state.tool === 'circle') {
-            const rx = Math.abs(pt.x - state.startX) / 2;
-            const ry = Math.abs(pt.y - state.startY) / 2;
-            const cx = (state.startX + pt.x) / 2;
-            const cy = (state.startY + pt.y) / 2;
-            ctx.ellipse(cx, cy, Math.max(rx, 1), Math.max(ry, 1), 0, 0, Math.PI * 2);
-            ctx.stroke();
+        try {
+          if (navigator.clipboard && window.ClipboardItem) {
+            await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+            showToast(successMsg);
+            resolve(true);
+            return;
           }
-        }
-      }
+        } catch (_) {}
+        showToast('このブラウザ環境では画像コピー非対応のため、PNG保存をご利用ください');
+        resolve(false);
+      }, 'image/png');
+    });
+  }
 
-      function endDraw() {
-        if (!state.isDrawing) return;
-        state.isDrawing = false;
-        ctx.closePath();
+  async function copyTextToClipboard(text, successMsg) {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(successMsg);
+    } catch (_) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast(successMsg);
+    }
+  }
+
+  // ==================== MAIN TAB SWITCHING ====================
+  let activeMainTab = 'sketch';
+  const tabBtnSketch = document.getElementById('tabBtnSketch');
+  const tabBtnProcess = document.getElementById('tabBtnProcess');
+  const panelSketch = document.getElementById('panelSketch');
+  const panelProcess = document.getElementById('panelProcess');
+  const sketchHeaderActions = document.getElementById('sketchHeaderActions');
+
+  function switchMainTab(tab) {
+    activeMainTab = tab;
+    if (tab === 'sketch') {
+      panelSketch.classList.remove('hidden');
+      panelProcess.classList.add('hidden');
+      panelProcess.classList.remove('flex');
+      sketchHeaderActions.classList.remove('hidden');
+      tabBtnSketch.classList.add('bg-white', 'text-indigo-700', 'shadow-sm');
+      tabBtnSketch.classList.remove('text-slate-600');
+      tabBtnProcess.classList.remove('bg-white', 'text-indigo-700', 'shadow-sm');
+      tabBtnProcess.classList.add('text-slate-600');
+    } else {
+      panelSketch.classList.add('hidden');
+      panelProcess.classList.remove('hidden');
+      panelProcess.classList.add('flex');
+      sketchHeaderActions.classList.add('hidden');
+      tabBtnProcess.classList.add('bg-white', 'text-indigo-700', 'shadow-sm');
+      tabBtnProcess.classList.remove('text-slate-600');
+      tabBtnSketch.classList.remove('bg-white', 'text-indigo-700', 'shadow-sm');
+      tabBtnSketch.classList.add('text-slate-600');
+      renderSnsCard();
+    }
+  }
+  tabBtnSketch.addEventListener('click', () => switchMainTab('sketch'));
+  tabBtnProcess.addEventListener('click', () => switchMainTab('process'));
+
+  // ==================== TAB 1: SKETCH STUDIO ====================
+  const ASPECT_SIZES = {
+    '1:1': { w: 800, h: 800, css: 'aspect-square' },
+    '4:3': { w: 960, h: 720, css: 'aspect-[4/3]' },
+    '16:9': { w: 1024, h: 576, css: 'aspect-video' },
+    '3:4': { w: 720, h: 960, css: 'aspect-[3/4]' }
+  };
+
+  const COLORS = ['#1e293b', '#64748b', '#ef4444', '#f97316', '#eab308', '#22c55e', '#0ea5e9', '#6366f1', '#ec4899'];
+
+  const STYLE_TAGS = [
+    { id: 'anime', label: 'アニメ調', prompt: 'アニメ調の鮮明なイラスト' },
+    { id: 'watercolor', label: '水彩画風', prompt: '透明感のある水彩画風' },
+    { id: 'oil', label: '油絵・厚塗り', prompt: '重厚な油絵・厚塗りタッチ' },
+    { id: 'realistic', label: '写真・写実的', prompt: '写実的でリアルな質感' },
+    { id: 'pixel', label: 'ドット絵', prompt: 'レトロなピクセルアート風' },
+    { id: 'ghibli_vibe', label: '温かみのある背景美術', prompt: '手描き風の温かみのある背景美術' },
+    { id: 'backlight', label: '逆光・シネマティック', prompt: 'ドラマチックな逆光とシネマティックなライティング' },
+    { id: 'pastel', label: 'パステル・柔らかい光', prompt: '淡いパステル調と柔らかい自然光' }
+  ];
+
+  const state = {
+    tool: 'pen',
+    color: '#1e293b',
+    size: 4,
+    aspect: '1:1',
+    showGrid: false,
+    isDrawing: false,
+    startX: 0,
+    startY: 0,
+    snapshot: null,
+    history: [],
+    historyIdx: -1,
+    selectedTags: new Set(['anime'])
+  };
+
+  const canvas = document.getElementById('sketchCanvas');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const canvasWrapper = document.getElementById('canvasWrapper');
+  const gridOverlay = document.getElementById('gridOverlay');
+  const canvasDimLabel = document.getElementById('canvasDimLabel');
+  const undoBtn = document.getElementById('undoBtn');
+  const redoBtn = document.getElementById('redoBtn');
+  const brushSizeInput = document.getElementById('brushSizeInput');
+  const brushSizeLabel = document.getElementById('brushSizeLabel');
+  const aspectSelect = document.getElementById('aspectSelect');
+  const mainPrompt = document.getElementById('mainPrompt');
+  const negativePrompt = document.getElementById('negativePrompt');
+  const sketchStrength = document.getElementById('sketchStrength');
+  const strengthLabel = document.getElementById('strengthLabel');
+  const compiledPreview = document.getElementById('compiledPreview');
+  const charCountLabel = document.getElementById('charCountLabel');
+
+  function clearCanvasWhite() {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+
+  function pushHistory() {
+    state.history = state.history.slice(0, state.historyIdx + 1);
+    state.history.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+    if (state.history.length > 30) state.history.shift();
+    state.historyIdx = state.history.length - 1;
+    updateHistoryButtons();
+  }
+
+  function updateHistoryButtons() {
+    undoBtn.disabled = state.historyIdx <= 0;
+    redoBtn.disabled = state.historyIdx >= state.history.length - 1;
+  }
+
+  function undo() {
+    if (state.historyIdx > 0) {
+      state.historyIdx--;
+      ctx.putImageData(state.history[state.historyIdx], 0, 0);
+      updateHistoryButtons();
+    }
+  }
+
+  function redo() {
+    if (state.historyIdx < state.history.length - 1) {
+      state.historyIdx++;
+      ctx.putImageData(state.history[state.historyIdx], 0, 0);
+      updateHistoryButtons();
+    }
+  }
+
+  // Color Palette UI
+  const colorPalette = document.getElementById('colorPalette');
+  COLORS.forEach((hex) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `color-dot w-6 h-6 rounded-full border border-slate-200 transition-transform ${hex === state.color ? 'active' : ''}`;
+    btn.style.backgroundColor = hex;
+    btn.dataset.color = hex;
+    btn.addEventListener('click', () => {
+      state.color = hex;
+      if (state.tool === 'eraser') setTool('pen');
+      document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
+      btn.classList.add('active');
+    });
+    colorPalette.appendChild(btn);
+  });
+
+  document.getElementById('customColorInput').addEventListener('input', (e) => {
+    state.color = e.target.value;
+    if (state.tool === 'eraser') setTool('pen');
+    document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
+  });
+
+  function setTool(toolName) {
+    state.tool = toolName;
+    document.querySelectorAll('.tool-btn').forEach(btn => {
+      const isActive = btn.dataset.tool === toolName;
+      btn.classList.toggle('bg-indigo-600', isActive);
+      btn.classList.toggle('text-white', isActive);
+      btn.classList.toggle('text-slate-700', !isActive);
+      btn.classList.toggle('hover:bg-slate-100', !isActive);
+    });
+  }
+  document.querySelectorAll('.tool-btn').forEach(btn => {
+    btn.addEventListener('click', () => setTool(btn.dataset.tool));
+  });
+
+  brushSizeInput.addEventListener('input', (e) => {
+    state.size = Number(e.target.value);
+    brushSizeLabel.textContent = `${state.size}px`;
+  });
+
+  document.getElementById('gridBtn').addEventListener('click', (e) => {
+    state.showGrid = !state.showGrid;
+    gridOverlay.classList.toggle('hidden', !state.showGrid);
+    e.currentTarget.classList.toggle('bg-indigo-100', state.showGrid);
+    e.currentTarget.classList.toggle('text-indigo-700', state.showGrid);
+  });
+
+  document.getElementById('clearCanvasBtn').addEventListener('click', () => {
+    clearCanvasWhite();
+    pushHistory();
+    showToast('キャンバスをクリアしました');
+  });
+
+  undoBtn.addEventListener('click', undo);
+  redoBtn.addEventListener('click', redo);
+
+  aspectSelect.addEventListener('change', (e) => {
+    const nextAspect = e.target.value;
+    const spec = ASPECT_SIZES[nextAspect];
+    const temp = document.createElement('canvas');
+    temp.width = canvas.width;
+    temp.height = canvas.height;
+    temp.getContext('2d').drawImage(canvas, 0, 0);
+
+    canvas.width = spec.w;
+    canvas.height = spec.h;
+    canvasWrapper.className = `relative w-full max-w-[580px] ${spec.css} bg-white rounded-xl border border-slate-300 shadow-inner overflow-hidden`;
+    clearCanvasWhite();
+    const ratio = Math.min(spec.w / temp.width, spec.h / temp.height);
+    const drawW = temp.width * ratio;
+    const drawH = temp.height * ratio;
+    ctx.drawImage(temp, (spec.w - drawW) / 2, (spec.h - drawH) / 2, drawW, drawH);
+
+    state.aspect = nextAspect;
+    canvasDimLabel.textContent = `${spec.w} × ${spec.h} px`;
+    state.history = [];
+    state.historyIdx = -1;
+    pushHistory();
+    updateCompiledPrompt();
+  });
+
+  // Flood fill
+  function hexToRgba(hex) {
+    const n = parseInt(hex.replace('#', ''), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255, 255];
+  }
+
+  function floodFill(startX, startY, fillHex) {
+    const w = canvas.width, h = canvas.height;
+    const imgData = ctx.getImageData(0, 0, w, h);
+    const data = imgData.data;
+    const sx = Math.floor(startX), sy = Math.floor(startY);
+    if (sx < 0 || sx >= w || sy < 0 || sy >= h) return;
+    const startIdx = (sy * w + sx) * 4;
+    const target = [data[startIdx], data[startIdx + 1], data[startIdx + 2], data[startIdx + 3]];
+    const fill = hexToRgba(fillHex);
+    if (target[0] === fill[0] && target[1] === fill[1] && target[2] === fill[2]) return;
+
+    const tol = 32;
+    const match = (i) =>
+      Math.abs(data[i] - target[0]) <= tol &&
+      Math.abs(data[i + 1] - target[1]) <= tol &&
+      Math.abs(data[i + 2] - target[2]) <= tol;
+
+    const stack = [[sx, sy]];
+    const visited = new Uint8Array(w * h);
+    while (stack.length) {
+      const [x, y] = stack.pop();
+      const pos = y * w + x;
+      if (visited[pos]) continue;
+      const i = pos * 4;
+      if (!match(i)) continue;
+      visited[pos] = 1;
+      data[i] = fill[0]; data[i + 1] = fill[1]; data[i + 2] = fill[2]; data[i + 3] = 255;
+      if (x > 0) stack.push([x - 1, y]);
+      if (x < w - 1) stack.push([x + 1, y]);
+      if (y > 0) stack.push([x, y - 1]);
+      if (y < h - 1) stack.push([x, y + 1]);
+    }
+    ctx.putImageData(imgData, 0, 0);
+  }
+
+  function getCanvasCoords(e) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: (e.clientX - rect.left) * (canvas.width / rect.width),
+      y: (e.clientY - rect.top) * (canvas.height / rect.height)
+    };
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    canvas.setPointerCapture(e.pointerId);
+    const { x, y } = getCanvasCoords(e);
+    if (state.tool === 'fill') {
+      floodFill(x, y, state.color);
+      pushHistory();
+      return;
+    }
+    state.isDrawing = true;
+    state.startX = x;
+    state.startY = y;
+    state.snapshot = ctx.getImageData(0, 0, canvas.width, canvas.height);
+
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = state.size;
+    ctx.strokeStyle = state.tool === 'eraser' ? '#ffffff' : state.color;
+    if (state.tool === 'pen' || state.tool === 'eraser') {
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + 0.01, y + 0.01);
+      ctx.stroke();
+    }
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (!state.isDrawing) return;
+    const { x, y } = getCanvasCoords(e);
+    if (state.tool === 'pen' || state.tool === 'eraser') {
+      ctx.lineTo(x, y);
+      ctx.stroke();
+    } else {
+      ctx.putImageData(state.snapshot, 0, 0);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = state.size;
+      ctx.strokeStyle = state.color;
+      ctx.beginPath();
+      if (state.tool === 'line') {
+        ctx.moveTo(state.startX, state.startY);
+        ctx.lineTo(x, y);
+      } else if (state.tool === 'rect') {
+        ctx.strokeRect(state.startX, state.startY, x - state.startX, y - state.startY);
+      } else if (state.tool === 'circle') {
+        const rx = Math.abs(x - state.startX) / 2;
+        const ry = Math.abs(y - state.startY) / 2;
+        const cx = (state.startX + x) / 2;
+        const cy = (state.startY + y) / 2;
+        ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      }
+      ctx.stroke();
+    }
+  });
+
+  function finishStroke() {
+    if (!state.isDrawing) return;
+    state.isDrawing = false;
+    pushHistory();
+  }
+  canvas.addEventListener('pointerup', finishStroke);
+  canvas.addEventListener('pointercancel', finishStroke);
+
+  // Sample Sketch Menu
+  const sampleBtn = document.getElementById('sampleBtn');
+  const sampleMenu = document.getElementById('sampleMenu');
+  sampleBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    sampleMenu.classList.toggle('hidden');
+  });
+  document.addEventListener('click', () => sampleMenu.classList.add('hidden'));
+
+  function loadSample(type) {
+    clearCanvasWhite();
+    const w = canvas.width, h = canvas.height;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    if (type === 'landscape') {
+      ctx.strokeStyle = '#0ea5e9'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(0, h * 0.62); ctx.lineTo(w, h * 0.62); ctx.stroke();
+      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(0, h * 0.62); ctx.lineTo(w * 0.28, h * 0.25); ctx.lineTo(w * 0.52, h * 0.55);
+      ctx.lineTo(w * 0.74, h * 0.2); ctx.lineTo(w, h * 0.62); ctx.stroke();
+      ctx.strokeStyle = '#f97316'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(w * 0.52, h * 0.22, w * 0.06, 0, Math.PI * 2); ctx.stroke();
+      mainPrompt.value = '朝日に照らされた雄大な山々と、手前の静かな湖面に映る光の反射。';
+      state.selectedTags = new Set(['watercolor', 'pastel']);
+    } else if (type === 'character') {
+      ctx.strokeStyle = '#0ea5e9'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(w * 0.5, h * 0.26, 75, 88, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(w * 0.5, h * 0.37); ctx.lineTo(w * 0.5, h * 0.43);
+      ctx.moveTo(w * 0.32, h * 0.48); ctx.quadraticCurveTo(w * 0.5, h * 0.41, w * 0.68, h * 0.48);
+      ctx.lineTo(w * 0.64, h * 0.88); ctx.moveTo(w * 0.32, h * 0.48); ctx.lineTo(w * 0.36, h * 0.88);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(w * 0.46, h * 0.25, 6, 0, Math.PI * 2);
+      ctx.arc(w * 0.54, h * 0.25, 6, 0, Math.PI * 2);
+      ctx.stroke();
+      mainPrompt.value = '笑顔でこちらを見つめる冒険者のキャラクター。軽やかなケープと風になびく髪。';
+      state.selectedTags = new Set(['anime', 'backlight']);
+    } else if (type === 'cafe') {
+      ctx.strokeStyle = '#64748b'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(0, h * 0.72); ctx.lineTo(w, h * 0.72); ctx.stroke();
+      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 5;
+      ctx.strokeRect(w * 0.32, h * 0.48, w * 0.24, h * 0.24);
+      ctx.beginPath(); ctx.arc(w * 0.56, h * 0.58, w * 0.055, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+      ctx.strokeStyle = '#f97316'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(w * 0.72, h * 0.66, w * 0.14, h * 0.06, 0, 0, Math.PI * 2); ctx.stroke();
+      mainPrompt.value = '午後の木漏れ日が差し込む静かな喫茶店のテーブル。湯気の立つコーヒーカップと焼き菓子。';
+      state.selectedTags = new Set(['ghibli_vibe', 'pastel']);
+    }
+    pushHistory();
+    renderStyleTags();
+    updateCompiledPrompt();
+    showToast('サンプル下絵を読み込みました');
+  }
+  document.querySelectorAll('.sample-item').forEach(btn => {
+    btn.addEventListener('click', () => loadSample(btn.dataset.sample));
+  });
+
+  // Upload image to sketch canvas
+  document.getElementById('bgUploadInput').addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        clearCanvasWhite();
+        const ratio = Math.min(canvas.width / img.width, canvas.height / img.height);
+        const dw = img.width * ratio, dh = img.height * ratio;
+        ctx.drawImage(img, (canvas.width - dw) / 2, (canvas.height - dh) / 2, dw, dh);
         pushHistory();
-      }
+        showToast('画像を下絵キャンバスに読み込みました');
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  });
 
-      canvas.addEventListener('pointerdown', (e) => {
-        canvas.setPointerCapture(e.pointerId);
-        startDraw(e);
-      });
-      canvas.addEventListener('pointermove', moveDraw);
-      canvas.addEventListener('pointerup', endDraw);
-      canvas.addEventListener('pointercancel', endDraw);
-
-      // --- Tool & Color Controls ---
-      toolBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.tool = btn.dataset.tool;
-          toolBtns.forEach((b) => {
-            b.classList.remove('active', 'bg-indigo-600', 'text-white');
-            b.classList.add('text-slate-700', 'hover:bg-slate-100');
-          });
-          btn.classList.add('active', 'bg-indigo-600', 'text-white');
-          btn.classList.remove('text-slate-700', 'hover:bg-slate-100');
-        });
-      });
-
-      function setActiveColor(hex) {
-        state.color = hex;
-        colorSwatches.forEach((s) => {
-          if (s.dataset.color.toLowerCase() === hex.toLowerCase()) {
-            s.classList.add('ring-2', 'ring-offset-2', 'ring-indigo-600');
-          } else {
-            s.classList.remove('ring-2', 'ring-offset-2', 'ring-indigo-600');
-          }
-        });
-        if (state.tool === 'eraser') {
-          document.querySelector('[data-tool="pen"]').click();
-        }
-      }
-
-      colorSwatches.forEach((s) => {
-        s.addEventListener('click', () => setActiveColor(s.dataset.color));
-      });
-
-      customColorInput.addEventListener('input', (e) => {
-        setActiveColor(e.target.value);
-      });
-
-      brushSizeInput.addEventListener('input', (e) => {
-        state.size = Number(e.target.value);
-        brushSizeLabel.textContent = `${state.size}px`;
-      });
-
-      // Aspect ratio switching (preserves current drawing centered)
-      aspectSelect.addEventListener('change', (e) => {
-        const nextAspect = e.target.value;
-        const spec = ASPECT_SIZES[nextAspect];
-        if (!spec) return;
-
-        // Snapshot current image
-        const tempCanvas = document.createElement('canvas');
-        tempCanvas.width = canvas.width;
-        tempCanvas.height = canvas.height;
-        tempCanvas.getContext('2d').drawImage(canvas, 0, 0);
-
-        Object.values(ASPECT_SIZES).forEach((s) => canvasWrapper.classList.remove(s.css));
-        canvasWrapper.classList.add(spec.css);
-        canvas.width = spec.w;
-        canvas.height = spec.h;
-        fillWhiteBackground();
-
-        // Draw old sketch fitted inside
-        const ratio = Math.min(spec.w / tempCanvas.width, spec.h / tempCanvas.height);
-        const drawW = tempCanvas.width * ratio;
-        const drawH = tempCanvas.height * ratio;
-        ctx.drawImage(tempCanvas, (spec.w - drawW) / 2, (spec.h - drawH) / 2, drawW, drawH);
-
-        state.aspect = nextAspect;
-        canvasDimLabel.textContent = `${spec.w} × ${spec.h} px`;
-        pushHistory();
+  // Style Tags & Prompt Compilation
+  const styleTagsContainer = document.getElementById('styleTagsContainer');
+  function renderStyleTags() {
+    styleTagsContainer.innerHTML = '';
+    STYLE_TAGS.forEach(tag => {
+      const active = state.selectedTags.has(tag.id);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = tag.label;
+      btn.className = `px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
+        active
+          ? 'bg-indigo-600 text-white shadow-xs'
+          : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+      }`;
+      btn.addEventListener('click', () => {
+        if (state.selectedTags.has(tag.id)) state.selectedTags.delete(tag.id);
+        else state.selectedTags.add(tag.id);
+        renderStyleTags();
         updateCompiledPrompt();
       });
+      styleTagsContainer.appendChild(btn);
+    });
+  }
 
-      undoBtn.addEventListener('click', undo);
-      redoBtn.addEventListener('click', redo);
+  function updateStrengthLabel() {
+    const v = Number(sketchStrength.value);
+    const word = v <= 40 ? 'アレンジ強め' : v >= 85 ? '厳密に維持' : 'しっかり';
+    strengthLabel.textContent = `${word} (${v}%)`;
+  }
 
-      gridToggleBtn.addEventListener('click', () => {
-        state.showGrid = !state.showGrid;
-        gridOverlay.classList.toggle('hidden', !state.showGrid);
-        gridToggleBtn.classList.toggle('bg-indigo-50', state.showGrid);
-        gridToggleBtn.classList.toggle('text-indigo-600', state.showGrid);
+  function buildCompiledPrompt() {
+    const base = mainPrompt.value.trim();
+    const neg = negativePrompt.value.trim();
+    const v = Number(sketchStrength.value);
+    const styles = STYLE_TAGS.filter(t => state.selectedTags.has(t.id)).map(t => t.prompt);
+
+    let intro = '添付した下絵（ラフスケッチ）の構図とオブジェクトの配置をベースに、';
+    if (v <= 40) intro = '添付した下絵（ラフスケッチ）のアイデアを参考にしつつ、構図は自由にアレンジして、';
+    else if (v >= 85) intro = '添付した下絵（ラフスケッチ）の構図・位置・シルエットを忠実に保ったまま、';
+
+    const lines = [
+      `${intro}完成度の高いビジュアルを生成してください。`,
+      '',
+      `【描く内容】${base || '（未入力：左の下絵に合わせて自由に描写してください）'}`
+    ];
+    if (styles.length) lines.push(`【画風・雰囲気】${styles.join('、')}`);
+    lines.push(`【比率・忠実度】アスペクト比 ${state.aspect} / 下絵への忠実度 ${v}%`);
+    if (neg) lines.push(`【除外したい要素】${neg}`);
+    return lines.join('\n');
+  }
+
+  function updateCompiledPrompt() {
+    const text = buildCompiledPrompt();
+    compiledPreview.textContent = text;
+    charCountLabel.textContent = `${text.length}文字`;
+  }
+
+  mainPrompt.addEventListener('input', updateCompiledPrompt);
+  negativePrompt.addEventListener('input', updateCompiledPrompt);
+  sketchStrength.addEventListener('input', () => {
+    updateStrengthLabel();
+    updateCompiledPrompt();
+  });
+  document.getElementById('clearPromptBtn').addEventListener('click', () => {
+    mainPrompt.value = '';
+    negativePrompt.value = '';
+    updateCompiledPrompt();
+  });
+
+  // AI Handoff Buttons
+  document.getElementById('copyPromptBtn').addEventListener('click', () => {
+    copyTextToClipboard(buildCompiledPrompt(), '指示文をコピーしました！');
+  });
+  document.getElementById('copyImageBtn').addEventListener('click', () => {
+    copyCanvasToClipboard(canvas, '下絵画像をコピーしました！AIのチャット欄に貼り付けできます');
+  });
+  document.getElementById('downloadSketchBtn').addEventListener('click', () => {
+    triggerDownload(canvas.toDataURL('image/png'), `sketch2ai_rough_${Date.now()}.png`);
+    showToast('下絵PNGを保存しました');
+  });
+  document.getElementById('downloadCardBtn').addEventListener('click', () => {
+    const out = document.createElement('canvas');
+    out.width = 1200; out.height = 720;
+    const octx = out.getContext('2d');
+    octx.fillStyle = '#f8fafc';
+    octx.fillRect(0, 0, out.width, out.height);
+    octx.fillStyle = '#4f46e5';
+    octx.fillRect(0, 0, out.width, 64);
+    octx.fillStyle = '#ffffff';
+    octx.font = '700 24px "Noto Sans JP", sans-serif';
+    octx.fillText('Sketch2AI — 下絵＆AI指示カード', 28, 41);
+
+    // Draw sketch left
+    const boxX = 32, boxY = 92, boxW = 580, boxH = 580;
+    octx.fillStyle = '#ffffff';
+    octx.fillRect(boxX, boxY, boxW, boxH);
+    const ratio = Math.min(boxW / canvas.width, boxH / canvas.height);
+    const dw = canvas.width * ratio, dh = canvas.height * ratio;
+    octx.drawImage(canvas, boxX + (boxW - dw) / 2, boxY + (boxH - dh) / 2, dw, dh);
+    octx.strokeStyle = '#cbd5e1';
+    octx.lineWidth = 2;
+    octx.strokeRect(boxX, boxY, boxW, boxH);
+
+    // Draw prompt right
+    octx.fillStyle = '#1e293b';
+    octx.font = '500 18px "Noto Sans JP", sans-serif';
+    const text = buildCompiledPrompt();
+    const wrapLines = wrapText(octx, text, 520);
+    let ty = 126;
+    wrapLines.forEach(line => {
+      if (ty < 660) octx.fillText(line, 644, ty);
+      ty += 28;
+    });
+    triggerDownload(out.toDataURL('image/png'), `sketch2ai_card_${Date.now()}.png`);
+    showToast('指示カードPNGを保存しました');
+  });
+  document.getElementById('downloadJsonBtn').addEventListener('click', () => {
+    const payload = {
+      app: 'Sketch2AI v2',
+      createdAt: new Date().toISOString(),
+      aspect: state.aspect,
+      strength: Number(sketchStrength.value),
+      prompt: mainPrompt.value.trim(),
+      negativePrompt: negativePrompt.value.trim(),
+      compiledPrompt: buildCompiledPrompt(),
+      sketchImageBase64: canvas.toDataURL('image/png')
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    triggerDownload(url, `sketch2ai_package_${Date.now()}.json`);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast('JSONパッケージを書き出しました');
+  });
+
+  // ==================== TAB 2: PROCESS & SNS CARD ====================
+  const processState = {
+    activeSlotIdx: 0,
+    layout: 'timeline16x9',
+    theme: 'dark',
+    steps: [
+      { id: 1, tag: 'Step 0 / ラフ', memo: '構図とポーズのラフ下絵', imgDataUrl: null, imgObj: null },
+      { id: 2, tag: 'Step 1 / 初回生成', memo: 'AIでベースとなる雰囲気を生成', imgDataUrl: null, imgObj: null },
+      { id: 3, tag: 'Step 2 / 直接編集', memo: '表情・ライティング・細部を修正', imgDataUrl: null, imgObj: null },
+      { id: 4, tag: 'Step 3 / 完成', memo: '全体のバランスと質感を最終仕上げ', imgDataUrl: null, imgObj: null }
+    ]
+  };
+  let nextStepId = 5;
+
+  const stepsContainer = document.getElementById('stepsContainer');
+  const stepCountLabel = document.getElementById('stepCountLabel');
+  const snsCardCanvas = document.getElementById('snsCardCanvas');
+  const snsCtx = snsCardCanvas.getContext('2d');
+  const workTitleInput = document.getElementById('workTitleInput');
+  const authorInput = document.getElementById('authorInput');
+  const aiToolInput = document.getElementById('aiToolInput');
+  const cardThemeSelect = document.getElementById('cardThemeSelect');
+  const snsPostText = document.getElementById('snsPostText');
+  const snsPostLen = document.getElementById('snsPostLen');
+
+  function setStepImage(idx, dataUrl, showFeedback = true) {
+    const step = processState.steps[idx];
+    if (!step) return;
+    const img = new Image();
+    img.onload = () => {
+      step.imgDataUrl = dataUrl;
+      step.imgObj = img;
+      renderStepsUI();
+      renderSnsCard();
+      updateSnsPostText();
+      if (showFeedback) showToast(`${step.tag} に画像をセットしました`);
+    };
+    img.src = dataUrl;
+  }
+
+  function handleFileToStep(idx, file) {
+    if (!file || !file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => setStepImage(idx, ev.target.result);
+    reader.readAsDataURL(file);
+  }
+
+  function sendSketchToStep0(switchTab = true) {
+    const dataUrl = canvas.toDataURL('image/png');
+    setStepImage(0, dataUrl, false);
+    if (mainPrompt.value.trim() && workTitleInput.value === '夕焼けの通学路（制作プロセス）') {
+      workTitleInput.value = mainPrompt.value.trim().slice(0, 22);
+    }
+    if (switchTab) switchMainTab('process');
+    showToast('タブ1の下絵を Step 0 に取り込みました！次はAI画像を Ctrl+V で貼ってください');
+  }
+  document.getElementById('sendToStep0Btn').addEventListener('click', () => sendSketchToStep0(true));
+  document.getElementById('pullCanvasToStep0Btn').addEventListener('click', () => sendSketchToStep0(false));
+
+  document.getElementById('addStepBtn').addEventListener('click', () => {
+    if (processState.steps.length >= 6) {
+      showToast('ステップは最大6枚まで追加できます');
+      return;
+    }
+    const n = processState.steps.length;
+    processState.steps.push({
+      id: nextStepId++,
+      tag: `Step ${n} / 編集`,
+      memo: '細部をさらに追い込み',
+      imgDataUrl: null,
+      imgObj: null
+    });
+    processState.activeSlotIdx = n;
+    renderStepsUI();
+    renderSnsCard();
+    updateSnsPostText();
+  });
+
+  function renderStepsUI() {
+    stepCountLabel.textContent = `${processState.steps.length} ステップ`;
+    stepsContainer.innerHTML = '';
+    processState.steps.forEach((step, idx) => {
+      const card = document.createElement('div');
+      card.className = `step-card bg-white border-2 rounded-2xl p-3 flex flex-col gap-2 transition-all cursor-pointer ${
+        idx === processState.activeSlotIdx ? 'active-slot' : 'border-slate-200 hover:border-slate-300'
+      }`;
+      card.addEventListener('click', () => {
+        processState.activeSlotIdx = idx;
+        renderStepsUI();
       });
 
-      clearBtn.addEventListener('click', () => {
-        clearConfirmBar.classList.remove('hidden');
+      // Drag & Drop support
+      card.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        card.classList.add('bg-indigo-50');
       });
-      cancelClearBtn.addEventListener('click', () => {
-        clearConfirmBar.classList.add('hidden');
-      });
-      confirmClearBtn.addEventListener('click', () => {
-        fillWhiteBackground();
-        pushHistory();
-        clearConfirmBar.classList.add('hidden');
-        showToast('キャンバスを白紙に戻しました');
-      });
-
-      // Keyboard shortcuts (Ctrl+Z / Ctrl+Y)
-      document.addEventListener('keydown', (e) => {
-        if (document.activeElement.tagName === 'TEXTAREA' || document.activeElement.tagName === 'INPUT') return;
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
-          e.preventDefault();
-          if (e.shiftKey) redo();
-          else undo();
-        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
-          e.preventDefault();
-          redo();
-        }
+      card.addEventListener('dragleave', () => card.classList.remove('bg-indigo-50'));
+      card.addEventListener('drop', (e) => {
+        e.preventDefault();
+        card.classList.remove('bg-indigo-50');
+        const file = e.dataTransfer.files?.[0];
+        if (file) handleFileToStep(idx, file);
       });
 
-      // --- Background Reference Image Upload ---
-      bgImageInput.addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onload = () => {
-            fillWhiteBackground();
-            const ratio = Math.min(canvas.width / img.width, canvas.height / img.height);
-            const w = img.width * ratio;
-            const h = img.height * ratio;
-            ctx.save();
-            ctx.globalAlpha = 0.45; // Thin trace opacity
-            ctx.drawImage(img, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
-            ctx.restore();
-            pushHistory();
-            showToast('画像を薄く読み込みました。上からなぞれます');
-          };
-          img.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
+      // Top bar
+      const topBar = document.createElement('div');
+      topBar.className = 'flex items-center justify-between gap-1';
+      const badge = document.createElement('input');
+      badge.type = 'text';
+      badge.value = step.tag;
+      badge.className = 'text-xs font-bold text-indigo-700 bg-indigo-50 rounded-md px-2 py-0.5 w-36 focus:outline-none focus:ring-2 focus:ring-indigo-400';
+      badge.addEventListener('click', (e) => e.stopPropagation());
+      badge.addEventListener('input', (e) => {
+        step.tag = e.target.value;
+        renderSnsCard();
+        updateSnsPostText();
+      });
+
+      const actions = document.createElement('div');
+      actions.className = 'flex items-center gap-0.5';
+      if (idx > 0) {
+        const leftBtn = document.createElement('button');
+        leftBtn.type = 'button';
+        leftBtn.title = '左へ移動';
+        leftBtn.className = 'p-1 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-100';
+        leftBtn.innerHTML = '<i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>';
+        leftBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          [processState.steps[idx - 1], processState.steps[idx]] = [processState.steps[idx], processState.steps[idx - 1]];
+          processState.activeSlotIdx = idx - 1;
+          renderStepsUI(); renderSnsCard(); updateSnsPostText();
+        });
+        actions.appendChild(leftBtn);
+      }
+      if (processState.steps.length > 2) {
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.title = 'このステップを削除';
+        delBtn.className = 'p-1 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50';
+        delBtn.innerHTML = '<i data-lucide="x" class="w-3.5 h-3.5"></i>';
+        delBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          processState.steps.splice(idx, 1);
+          processState.activeSlotIdx = Math.min(processState.activeSlotIdx, processState.steps.length - 1);
+          renderStepsUI(); renderSnsCard(); updateSnsPostText();
+        });
+        actions.appendChild(delBtn);
+      }
+      topBar.appendChild(badge);
+      topBar.appendChild(actions);
+
+      // Image dropzone / preview
+      const dropZone = document.createElement('div');
+      dropZone.className = 'relative aspect-square rounded-xl border border-dashed border-slate-300 bg-slate-50 overflow-hidden flex flex-col items-center justify-center text-center p-2';
+      if (step.imgDataUrl) {
+        const img = document.createElement('img');
+        img.src = step.imgDataUrl;
+        img.className = 'w-full h-full object-cover rounded-lg';
+        dropZone.classList.remove('p-2');
+        dropZone.appendChild(img);
+
+        const clearImgBtn = document.createElement('button');
+        clearImgBtn.type = 'button';
+        clearImgBtn.title = '画像をクリア';
+        clearImgBtn.className = 'absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-slate-900/70 hover:bg-rose-600 text-white flex items-center justify-center';
+        clearImgBtn.innerHTML = '<i data-lucide="trash-2" class="w-3 h-3"></i>';
+        clearImgBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          step.imgDataUrl = null;
+          step.imgObj = null;
+          renderStepsUI(); renderSnsCard(); updateSnsPostText();
+        });
+        dropZone.appendChild(clearImgBtn);
+      } else {
+        dropZone.innerHTML = `
+          <i data-lucide="image-plus" class="w-6 h-6 text-slate-400 mb-1"></i>
+          <p class="text-[11px] font-medium text-slate-500">クリックして <strong>Ctrl+V</strong></p>
+          <p class="text-[10px] text-slate-400">またはドラッグ&ドロップ</p>
+        `;
+      }
+
+      // File select button
+      const fileLabel = document.createElement('label');
+      fileLabel.className = 'text-[11px] text-center py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-medium cursor-pointer transition-colors';
+      fileLabel.textContent = step.imgDataUrl ? '別の画像に差し替え' : 'ファイルから選択';
+      fileLabel.addEventListener('click', (e) => e.stopPropagation());
+      const fileInput = document.createElement('input');
+      fileInput.type = 'file';
+      fileInput.accept = 'image/*';
+      fileInput.className = 'hidden';
+      fileInput.addEventListener('change', (e) => {
+        const f = e.target.files?.[0];
+        if (f) handleFileToStep(idx, f);
         e.target.value = '';
       });
+      fileLabel.appendChild(fileInput);
 
-      // --- Sample Sketches ---
-      function loadSample(type) {
-        fillWhiteBackground();
-        ctx.save();
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
+      // Memo input
+      const memoInput = document.createElement('input');
+      memoInput.type = 'text';
+      memoInput.value = step.memo;
+      memoInput.placeholder = '修正・こだわりメモ（例：表情と逆光を調整）';
+      memoInput.className = 'w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500';
+      memoInput.addEventListener('click', (e) => e.stopPropagation());
+      memoInput.addEventListener('input', (e) => {
+        step.memo = e.target.value;
+        renderSnsCard();
+        updateSnsPostText();
+      });
 
-        if (type === 'landscape') {
-          // Sky & sun
-          ctx.strokeStyle = '#f97316';
-          ctx.lineWidth = 4;
-          ctx.beginPath();
-          ctx.arc(canvas.width * 0.72, canvas.height * 0.25, 48, 0, Math.PI * 2);
-          ctx.stroke();
+      card.appendChild(topBar);
+      card.appendChild(dropZone);
+      card.appendChild(fileLabel);
+      card.appendChild(memoInput);
+      stepsContainer.appendChild(card);
+    });
+    lucide.createIcons();
+  }
 
-          // Mountains
-          ctx.strokeStyle = '#1e293b';
-          ctx.lineWidth = 5;
-          ctx.beginPath();
-          ctx.moveTo(0, canvas.height * 0.62);
-          ctx.lineTo(canvas.width * 0.25, canvas.height * 0.34);
-          ctx.lineTo(canvas.width * 0.48, canvas.height * 0.56);
-          ctx.lineTo(canvas.width * 0.72, canvas.height * 0.38);
-          ctx.lineTo(canvas.width, canvas.height * 0.62);
-          ctx.stroke();
+  // Global Paste Handler for Tab 2
+  window.addEventListener('paste', (e) => {
+    if (activeMainTab !== 'process') return;
+    const items = e.clipboardData?.items;
+    if (!items) return;
+    for (const item of items) {
+      if (item.type.startsWith('image/')) {
+        e.preventDefault();
+        const file = item.getAsFile();
+        let targetIdx = processState.activeSlotIdx;
+        // If active slot already has image, prefer first empty slot if user didn't explicitly want overwrite?
+        // Actually pasting into active slot is intuitive; auto-advance active slot to next empty slot after paste!
+        handleFileToStep(targetIdx, file);
+        const nextEmpty = processState.steps.findIndex((s, i) => i > targetIdx && !s.imgDataUrl);
+        if (nextEmpty !== -1) processState.activeSlotIdx = nextEmpty;
+        break;
+      }
+    }
+  });
 
-          // Lake horizon & reflection lines
-          ctx.strokeStyle = '#0ea5e9';
-          ctx.lineWidth = 4;
-          ctx.beginPath();
-          ctx.moveTo(0, canvas.height * 0.62);
-          ctx.lineTo(canvas.width, canvas.height * 0.62);
-          ctx.stroke();
+  // Layout buttons
+  document.querySelectorAll('.card-layout-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      processState.layout = btn.dataset.layout;
+      document.querySelectorAll('.card-layout-btn').forEach(b => {
+        const active = b.dataset.layout === processState.layout;
+        b.classList.toggle('bg-indigo-600', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('bg-slate-100', !active);
+        b.classList.toggle('text-slate-700', !active);
+      });
+      renderSnsCard();
+    });
+  });
 
-          ctx.lineWidth = 3;
-          for (let i = 0; i < 4; i++) {
-            const y = canvas.height * (0.7 + i * 0.06);
-            ctx.beginPath();
-            ctx.moveTo(canvas.width * (0.2 + i * 0.05), y);
-            ctx.lineTo(canvas.width * (0.8 - i * 0.05), y);
-            ctx.stroke();
-          }
+  [workTitleInput, authorInput, aiToolInput].forEach(el => {
+    el.addEventListener('input', () => {
+      renderSnsCard();
+      updateSnsPostText();
+    });
+  });
+  cardThemeSelect.addEventListener('change', (e) => {
+    processState.theme = e.target.value;
+    renderSnsCard();
+  });
 
-          mainPrompt.value = '朝日に照らされた雄大な山々と、手前の静かな湖面に映る光の反射。';
-          state.selectedTags = new Set(['watercolor', 'pastel']);
-        } else if (type === 'character') {
-          // Head & guidelines
-          ctx.strokeStyle = '#0ea5e9';
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.ellipse(canvas.width * 0.5, canvas.height * 0.26, 75, 88, 0, 0, Math.PI * 2);
-          ctx.stroke();
-
-          // Body & shoulders
-          ctx.strokeStyle = '#1e293b';
-          ctx.lineWidth = 5;
-          ctx.beginPath();
-          ctx.moveTo(canvas.width * 0.44, canvas.height * 0.37);
-          ctx.lineTo(canvas.width * 0.32, canvas.height * 0.45);
-          ctx.lineTo(canvas.width * 0.26, canvas.height * 0.72);
-          ctx.moveTo(canvas.width * 0.56, canvas.height * 0.37);
-          ctx.lineTo(canvas.width * 0.68, canvas.height * 0.45);
-          ctx.lineTo(canvas.width * 0.74, canvas.height * 0.72);
-          ctx.stroke();
-
-          // Torso
-          ctx.beginPath();
-          ctx.moveTo(canvas.width * 0.37, canvas.height * 0.45);
-          ctx.lineTo(canvas.width * 0.39, canvas.height * 0.85);
-          ctx.moveTo(canvas.width * 0.63, canvas.height * 0.45);
-          ctx.lineTo(canvas.width * 0.61, canvas.height * 0.85);
-          ctx.stroke();
-
-          // Simple face cue
-          ctx.strokeStyle = '#6366f1';
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.moveTo(canvas.width * 0.44, canvas.height * 0.25);
-          ctx.lineTo(canvas.width * 0.47, canvas.height * 0.25);
-          ctx.moveTo(canvas.width * 0.53, canvas.height * 0.25);
-          ctx.lineTo(canvas.width * 0.56, canvas.height * 0.25);
-          ctx.stroke();
-
-          mainPrompt.value = '笑顔でこちらを見つめる冒険者のキャラクター。軽やかなケープと風になびく髪。';
-          state.selectedTags = new Set(['anime', 'backlight']);
-        } else if (type === 'cafe') {
-          // Table line
-          ctx.strokeStyle = '#64748b';
-          ctx.lineWidth = 4;
-          ctx.beginPath();
-          ctx.moveTo(0, canvas.height * 0.72);
-          ctx.lineTo(canvas.width, canvas.height * 0.72);
-          ctx.stroke();
-
-          // Coffee cup
-          ctx.strokeStyle = '#1e293b';
-          ctx.lineWidth = 5;
-          ctx.strokeRect(canvas.width * 0.36, canvas.height * 0.48, canvas.width * 0.22, canvas.height * 0.22);
-          ctx.beginPath();
-          ctx.arc(canvas.width * 0.58, canvas.height * 0.58, 28, -Math.PI / 2, Math.PI / 2);
-          ctx.stroke();
-
-          // Steam
-          ctx.strokeStyle = '#94a3b8';
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.moveTo(canvas.width * 0.44, canvas.height * 0.44);
-          ctx.quadraticCurveTo(canvas.width * 0.4, canvas.height * 0.36, canvas.width * 0.46, canvas.height * 0.28);
-          ctx.moveTo(canvas.width * 0.52, canvas.height * 0.44);
-          ctx.quadraticCurveTo(canvas.width * 0.56, canvas.height * 0.36, canvas.width * 0.5, canvas.height * 0.28);
-          ctx.stroke();
-
-          // Window frame in background
-          ctx.strokeStyle = '#0ea5e9';
-          ctx.lineWidth = 3;
-          ctx.strokeRect(canvas.width * 0.1, canvas.height * 0.1, canvas.width * 0.24, canvas.height * 0.45);
-
-          mainPrompt.value = '木漏れ日が差し込む静かなカフェの窓際。湯気の立つラテと木のテーブル。';
-          state.selectedTags = new Set(['realistic', 'pastel']);
+  // Canvas Drawing Helpers
+  function wrapText(context, text, maxWidth) {
+    const paragraphs = text.split('\n');
+    const lines = [];
+    paragraphs.forEach(p => {
+      let current = '';
+      for (const ch of p) {
+        if (context.measureText(current + ch).width > maxWidth && current) {
+          lines.push(current);
+          current = ch;
+        } else {
+          current += ch;
         }
-
-        ctx.restore();
-        pushHistory();
-        renderStyleTags();
-        updateCompiledPrompt();
-        sampleMenu.classList.add('hidden');
-        showToast('サンプル下絵を読み込みました');
       }
+      lines.push(current);
+    });
+    return lines;
+  }
 
-      sampleMenuBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        sampleMenu.classList.toggle('hidden');
-      });
-      document.addEventListener('click', () => sampleMenu.classList.add('hidden'));
-      document.querySelectorAll('.sample-item').forEach((btn) => {
-        btn.addEventListener('click', () => loadSample(btn.dataset.sample));
-      });
+  function drawRoundedRect(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.lineTo(x + w - r, y);
+    c.quadraticCurveTo(x + w, y, x + w, y + r);
+    c.lineTo(x + w, y + h - r);
+    c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    c.lineTo(x + r, y + h);
+    c.quadraticCurveTo(x, y + h, x, y + h - r);
+    c.lineTo(x, y + r);
+    c.quadraticCurveTo(x, y, x + r, y);
+    c.closePath();
+  }
 
-      // --- Prompt Builder ---
-      function renderStyleTags() {
-        styleTagsContainer.innerHTML = '';
-        STYLE_TAGS.forEach((tag) => {
-          const active = state.selectedTags.has(tag.id);
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.textContent = tag.label;
-          btn.className = active
-            ? 'px-2.5 py-1 rounded-full text-xs font-medium bg-indigo-600 text-white shadow-xs transition-colors'
-            : 'px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors';
-          btn.addEventListener('click', () => {
-            if (state.selectedTags.has(tag.id)) state.selectedTags.delete(tag.id);
-            else state.selectedTags.add(tag.id);
-            renderStyleTags();
-            updateCompiledPrompt();
-          });
-          styleTagsContainer.appendChild(btn);
-        });
-      }
+  function drawImageCover(c, img, x, y, w, h, r = 14) {
+    c.save();
+    drawRoundedRect(c, x, y, w, h, r);
+    c.clip();
+    const imgRatio = img.width / img.height;
+    const boxRatio = w / h;
+    let dw, dh, dx, dy;
+    if (imgRatio > boxRatio) {
+      dh = h; dw = h * imgRatio;
+      dx = x - (dw - w) / 2; dy = y;
+    } else {
+      dw = w; dh = w / imgRatio;
+      dx = x; dy = y - (dh - h) / 2;
+    }
+    c.drawImage(img, dx, dy, dw, dh);
+    c.restore();
+  }
 
-      function getStrengthDesc(val) {
-        if (val <= 40) return `自由度高め (${val}%)`;
-        if (val <= 70) return `バランス (${val}%)`;
-        return `しっかり (${val}%)`;
-      }
+  function getThemeColors() {
+    if (processState.theme === 'light') {
+      return { bg: '#f8fafc', card: '#ffffff', border: '#cbd5e1', title: '#0f172a', sub: '#475569', accent: '#4f46e5', badgeBg: '#eef2ff', badgeText: '#4338ca', placeholder: '#e2e8f0' };
+    }
+    if (processState.theme === 'warm') {
+      return { bg: '#faf6f0', card: '#fffdf9', border: '#e2d6c3', title: '#292524', sub: '#57534e', accent: '#b45309', badgeBg: '#fef3c7', badgeText: '#92400e', placeholder: '#ede5d8' };
+    }
+    return { bg: '#0f172a', card: '#1e293b', border: '#334155', title: '#f8fafc', sub: '#94a3b8', accent: '#6366f1', badgeBg: '#312e81', badgeText: '#c7d2fe', placeholder: '#0f172a' };
+  }
 
-      function buildCompiledPrompt() {
-        const base = mainPrompt.value.trim();
-        const styles = STYLE_TAGS.filter((t) => state.selectedTags.has(t.id)).map((t) => t.prompt);
-        const neg = negativePrompt.value.trim();
-        const strengthVal = state.strength;
+  function drawStepBox(c, step, x, y, w, h, th) {
+    c.save();
+    drawRoundedRect(c, x, y, w, h, 18);
+    c.fillStyle = th.card;
+    c.fill();
+    c.strokeStyle = th.border;
+    c.lineWidth = 2;
+    c.stroke();
 
-        let strengthInstruction = '添付した下絵（ラフスケッチ）の構図とオブジェクトの配置をベースに、';
-        if (strengthVal <= 40) {
-          strengthInstruction = '添付した下絵（ラフスケッチ）のアイデアを参考にしつつ、構図は自由にアレンジして、';
-        } else if (strengthVal >= 85) {
-          strengthInstruction = '添付した下絵（ラフスケッチ）の構図・位置・シルエットを忠実に保ったまま、';
+    // Tag pill
+    const pad = 14;
+    const imgY = y + 48;
+    const footerH = 66;
+    const imgH = Math.max(80, h - 48 - footerH - 8);
+    const imgW = w - pad * 2;
+
+    c.font = '700 18px "Noto Sans JP", sans-serif';
+    const tagText = step.tag || 'Step';
+    const tagW = Math.min(imgW, c.measureText(tagText).width + 22);
+    drawRoundedRect(c, x + pad, y + 12, tagW, 28, 8);
+    c.fillStyle = th.badgeBg;
+    c.fill();
+    c.fillStyle = th.badgeText;
+    c.fillText(tagText, x + pad + 11, y + 32);
+
+    // Image area
+    if (step.imgObj) {
+      drawImageCover(c, step.imgObj, x + pad, imgY, imgW, imgH, 12);
+    } else {
+      drawRoundedRect(c, x + pad, imgY, imgW, imgH, 12);
+      c.fillStyle = th.placeholder;
+      c.fill();
+      c.strokeStyle = th.border;
+      c.setLineDash([6, 6]);
+      c.stroke();
+      c.setLineDash([]);
+      c.fillStyle = th.sub;
+      c.font = '500 16px "Noto Sans JP", sans-serif';
+      c.textAlign = 'center';
+      c.fillText('画像未セット', x + w / 2, imgY + imgH / 2 + 6);
+      c.textAlign = 'left';
+    }
+
+    // Memo caption
+    c.fillStyle = th.title;
+    c.font = '600 16px "Noto Sans JP", sans-serif';
+    const memoLines = wrapText(c, step.memo || '', imgW).slice(0, 2);
+    memoLines.forEach((line, li) => {
+      c.fillText(line, x + pad, imgY + imgH + 26 + li * 22);
+    });
+    c.restore();
+  }
+
+  function renderSnsCard() {
+    const th = getThemeColors();
+    const layout = processState.layout;
+    const title = workTitleInput.value.trim() || '制作プロセス';
+    const author = authorInput.value.trim();
+    const aiTool = aiToolInput.value.trim() || 'Sketch2AI';
+
+    if (layout === 'grid2x2') {
+      snsCardCanvas.width = 1200;
+      snsCardCanvas.height = 1200;
+    } else {
+      snsCardCanvas.width = 1600;
+      snsCardCanvas.height = 900;
+    }
+
+    const W = snsCardCanvas.width;
+    const H = snsCardCanvas.height;
+    snsCtx.fillStyle = th.bg;
+    snsCtx.fillRect(0, 0, W, H);
+
+    // Header
+    snsCtx.fillStyle = th.accent;
+    snsCtx.fillRect(0, 0, W, 8);
+    snsCtx.fillStyle = th.title;
+    snsCtx.font = '700 34px "Noto Sans JP", sans-serif';
+    snsCtx.fillText(title, 44, 62);
+
+    const editCount = Math.max(0, processState.steps.length - 1);
+    const subLine = `制作プロセス記録（全${processState.steps.length}段階 / 生成・編集 ${editCount}回）  |  ${aiTool}`;
+    snsCtx.fillStyle = th.sub;
+    snsCtx.font = '500 18px "Noto Sans JP", sans-serif';
+    snsCtx.fillText(subLine, 44, 94);
+
+    if (author) {
+      snsCtx.textAlign = 'right';
+      snsCtx.fillStyle = th.title;
+      snsCtx.font = '700 22px "Noto Sans JP", sans-serif';
+      snsCtx.fillText(`Created by ${author}`, W - 44, 66);
+      snsCtx.textAlign = 'left';
+    }
+
+    // Main Content Area
+    const topY = 122;
+    const bottomPad = 54;
+    const availH = H - topY - bottomPad;
+
+    if (layout === 'timeline16x9') {
+      const steps = processState.steps;
+      const n = steps.length;
+      const sidePad = 40;
+      const arrowGap = n <= 4 ? 34 : 22;
+      const boxW = (W - sidePad * 2 - arrowGap * (n - 1)) / n;
+      steps.forEach((step, i) => {
+        const bx = sidePad + i * (boxW + arrowGap);
+        drawStepBox(snsCtx, step, bx, topY, boxW, availH, th);
+        if (i < n - 1) {
+          const ax = bx + boxW + arrowGap / 2;
+          const ay = topY + availH / 2 - 14;
+          snsCtx.fillStyle = th.accent;
+          snsCtx.beginPath();
+          snsCtx.moveTo(ax - 7, ay - 12);
+          snsCtx.lineTo(ax + 9, ay);
+          snsCtx.lineTo(ax - 7, ay + 12);
+          snsCtx.closePath();
+          snsCtx.fill();
         }
-
-        const lines = [];
-        lines.push(`${strengthInstruction}完成度の高いビジュアルを生成してください。`);
-        lines.push('');
-        lines.push(`【描く内容】${base || '（未入力：左の下絵に合わせて自由に描写してください）'}`);
-        if (styles.length > 0) {
-          lines.push(`【画風・雰囲気】${styles.join('、')}`);
-        }
-        lines.push(`【比率・忠実度】アスペクト比 ${state.aspect} / 下絵への忠実度 ${strengthVal}%`);
-        if (neg) {
-          lines.push(`【除外したい要素】${neg}`);
-        }
-        return lines.join('\n');
-      }
-
-      function updateCompiledPrompt() {
-        const text = buildCompiledPrompt();
-        compiledPreview.textContent = text;
-        charCountLabel.textContent = `${text.length}文字`;
-        saveDraftSafe();
-      }
-
-      function saveDraftSafe() {
-        try {
-          localStorage.setItem('sketch2ai_prompt_v1', JSON.stringify({
-            mainPrompt: mainPrompt.value,
-            negativePrompt: negativePrompt.value,
-            strength: state.strength,
-            tags: Array.from(state.selectedTags)
-          }));
-        } catch (_) {}
-      }
-
-      function loadDraftSafe() {
-        try {
-          const raw = localStorage.getItem('sketch2ai_prompt_v1');
-          if (!raw) return;
-          const data = JSON.parse(raw);
-          if (typeof data.mainPrompt === 'string') mainPrompt.value = data.mainPrompt;
-          if (typeof data.negativePrompt === 'string') negativePrompt.value = data.negativePrompt;
-          if (typeof data.strength === 'number') {
-            state.strength = data.strength;
-            sketchStrength.value = String(data.strength);
-            strengthLabel.textContent = getStrengthDesc(data.strength);
-          }
-          if (Array.isArray(data.tags)) {
-            state.selectedTags = new Set(data.tags);
-          }
-        } catch (_) {}
-      }
-
-      mainPrompt.addEventListener('input', updateCompiledPrompt);
-      negativePrompt.addEventListener('input', updateCompiledPrompt);
-      sketchStrength.addEventListener('input', (e) => {
-        state.strength = Number(e.target.value);
-        strengthLabel.textContent = getStrengthDesc(state.strength);
-        updateCompiledPrompt();
       });
-
-      clearPromptBtn.addEventListener('click', () => {
-        mainPrompt.value = '';
-        negativePrompt.value = '';
-        state.selectedTags.clear();
-        state.strength = 75;
-        sketchStrength.value = '75';
-        strengthLabel.textContent = getStrengthDesc(75);
-        renderStyleTags();
-        updateCompiledPrompt();
-        showToast('プロンプトをリセットしました');
+    } else if (layout === 'grid2x2') {
+      const steps = processState.steps.slice(0, 4);
+      const pad = 44, gap = 24;
+      const boxW = (W - pad * 2 - gap) / 2;
+      const boxH = (availH - gap) / 2;
+      steps.forEach((step, i) => {
+        const col = i % 2;
+        const row = Math.floor(i / 2);
+        drawStepBox(snsCtx, step, pad + col * (boxW + gap), topY + row * (boxH + gap), boxW, boxH, th);
       });
+    } else if (layout === 'beforeAfter') {
+      const first = processState.steps[0];
+      const last = processState.steps[processState.steps.length - 1];
+      const pad = 44, gap = 56;
+      const boxW = (W - pad * 2 - gap) / 2;
+      drawStepBox(snsCtx, first, pad, topY, boxW, availH, th);
+      drawStepBox(snsCtx, last, pad + boxW + gap, topY, boxW, availH, th);
+      // Big arrow in middle
+      const ax = W / 2, ay = topY + availH / 2 - 12;
+      snsCtx.fillStyle = th.accent;
+      snsCtx.beginPath();
+      snsCtx.moveTo(ax - 14, ay - 20);
+      snsCtx.lineTo(ax + 16, ay);
+      snsCtx.lineTo(ax - 14, ay + 20);
+      snsCtx.closePath();
+      snsCtx.fill();
+    }
 
-      // --- Export & Copy Actions ---
-      async function copyTextSafe(text) {
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(text);
-            return true;
-          }
-        } catch (_) {}
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        let ok = false;
-        try {
-          ok = document.execCommand('copy');
-        } catch (_) {}
-        document.body.removeChild(ta);
-        return ok;
-      }
+    // Footer watermark
+    snsCtx.fillStyle = th.sub;
+    snsCtx.font = '500 15px "Inter", "Noto Sans JP", sans-serif';
+    snsCtx.fillText('Made with Sketch2AI v2 — Human Direction × AI Craft', 44, H - 18);
+  }
 
-      copyPromptBtn.addEventListener('click', async () => {
-        const text = buildCompiledPrompt();
-        const ok = await copyTextSafe(text);
-        if (ok) showToast('AIへの指示文をコピーしました');
-        else showToast('コピーに失敗しました。プレビューから手動でコピーしてください');
-      });
+  function buildSnsPostText() {
+    const title = workTitleInput.value.trim() || '新作イラスト';
+    const aiTool = aiToolInput.value.trim() || 'AI画像編集';
+    const edits = Math.max(0, processState.steps.length - 2);
+    const lines = [
+      `【制作プロセス】「${title}」`,
+      `自分のラフ下絵からAI生成し、そこから${edits > 0 ? edits + '回の直接編集で' : ''}仕上げました！`,
+      ''
+    ];
+    processState.steps.forEach((s) => {
+      if (s.memo.trim()) lines.push(`・${s.tag}：${s.memo.trim()}`);
+    });
+    lines.push('');
+    lines.push(`使用：${aiTool}`);
+    lines.push('#Sketch2AI #制作過程 #AIと共作 #メイキング');
+    return lines.join('\n');
+  }
 
-      copyImageBtn.addEventListener('click', () => {
-        canvas.toBlob(async (blob) => {
-          if (!blob) {
-            showToast('画像の生成に失敗しました');
-            return;
-          }
-          try {
-            if (navigator.clipboard && window.ClipboardItem) {
-              await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-              showToast('下絵画像をコピーしました！AIのチャット欄に貼り付けできます');
-              return;
-            }
-          } catch (_) {}
-          showToast('この環境では画像コピーに非対応のため「下絵PNG保存」をご利用ください');
-        }, 'image/png');
-      });
+  function updateSnsPostText() {
+    const text = buildSnsPostText();
+    snsPostText.value = text;
+    snsPostLen.textContent = `${text.length}文字`;
+  }
 
-      function triggerDownload(url, filename) {
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-      }
+  snsPostText.addEventListener('input', () => {
+    snsPostLen.textContent = `${snsPostText.value.length}文字`;
+  });
+  document.getElementById('regenSnsTextBtn').addEventListener('click', () => {
+    updateSnsPostText();
+    showToast('投稿テキストを再生成しました');
+  });
+  document.getElementById('copySnsTextBtn').addEventListener('click', () => {
+    copyTextToClipboard(snsPostText.value, 'SNS投稿テキストをコピーしました！');
+  });
+  document.getElementById('copySnsCardBtn').addEventListener('click', () => {
+    copyCanvasToClipboard(snsCardCanvas, 'SNSカードをコピーしました！Xの投稿画面で Ctrl+V できます');
+  });
+  document.getElementById('downloadSnsCardBtn').addEventListener('click', () => {
+    triggerDownload(snsCardCanvas.toDataURL('image/png'), `sketch2ai_process_${Date.now()}.png`);
+    showToast('SNSカードをPNG保存しました');
+  });
 
-      downloadSketchBtn.addEventListener('click', () => {
-        const url = canvas.toDataURL('image/png');
-        triggerDownload(url, `sketch_${Date.now()}.png`);
-        showToast('下絵PNGを保存しました');
-      });
+  // Help Modal & Keyboard Shortcuts
+  const helpModal = document.getElementById('helpModal');
+  document.getElementById('helpBtn').addEventListener('click', () => helpModal.classList.remove('hidden'));
+  document.getElementById('closeHelpBtn').addEventListener('click', () => helpModal.classList.add('hidden'));
+  helpModal.addEventListener('click', (e) => { if (e.target === helpModal) helpModal.classList.add('hidden'); });
 
-      // Combined Instruction Card PNG (Sketch + Prompt side by side)
-      downloadCardBtn.addEventListener('click', () => {
-        const pad = 32;
-        const sideW = 460;
-        const sketchW = 640;
-        const sketchH = Math.round((canvas.height / canvas.width) * sketchW);
-        const cardH = Math.max(sketchH + pad * 2, 520);
-        const cardW = sketchW + sideW + pad * 3;
+  window.addEventListener('keydown', (e) => {
+    if (activeMainTab !== 'sketch') return;
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+      e.preventDefault();
+      if (e.shiftKey) redo(); else undo();
+    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+      e.preventDefault();
+      redo();
+    } else if (e.key.toLowerCase() === 'p') {
+      setTool('pen');
+    } else if (e.key.toLowerCase() === 'e') {
+      setTool('eraser');
+    }
+  });
 
-        const out = document.createElement('canvas');
-        out.width = cardW;
-        out.height = cardH;
-        const octx = out.getContext('2d');
-
-        // Background
-        octx.fillStyle = '#f8fafc';
-        octx.fillRect(0, 0, cardW, cardH);
-
-        // Sketch frame
-        octx.fillStyle = '#ffffff';
-        octx.fillRect(pad, pad, sketchW, sketchH);
-        octx.drawImage(canvas, pad, pad, sketchW, sketchH);
-        octx.strokeStyle = '#cbd5e1';
-        octx.lineWidth = 2;
-        octx.strokeRect(pad, pad, sketchW, sketchH);
-
-        // Right panel text
-        const textX = sketchW + pad * 2;
-        let textY = pad + 26;
-        octx.fillStyle = '#4f46e5';
-        octx.font = 'bold 20px Inter, sans-serif';
-        octx.fillText('Sketch2AI 指示カード', textX, textY);
-        textY += 36;
-
-        octx.fillStyle = '#1e293b';
-        octx.font = '15px Inter, sans-serif';
-        const lines = buildCompiledPrompt().split('\n');
-        const maxTextW = sideW - 16;
-
-        lines.forEach((rawLine) => {
-          if (!rawLine) {
-            textY += 14;
-            return;
-          }
-          let current = '';
-          for (const ch of rawLine) {
-            const test = current + ch;
-            if (octx.measureText(test).width > maxTextW) {
-              octx.fillText(current, textX, textY);
-              textY += 23;
-              current = ch;
-            } else {
-              current = test;
-            }
-          }
-          if (current) {
-            octx.fillText(current, textX, textY);
-            textY += 23;
-          }
-        });
-
-        triggerDownload(out.toDataURL('image/png'), `sketch2ai_card_${Date.now()}.png`);
-        showToast('下絵＋プロンプト指示カードを保存しました');
-      });
-
-      downloadJsonBtn.addEventListener('click', () => {
-        const payload = {
-          createdAt: new Date().toISOString(),
-          aspectRatio: state.aspect,
-          sketchStrength: state.strength,
-          prompt: mainPrompt.value.trim(),
-          styles: STYLE_TAGS.filter((t) => state.selectedTags.has(t.id)).map((t) => t.prompt),
-          negativePrompt: negativePrompt.value.trim(),
-          compiledInstruction: buildCompiledPrompt(),
-          sketchImageBase64: canvas.toDataURL('image/png')
-        };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        triggerDownload(url, `sketch2ai_package_${Date.now()}.json`);
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast('JSONパッケージを書き出しました');
-      });
-
-      // Help Modal
-      helpBtn.addEventListener('click', () => helpModal.classList.remove('hidden'));
-      closeHelpBtn.addEventListener('click', () => helpModal.classList.add('hidden'));
-      closeHelpConfirmBtn.addEventListener('click', () => helpModal.classList.add('hidden'));
-      helpModal.addEventListener('click', (e) => {
-        if (e.target === helpModal) helpModal.classList.add('hidden');
-      });
-
-      // --- Init ---
-      fillWhiteBackground();
-      pushHistory();
-      loadDraftSafe();
-      renderStyleTags();
-      updateCompiledPrompt();
-      if (window.lucide) {
-        lucide.createIcons();
-      }
-    })();
-  </script>
+  // Initial Setup
+  clearCanvasWhite();
+  pushHistory();
+  renderStyleTags();
+  updateStrengthLabel();
+  updateCompiledPrompt();
+  renderStepsUI();
+  renderSnsCard();
+  updateSnsPostText();
+})();
+</script>
 <!-- riken-access-counter -->
-<script>(function(){try{var d=new Date();var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));var day=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-day+3);var f=new Date(Date.UTC(t.getUTCFullYear(),0,4));var w=1+Math.round(((t-f)/864e5-3+((f.getUTCDay()+6)%7))/7);var k=location.pathname.replace(/^\/my-website\//,'').replace(/[^a-zA-Z0-9_-]+/g,'_')+'__'+t.getUTCFullYear()+'W'+('0'+w).slice(-2);fetch('https://abacus.jasoncameron.dev/hit/riken-my-website/'+k,{mode:'no-cors',keepalive:true});}catch(e){}})();</script>
+<script>(function(){try{var d=new Date();var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));var day=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-day+3);var f=new Date(Date.UTC(t.getUTCFullYear(),0,4));var w=1+Math.round(((t-f)/864e5-3+((f.getUTCDay()+6)%7))/7);var k=location.pathname.replace(/^\\/my-website\\//,'').replace(/[^a-zA-Z0-9_-]+/g,'_')+'__'+t.getUTCFullYear()+'W'+('0'+w).slice(-2);fetch('https://abacus.jasoncameron.dev/hit/riken-my-website/'+k,{mode:'no-cors',keepalive:true});}catch(e){}})();</script>
 </body>
 </html>

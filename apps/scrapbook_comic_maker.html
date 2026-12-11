@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+  <!-- AI-GAME-PORTFOLIO -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>スクラップブック・コミックメーカー | SCRAPBOOK COMIC MAKER</title>
+  <title>SCRAPBOOK COMIC MAKER [平常版] | スクラップブック・コミックメーカー</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter & Noto Sans JP & Dela Gothic One (効果音用) -->
@@ -90,13 +91,18 @@
   <!-- ヘッダー -->
   <header class="bg-[#111318] border-b border-gray-800 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 z-30">
     <div class="flex items-center gap-3">
-      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-rose-500 flex items-center justify-center text-black font-black text-lg shadow-lg">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-rose-500 flex items-center justify-center text-black font-black text-lg shadow-lg shrink-0">
         漫
       </div>
       <div>
-        <h1 class="text-sm sm:text-base font-black tracking-wider text-white leading-tight">
-          SCRAPBOOK COMIC MAKER
-        </h1>
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="text-sm sm:text-base font-black tracking-wider text-white leading-tight">
+            SCRAPBOOK COMIC MAKER <span class="text-amber-400">[平常版]</span>
+          </h1>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 tracking-wide">
+            無料・APIキー不要
+          </span>
+        </div>
         <p class="text-[11px] text-gray-400">カオスな絵と吹き出しを切り貼りして1ページ漫画を作ろう</p>
       </div>
     </div>
@@ -120,11 +126,11 @@
 
     <!-- 左サイドバー：AI生成＆素材トレイ -->
     <aside class="w-full lg:w-80 bg-[#14171d] border-b lg:border-b-0 lg:border-r border-gray-800 flex flex-col max-h-[55vh] lg:max-h-[calc(100vh-57px)]">
-      <!-- AIで絵を追加パネル -->
+      <!-- AIで絵を追加パネル（Pollinations.ai 無料・キー不要） -->
       <div class="p-3 border-b border-gray-800 bg-[#191d25]">
         <div class="flex items-center justify-between mb-2">
           <h2 class="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
-            <span>✨</span> AIで絵を追加 (Gemini)
+            <span>✨</span> AIで絵を追加 (無料)
           </h2>
           <label class="text-[11px] text-sky-400 hover:text-sky-300 cursor-pointer font-semibold flex items-center gap-1">
             <span>📁 画像読込</span>
@@ -159,7 +165,7 @@
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
               <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
             </svg>
-            <span id="ai-status-text">AIが描いています...</span>
+            <span id="ai-status-text">無料AIが描いています（10〜20秒ほど）...</span>
           </div>
           <div id="ai-error" class="hidden text-[11px] px-2.5 py-1.5 rounded-lg bg-rose-950/80 border border-rose-700 text-rose-200"></div>
         </div>
@@ -259,24 +265,18 @@
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
             <rect width="300" height="300" fill="#e2e8f0"/>
             <path d="M0 240 L300 240 L300 300 L0 300 Z" fill="#94a3b8"/>
-            <!-- 疲れたオーラ線 -->
             <path d="M40 30 L40 90 M60 20 L60 110 M240 25 L240 100 M260 40 L260 95" stroke="#475569" stroke-width="3" stroke-dasharray="6,4"/>
-            <!-- スーツ肩 -->
             <path d="M50 300 Q70 210 150 210 Q230 210 250 300 Z" fill="#334155"/>
             <path d="M125 210 L150 265 L175 210 Z" fill="#ffffff"/>
             <path d="M145 225 L155 225 L158 290 L142 290 Z" fill="#991b1b"/>
-            <!-- 顔 -->
             <ellipse cx="150" cy="145" rx="62" ry="74" fill="#f1c29b" stroke="#1e293b" stroke-width="4"/>
-            <!-- バーコード髪 -->
             <path d="M90 125 Q85 85 110 80 M210 125 Q215 85 190 80" stroke="#1e293b" stroke-width="10" fill="none" stroke-linecap="round"/>
             <path d="M115 76 Q150 66 185 76 M122 86 Q150 78 178 86" stroke="#1e293b" stroke-width="2.5" fill="none"/>
-            <!-- クマと疲れた目 -->
             <path d="M112 135 L138 140" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
             <path d="M188 135 L162 140" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
             <circle cx="125" cy="146" r="4" fill="#1e293b"/>
             <circle cx="175" cy="146" r="4" fill="#1e293b"/>
             <path d="M113 155 Q125 162 137 155 M163 155 Q175 162 187 155" stroke="#64748b" stroke-width="2" fill="none"/>
-            <!-- ほうれい線と無精髭 -->
             <path d="M118 168 Q112 185 120 198 M182 168 Q188 185 180 198" stroke="#9a6b4c" stroke-width="2" fill="none"/>
             <path d="M145 148 L142 172 L156 172" stroke="#9a6b4c" stroke-width="3" fill="none"/>
             <path d="M132 192 Q150 184 168 192" stroke="#1e293b" stroke-width="3" fill="none"/>
@@ -292,31 +292,24 @@
         src: svgToDataUrl(`
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
             <rect width="300" height="300" fill="#fce7f3"/>
-            <!-- 驚きスピード線 -->
             <g stroke="#f472b6" stroke-width="2" opacity="0.6">
               <line x1="0" y1="0" x2="100" y2="100"/><line x1="300" y1="0" x2="200" y2="100"/>
               <line x1="0" y1="300" x2="100" y2="200"/><line x1="300" y1="300" x2="200" y2="200"/>
               <line x1="150" y1="0" x2="150" y2="55"/><line x1="0" y1="150" x2="55" y2="150"/>
               <line x1="300" y1="150" x2="245" y2="150"/>
             </g>
-            <!-- 後ろ髪 -->
             <path d="M65 140 Q55 240 85 295 L215 295 Q245 240 235 140 Q230 50 150 50 Q70 50 65 140 Z" fill="#1e1b4b"/>
-            <!-- セーラー服 -->
             <path d="M90 300 L110 230 L190 230 L210 300 Z" fill="#ffffff" stroke="#1e1b4b" stroke-width="3"/>
             <path d="M110 230 L150 275 L190 230 Z" fill="#2563eb"/>
             <path d="M142 268 L158 268 L150 288 Z" fill="#ef4444"/>
-            <!-- 顔 -->
             <path d="M98 135 Q98 220 150 225 Q202 220 202 135 Q202 75 150 75 Q98 75 98 135 Z" fill="#ffedd5" stroke="#1e1b4b" stroke-width="3"/>
-            <!-- 前髪 -->
             <path d="M88 130 Q105 65 150 65 Q195 65 212 130 L192 105 L178 132 L156 102 L140 135 L118 105 Z" fill="#1e1b4b"/>
-            <!-- 大きく見開いた目 -->
             <ellipse cx="123" cy="152" rx="14" ry="18" fill="#ffffff" stroke="#1e1b4b" stroke-width="3"/>
             <ellipse cx="177" cy="152" rx="14" ry="18" fill="#ffffff" stroke="#1e1b4b" stroke-width="3"/>
             <circle cx="123" cy="154" r="8" fill="#3b82f6"/><circle cx="123" cy="154" r="4" fill="#0f172a"/>
             <circle cx="126" cy="148" r="3" fill="#ffffff"/>
             <circle cx="177" cy="154" r="8" fill="#3b82f6"/><circle cx="177" cy="154" r="4" fill="#0f172a"/>
             <circle cx="180" cy="148" r="3" fill="#ffffff"/>
-            <!-- 驚いた口 -->
             <ellipse cx="150" cy="195" rx="10" ry="13" fill="#fb7185" stroke="#1e1b4b" stroke-width="2.5"/>
           </svg>
         `)
@@ -333,19 +326,16 @@
               </linearGradient>
             </defs>
             <rect width="300" height="300" fill="url(#sky)"/>
-            <!-- ネオングリッド -->
             <g stroke="#06b6d4" stroke-width="1" opacity="0.45">
               <line x1="0" y1="220" x2="300" y2="220"/><line x1="0" y1="245" x2="300" y2="245"/>
               <line x1="0" y1="275" x2="300" y2="275"/>
               <line x1="150" y1="180" x2="0" y2="300"/><line x1="150" y1="180" x2="75" y2="300"/>
               <line x1="150" y1="180" x2="225" y2="300"/><line x1="150" y1="180" x2="300" y2="300"/>
             </g>
-            <!-- ビル群 -->
             <rect x="20" y="90" width="45" height="150" fill="#0f172a" stroke="#ec4899" stroke-width="2"/>
             <rect x="75" y="45" width="55" height="195" fill="#0f172a" stroke="#06b6d4" stroke-width="2"/>
             <rect x="145" y="70" width="60" height="170" fill="#0f172a" stroke="#a855f7" stroke-width="2"/>
             <rect x="220" y="30" width="58" height="210" fill="#0f172a" stroke="#22d3ee" stroke-width="2"/>
-            <!-- 窓の光 -->
             <g fill="#facc15">
               <rect x="85" y="60" width="8" height="12"/><rect x="105" y="60" width="8" height="12"/>
               <rect x="85" y="90" width="8" height="12"/><rect x="105" y="120" width="8" height="12"/>
@@ -354,7 +344,6 @@
               <rect x="232" y="50" width="34" height="6"/><rect x="232" y="70" width="34" height="6"/>
               <rect x="232" y="90" width="34" height="6"/><rect x="155" y="95" width="40" height="8"/>
             </g>
-            <!-- 空中モニター -->
             <rect x="105" y="135" width="90" height="40" fill="#ec4899" opacity="0.85" rx="4"/>
             <text x="150" y="161" font-family="sans-serif" font-weight="900" font-size="16" fill="#ffffff" text-anchor="middle">NEO TOKYO</text>
           </svg>
@@ -366,11 +355,9 @@
         src: svgToDataUrl(`
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
             <rect width="300" height="300" fill="#18181b"/>
-            <!-- 衝撃波 -->
             <polygon points="150,10 180,90 270,40 215,120 295,155 215,185 265,270 175,215 150,295 120,215 35,270 85,185 5,155 85,120 30,40 120,90" fill="#ef4444"/>
             <polygon points="150,45 172,105 240,70 198,132 260,155 198,178 235,240 170,198 150,255 128,198 65,240 102,178 40,155 102,132 60,70 128,105" fill="#f97316"/>
             <polygon points="150,85 165,125 205,105 180,145 215,155 180,170 200,205 162,180 150,215 136,180 100,205 120,170 85,155 120,145 95,105 136,125" fill="#fef08a"/>
-            <!-- 破片 -->
             <rect x="45" y="45" width="14" height="14" fill="#000" transform="rotate(25 52 52)"/>
             <rect x="240" y="60" width="12" height="18" fill="#000" transform="rotate(-30 246 69)"/>
             <rect x="230" y="230" width="16" height="10" fill="#000" transform="rotate(40 238 235)"/>
@@ -389,16 +376,12 @@
               <stop offset="100%" stop-color="#09090b" stop-opacity="0"/>
             </radialGradient>
             <circle cx="150" cy="165" r="130" fill="url(#glow)"/>
-            <!-- フラスコ -->
             <path d="M130 60 L170 60 L170 115 L220 225 Q225 245 200 245 L100 245 Q75 245 80 225 L130 115 Z" fill="#1e293b" stroke="#cbd5e1" stroke-width="5"/>
-            <!-- 謎の液体 -->
             <path d="M112 165 L188 165 L213 222 Q217 238 197 238 L103 238 Q83 238 87 222 Z" fill="#84cc16"/>
-            <!-- 泡 -->
             <circle cx="135" cy="210" r="8" fill="#ecfccb"/>
             <circle cx="168" cy="195" r="11" fill="#ecfccb"/>
             <circle cx="152" cy="140" r="6" fill="#bef264"/>
             <circle cx="145" cy="95" r="5" fill="#bef264"/>
-            <!-- ラベル -->
             <rect x="122" y="185" width="56" height="30" fill="#fef08a" stroke="#000" stroke-width="2" rx="3"/>
             <text x="150" y="206" font-family="sans-serif" font-weight="900" font-size="16" fill="#dc2626" text-anchor="middle">X-99</text>
           </svg>
@@ -410,7 +393,6 @@
         src: svgToDataUrl(`
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
             <rect width="300" height="300" fill="#ffffff"/>
-            <!-- 集中線 -->
             <g stroke="#000000" stroke-width="3">
               <line x1="0" y1="0" x2="110" y2="110"/><line x1="75" y1="0" x2="130" y2="95"/>
               <line x1="150" y1="0" x2="150" y2="80"/><line x1="225" y1="0" x2="170" y2="95"/>
@@ -420,12 +402,9 @@
               <line x1="0" y1="150" x2="85" y2="150"/><line x1="0" y1="225" x2="95" y2="175"/>
               <line x1="0" y1="300" x2="105" y2="200"/>
             </g>
-            <!-- 叫ぶシルエット -->
             <path d="M85 300 Q105 225 150 225 Q195 225 215 300 Z" fill="#000000"/>
             <ellipse cx="150" cy="155" rx="46" ry="58" fill="#000000"/>
-            <!-- 大きく開いた白い口 -->
             <ellipse cx="150" cy="178" rx="18" ry="22" fill="#ffffff"/>
-            <!-- 光る目 -->
             <polygon points="122,140 142,146 125,150" fill="#ffffff"/>
             <polygon points="178,140 158,146 175,150" fill="#ffffff"/>
           </svg>
@@ -437,17 +416,12 @@
         src: svgToDataUrl(`
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
             <rect width="300" height="300" fill="#fef3c7"/>
-            <!-- 窓の光 -->
             <polygon points="0,0 160,0 90,300 0,300" fill="#fde68a" opacity="0.6"/>
-            <!-- 横顔シルエット -->
             <path d="M180 40 Q245 40 260 110 L265 210 L185 210 L185 185 L168 175 L178 162 L162 148 L176 120 Q160 80 180 40 Z" fill="#451a03"/>
-            <!-- テーブル -->
             <rect x="0" y="235" width="300" height="65" fill="#78350f"/>
-            <!-- コーヒーカップ -->
             <path d="M55 185 L125 185 L118 235 L62 235 Z" fill="#ffffff" stroke="#451a03" stroke-width="4"/>
             <path d="M123 195 Q145 195 145 210 Q145 225 120 225" fill="none" stroke="#451a03" stroke-width="4"/>
             <ellipse cx="90" cy="238" rx="45" ry="6" fill="#d97706"/>
-            <!-- 湯気 -->
             <path d="M75 170 Q65 150 78 135 Q90 120 75 100" fill="none" stroke="#92400e" stroke-width="3" opacity="0.6"/>
             <path d="M102 170 Q112 150 98 135 Q86 120 102 100" fill="none" stroke="#92400e" stroke-width="3" opacity="0.6"/>
           </svg>
@@ -459,20 +433,14 @@
         src: svgToDataUrl(`
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
             <rect width="300" height="300" fill="#0f172a"/>
-            <!-- 格納庫ライト -->
             <polygon points="150,0 50,300 250,300" fill="#38bdf8" opacity="0.12"/>
-            <!-- メカ肩 -->
             <polygon points="35,280 70,170 230,170 265,280" fill="#334155" stroke="#94a3b8" stroke-width="4"/>
-            <!-- 頭部 -->
             <polygon points="95,180 110,75 190,75 205,180" fill="#475569" stroke="#cbd5e1" stroke-width="4"/>
-            <!-- アンテナ -->
             <polygon points="150,75 115,30 135,75" fill="#facc15"/>
             <polygon points="150,75 185,30 165,75" fill="#facc15"/>
-            <!-- モノアイ -->
             <rect x="112" y="115" width="76" height="22" fill="#020617" rx="4"/>
             <circle cx="150" cy="126" r="9" fill="#f43f5e"/>
             <circle cx="150" cy="126" r="4" fill="#fecdd3"/>
-            <!-- 胸コア -->
             <polygon points="130,205 170,205 160,245 140,245" fill="#0ea5e9" stroke="#e0f2fe" stroke-width="3"/>
           </svg>
         `)
@@ -483,20 +451,14 @@
         src: svgToDataUrl(`
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
             <rect width="300" height="300" fill="#312e81"/>
-            <!-- 満月 -->
             <circle cx="150" cy="135" r="105" fill="#fef08a"/>
-            <!-- 黒猫シルエット -->
             <path d="M90 300 Q95 215 150 215 Q205 215 210 300 Z" fill="#09090b"/>
             <circle cx="150" cy="155" r="52" fill="#09090b"/>
-            <!-- 耳 -->
             <polygon points="105,130 95,70 140,108" fill="#09090b"/>
             <polygon points="195,130 205,70 160,108" fill="#09090b"/>
-            <!-- 鋭い目 -->
             <polygon points="118,145 142,155 122,162" fill="#facc15"/>
             <polygon points="182,145 158,155 178,162" fill="#facc15"/>
-            <!-- ニヤリ口 -->
             <path d="M132 178 Q150 192 168 178" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
-            <!-- ヒゲ -->
             <path d="M95 160 L55 152 M95 172 L55 176 M205 160 L245 152 M205 172 L245 176" stroke="#09090b" stroke-width="3"/>
           </svg>
         `)
@@ -507,24 +469,18 @@
         src: svgToDataUrl(`
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
             <rect width="300" height="300" fill="#020617"/>
-            <!-- 星々 -->
             <g fill="#ffffff">
               <circle cx="35" cy="40" r="2"/><circle cx="85" cy="25" r="1.5"/>
               <circle cx="240" cy="50" r="2.5"/><circle cx="270" cy="110" r="1.5"/>
               <circle cx="45" cy="180" r="1.8"/><circle cx="260" cy="250" r="2"/>
               <circle cx="195" cy="30" r="1.5"/><circle cx="25" cy="255" r="2"/>
             </g>
-            <!-- 大気圏の輝き -->
             <circle cx="150" cy="160" r="102" fill="#38bdf8" opacity="0.25"/>
-            <!-- 地球本体 -->
             <circle cx="150" cy="160" r="92" fill="#0284c7"/>
-            <!-- 大陸 -->
             <path d="M95 125 Q125 95 165 110 Q180 140 150 155 Q120 165 100 148 Z" fill="#22c55e"/>
             <path d="M165 175 Q205 165 220 195 Q195 225 165 215 Z" fill="#16a34a"/>
-            <!-- 雲 -->
             <path d="M75 160 Q120 145 175 165" stroke="#ffffff" stroke-width="10" stroke-linecap="round" opacity="0.8"/>
             <path d="M125 110 Q175 105 215 125" stroke="#ffffff" stroke-width="7" stroke-linecap="round" opacity="0.7"/>
-            <!-- 影 -->
             <path d="M150 68 A92 92 0 0 1 150 252 A65 92 0 0 0 150 68 Z" fill="#020617" opacity="0.45"/>
           </svg>
         `)
@@ -596,7 +552,7 @@
     // 初期化
     state.panels = createInitialPanels(state.layoutKey);
 
-    // 最初から少し楽しい状態にする（1コマ目にサンプル配置）
+    // 初期サンプル配置
     state.panels[0].imgSrc = PRESET_ASSETS[0].src;
     state.panels[1].imgSrc = PRESET_ASSETS[4].src;
     state.panels[2].imgSrc = PRESET_ASSETS[1].src;
@@ -639,7 +595,7 @@
         el.style.opacity = '0';
         el.style.transform = 'translateY(8px)';
         setTimeout(() => el.remove(), 300);
-      }, 2600);
+      }, 2800);
     }
 
     /*************************************************************************
@@ -657,10 +613,10 @@
 
         card.innerHTML = `
           <div class="aspect-square w-full overflow-hidden bg-gray-800">
-            <img src="${asset.src}" alt="${asset.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-200 pointer-events-none" />
+            <img src="${asset.src}" alt="${escapeHtml(asset.name)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-200 pointer-events-none" />
           </div>
           <div class="px-2 py-1 text-[10px] font-semibold text-gray-300 truncate bg-[#0f1116]">
-            ${asset.name}
+            ${escapeHtml(asset.name)}
           </div>
         `;
 
@@ -758,7 +714,6 @@
         const startDrag = (clientX, clientY) => {
           state.selected = { type: 'panel', id: panel.id };
           renderInspector();
-          // 選択枠だけ即反映
           document.querySelectorAll('#panels-layer > div').forEach(d => d.classList.remove('panel-selected'));
           document.querySelectorAll('#overlays-layer > div').forEach(d => d.classList.remove('overlay-selected'));
           el.classList.add('panel-selected');
@@ -890,7 +845,6 @@
             </div>
           `;
 
-          // ダブルクリックでテキスト編集へフォーカス
           el.addEventListener('dblclick', e => {
             e.stopPropagation();
             state.selected = { type: 'bubble', id: item.id };
@@ -961,7 +915,7 @@
     }
 
     function escapeHtml(str) {
-      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
     /*************************************************************************
@@ -1034,7 +988,7 @@
             </div>
             <div>
               <label class="block text-[11px] text-gray-400 mb-1">セリフ</label>
-              <textarea id="prop-bubble-text" rows="3" class="w-full px-2 py-1.5 rounded-lg bg-gray-900 border border-gray-700 text-white text-xs focus:outline-none focus:border-sky-400">${item.text}</textarea>
+              <textarea id="prop-bubble-text" rows="3" class="w-full px-2 py-1.5 rounded-lg bg-gray-900 border border-gray-700 text-white text-xs focus:outline-none focus:border-sky-400">${escapeHtml(item.text)}</textarea>
             </div>
             <div class="grid grid-cols-2 gap-2">
               <div>
@@ -1089,7 +1043,7 @@
             </div>
             <div>
               <label class="block text-[11px] text-gray-400 mb-1">文字</label>
-              <input type="text" id="prop-sfx-text" value="${item.text}" class="w-full px-2 py-1.5 rounded-lg bg-gray-900 border border-gray-700 text-white" />
+              <input type="text" id="prop-sfx-text" value="${escapeHtml(item.text)}" class="w-full px-2 py-1.5 rounded-lg bg-gray-900 border border-gray-700 text-white" />
             </div>
             <div>
               <label class="block text-[11px] text-gray-400 mb-1">サイズ (${Math.round(item.scale * 100)}%)</label>
@@ -1130,28 +1084,33 @@
     }
 
     /*************************************************************************
-     * 8. Gemini API 画像生成（指数バックオフ付き）
+     * 8. 無料AI画像生成（Pollinations.ai / APIキー不要）
+     *    CORS対策として fetch() -> Blob -> DataURL 変換を優先し、
+     *    失敗時は <img> プリロード確認フォールバックを実行する。
      *************************************************************************/
     const STYLE_PROMPTS = {
       manga: 'Japanese black and white gekiga manga panel illustration, bold ink lines, dramatic shading, screentone texture, no text',
-      anime: 'Vibrant Japanese anime illustration, clean cel shading, expressive character or scene, no text',
+      anime: 'Vibrant Japanese anime illustration, clean cel shading, expressive character or scene, high quality, no text',
       sf: 'Cinematic sci-fi realistic digital art, cyberpunk lighting, detailed futuristic atmosphere, no text',
       collage: 'Surrealist pop-art collage illustration, chaotic quirky magazine cutout aesthetic, vivid colors, no text'
     };
 
-    async function fetchWithBackoff(url, options, maxRetries = 4) {
-      let delay = 1000;
-      for (let i = 0; i < maxRetries; i++) {
-        const res = await fetch(url, options);
-        if (res.ok) return res;
-        if (res.status === 429 || res.status >= 500) {
-          await new Promise(r => setTimeout(r, delay));
-          delay *= 2;
-          continue;
-        }
-        return res;
-      }
-      throw new Error('サーバーが混雑しています。少し待ってから再度お試しください。');
+    function blobToDataUrl(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error('画像データの変換に失敗しました'));
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    function preloadImageUrl(url) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(url);
+        img.onerror = () => reject(new Error('画像の読み込みに失敗しました'));
+        img.src = url;
+      });
     }
 
     document.getElementById('btn-ai-gen').addEventListener('click', async () => {
@@ -1173,50 +1132,49 @@
       statusBox.classList.remove('hidden');
 
       try {
-        const apiKey = ""; // ランタイム環境で自動供給されます
-        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite-image:generateContent?key=${apiKey}`;
-        const fullPrompt = `${userPrompt}. Style: ${STYLE_PROMPTS[styleKey]}.`;
+        const seed = Math.floor(Math.random() * 1000000);
+        const fullPrompt = `${userPrompt}, ${STYLE_PROMPTS[styleKey]}`;
+        const imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(fullPrompt)}?width=512&height=512&nologo=true&seed=${seed}`;
 
-        const payload = {
-          contents: [{ parts: [{ text: fullPrompt }] }],
-          generationConfig: {
-            responseModalities: ['TEXT', 'IMAGE']
+        let finalSrc = null;
+
+        // 1. CORSエラー防止のため fetch() -> Blob -> DataURL 変換を試行
+        try {
+          const response = await fetch(imageUrl, { mode: 'cors' });
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
           }
-        };
-
-        const response = await fetchWithBackoff(apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-
-        if (!response.ok) {
-          throw new Error(`生成に失敗しました (HTTP ${response.status})`);
+          const blob = await response.blob();
+          if (!blob.type.startsWith('image/')) {
+            throw new Error('画像以外のレスポンスが返されました');
+          }
+          finalSrc = await blobToDataUrl(blob);
+        } catch (fetchErr) {
+          // 2. fetch() 失敗時は <img> プリロード確認のフォールバック
+          finalSrc = await preloadImageUrl(imageUrl);
         }
-
-        const result = await response.json();
-        const imgPart = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
-        if (!imgPart || !imgPart.inlineData?.data) {
-          throw new Error('画像データが返されませんでした。別の表現でお試しください。');
-        }
-
-        const mime = imgPart.inlineData.mimeType || 'image/png';
-        const dataUrl = `data:${mime};base64,${imgPart.inlineData.data}`;
 
         state.assets.unshift({
           id: 'ai-' + Date.now(),
           name: userPrompt,
-          src: dataUrl
+          src: finalSrc
         });
         renderAssetTray();
         promptInput.value = '';
         showToast(`「${userPrompt}」を素材トレイに追加しました！`, 'success');
       } catch (err) {
-        errorBox.textContent = err.message || 'AI画像生成中にエラーが発生しました。';
+        errorBox.textContent = '無料AIサーバーが混雑しているか、通信に失敗しました。少し時間をおいてもう一度「生成する」を押してみてください。';
         errorBox.classList.remove('hidden');
       } finally {
         btn.disabled = false;
         statusBox.classList.add('hidden');
+      }
+    });
+
+    // Enterキーでも生成できるようにする
+    document.getElementById('ai-prompt').addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.isComposing) {
+        document.getElementById('btn-ai-gen').click();
       }
     });
 
@@ -1248,7 +1206,6 @@
         const prevImgs = state.panels.map(p => p.imgSrc);
         state.layoutKey = key;
         state.panels = createInitialPanels(key);
-        // 既存の絵を引き継ぐ
         state.panels.forEach((p, i) => {
           if (prevImgs[i]) p.imgSrc = prevImgs[i];
         });
@@ -1344,7 +1301,9 @@
     function loadImage(src) {
       return new Promise((resolve, reject) => {
         const img = new Image();
-        img.crossOrigin = 'anonymous';
+        if (!src.startsWith('data:')) {
+          img.crossOrigin = 'anonymous';
+        }
         img.onload = () => resolve(img);
         img.onerror = reject;
         img.src = src;
@@ -1380,7 +1339,6 @@
           ctx.translate(px + pw / 2, py + ph / 2);
           if (panel.rot) ctx.rotate((panel.rot * Math.PI) / 180);
 
-          // コマ領域クリップ
           ctx.beginPath();
           ctx.rect(-pw / 2, -ph / 2, pw, ph);
           ctx.fillStyle = '#f3f4f6';
@@ -1390,7 +1348,6 @@
 
           if (panel.imgSrc) {
             const img = await loadImage(panel.imgSrc);
-            // フィルター適用
             const filterMap = {
               none: 'none',
               manga: 'grayscale(100%) contrast(180%) brightness(105%)',
@@ -1400,7 +1357,6 @@
             };
             ctx.filter = filterMap[panel.filter] || 'none';
 
-            // object-cover計算
             const imgAspect = img.width / img.height;
             const boxAspect = pw / ph;
             let drawW, drawH;
@@ -1419,7 +1375,6 @@
           }
           ctx.restore();
 
-          // コマ枠線
           ctx.lineWidth = 6;
           ctx.strokeStyle = '#000000';
           ctx.strokeRect(-pw / 2, -ph / 2, pw, ph);
@@ -1434,12 +1389,10 @@
             const bw = (item.w / 100) * W;
             const bh = (item.h / 100) * H;
 
-            // 吹き出しSVGを画像化して描画
             const svgStr = getBubbleSvg(item.style, item.tail).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
             const bImg = await loadImage(svgToDataUrl(svgStr));
             ctx.drawImage(bImg, bx, by, bw, bh);
 
-            // テキスト描画
             const fs = item.fontSize * ratio;
             ctx.font = `700 ${fs}px "Noto Sans JP", sans-serif`;
             ctx.fillStyle = item.style === 'cyber' ? '#67e8f9' : '#000000';
@@ -1484,9 +1437,8 @@
           }
         }
 
-        // ダウンロード
         const link = document.createElement('a');
-        link.download = `scrapbook-comic-${Date.now()}.png`;
+        link.download = `scrapbook-comic-normal-${Date.now()}.png`;
         link.href = canvas.toDataURL('image/png');
         link.click();
         showToast('PNG画像を保存しました！', 'success');

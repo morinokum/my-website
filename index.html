@@ -1,31 +1,46 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="AIと共に制作したブラウザゲームの展示室。最新作から人気作まで、インストール不要でそのまま遊べます。">
-  <title>AI Game Portfolio</title>
-  <style>
-    :root { --bg: #1e1e1e; --panel: #2d2d30; --primary: #007acc; --primary-hover: #005999; --text: #f0f0f0; }
-    body { font-family: sans-serif; background: var(--bg); color: var(--text); margin: 0; }
-    header { text-align: center; padding: 40px; background: #252526; border-bottom: 2px solid var(--primary); }
-    h1 { margin: 0; color: var(--primary); }
-    .controls { max-width: 1000px; margin: 20px auto; padding: 0 20px; display: flex; justify-content: space-between; align-items: center; }
-    input { width: 100%; max-width: 300px; padding: 10px; border-radius: 20px; border: 1px solid #3e3e42; background: var(--panel); color: white; outline: none; }
-    input:focus { border-color: var(--primary); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; max-width: 1000px; margin: auto; padding: 20px; min-height: 50vh; }
-    .card { background: var(--panel); padding: 20px; border-radius: 10px; border: 1px solid #3e3e42; display: flex; flex-direction: column; }
-    .card h3 { margin-top: 0; color: #fff; }
-    .desc { flex-grow: 1; font-size: 0.9em; color: #ccc; margin-bottom: 15px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-    .buttons { display: flex; gap: 10px; }
-    .btn { flex: 1; padding: 10px; text-align: center; background: var(--primary); color: white; text-decoration: none; border-radius: 5px; border: none; cursor: pointer; font-weight: bold; }
-    .btn:hover { background: var(--primary-hover); }
-    .btn.copy { background: #3e3e42; }
-    .btn.copy:hover { background: #505055; }
-    #toast { visibility: hidden; min-width: 250px; background-color: var(--primary); color: #fff; text-align: center; border-radius: 8px; padding: 16px; position: fixed; z-index: 1000; left: 50%; bottom: 30px; transform: translateX(-50%); box-shadow: 0 4px 12px rgba(0,0,0,0.4); font-weight: bold; }
-    #toast.show { visibility: visible; animation: fadein 0.3s, fadeout 0.4s 2.5s; }
-    @keyframes fadein { from {bottom: 0; opacity: 0;} to {bottom: 30px; opacity: 1;} }
-    @keyframes fadeout { from {bottom: 30px; opacity: 1;} to {bottom: 0; opacity: 0;} }
-  </style>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="リ研工業の公式サイト。動画制作ツール『タチエモン』、PS1風ローポリ3D小物アセット、ゲーム内動画アセットの販売と、ブラウザゲームの展示室。">
+<title>リ研工業｜タチエモンとデジタル商品の店頭</title>
+<style>
+  :root { --bg:#1e1e1e; --panel:#2d2d30; --primary:#007acc; --primary-hover:#005999; --text:#f0f0f0; --muted:#ccc; --gold:#e8b93e; }
+  * { box-sizing:border-box; }
+  body { font-family:sans-serif; background:var(--bg); color:var(--text); margin:0; line-height:1.6; }
+  header { text-align:center; padding:36px 16px 24px; background:#252526; border-bottom:2px solid var(--primary); }
+  header h1 { margin:0; color:var(--primary); font-size:2em; }
+  header p { margin:8px 0 0; color:var(--muted); }
+  nav { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; padding:16px; }
+  nav a { color:var(--text); text-decoration:none; background:var(--panel); border:1px solid #3e3e42; border-radius:20px; padding:8px 18px; font-weight:bold; }
+  nav a:hover { border-color:var(--primary); }
+  main { max-width:1000px; margin:auto; padding:0 16px 40px; }
+  section { margin-top:36px; }
+  section > h2 { border-left:5px solid var(--primary); padding-left:12px; margin:0 0 16px; font-size:1.35em; }
+  .hero { background:linear-gradient(135deg,#14324a,#2d2d30); border:2px solid var(--gold); border-radius:14px; padding:24px; }
+  .hero h2 { margin:0 0 8px; font-size:1.5em; }
+  .hero p { color:var(--muted); margin:0 0 16px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:16px; }
+  .card { background:var(--panel); padding:18px; border-radius:10px; border:1px solid #3e3e42; display:flex; flex-direction:column; }
+  .card h3 { margin:0 0 8px; color:#fff; font-size:1.05em; }
+  .desc { flex-grow:1; font-size:.9em; color:var(--muted); margin:0 0 14px; }
+  .price { font-weight:bold; color:var(--gold); margin:0 0 12px; }
+  .buttons { display:flex; gap:10px; flex-wrap:wrap; }
+  .btn { flex:1; min-width:130px; padding:11px; text-align:center; background:var(--primary); color:#fff; text-decoration:none; border-radius:5px; font-weight:bold; }
+  .btn:hover { background:var(--primary-hover); }
+  .btn.gold { background:var(--gold); color:#222; }
+  .btn.ghost { background:#3e3e42; }
+  .wide-link { display:block; text-align:center; background:var(--panel); border:1px solid #3e3e42; border-radius:12px; padding:22px 16px; color:var(--text); text-decoration:none; font-size:1.15em; font-weight:bold; }
+  .wide-link:hover { border-color:var(--primary); }
+  .wide-link span { display:block; font-size:.8em; font-weight:normal; color:var(--muted); margin-top:6px; }
+  footer { text-align:center; padding:28px 16px; background:#252526; border-top:1px solid #3e3e42; color:var(--muted); font-size:.9em; }
+  footer a { color:var(--primary); text-decoration:none; margin:0 8px; }
+  @media (max-width:560px) {
+    header h1 { font-size:1.6em; }
+    .grid { grid-template-columns:1fr; }
+    .hero { padding:18px; }
+  }
+</style>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -66,469 +81,133 @@
 </script>
 </head>
 <body>
-  <header><h1>AI Game Portfolio</h1><p>AIと共に制作したゲーム展示室</p>
-    <div style="margin-top:20px;">
-      <a href="apps.html" style="color:#007acc;text-decoration:none;font-weight:bold;font-size:1.05em;background:#1e1e1e;padding:10px 20px;border-radius:20px;border:1px solid #007acc;margin:0 4px;display:inline-block;">🛠 アプリ一覧へ</a>
-      <a href="sitemap.html" style="color:#007acc;text-decoration:none;font-weight:bold;font-size:1.05em;background:#1e1e1e;padding:10px 20px;border-radius:20px;border:1px solid #007acc;margin:0 4px;display:inline-block;">🗂 全作品リンク集</a>
-      <a href="linux-kenkyukai.html" style="color:#007acc;text-decoration:none;font-weight:bold;font-size:1.05em;background:#1e1e1e;padding:10px 20px;border-radius:20px;border:1px solid #007acc;margin:0 4px;display:inline-block;">🐧 Linux研究会</a>
-        <div style="margin:22px auto 4px;max-width:560px;background:#12241a;border:1px solid #3fb950;border-radius:12px;padding:14px 18px;">
-      <div style="color:#e6edf3;font-weight:bold;font-size:1.05em;">📱 Androidアプリ版があります</div>
-      <p style="color:#b7c4bd;font-size:0.88em;margin:8px 0 12px;">アプリを入れておけば、開くだけで最新作がそのまま見られます。一覧は自動で更新されます。</p>
-      <a href="app-download.html" style="display:inline-block;background:#238636;color:#fff;text-decoration:none;font-weight:bold;padding:11px 22px;border-radius:8px;">⬇ アプリをダウンロード（APK・約7MB）</a>
-      <p style="color:#8b98a5;font-size:0.78em;margin:10px 0 0;">※初回のみ、ブラウザからのインストール許可が必要です。</p>
-    </div><div style="margin:14px auto 4px;max-width:560px;background:#171226;border:1px solid #7c5cff;border-radius:12px;padding:14px 18px;">
-      <div style="color:#e6edf3;font-weight:bold;font-size:1.05em;">🎬 注目アプリ『タチエモン v8』</div>
-      <p style="color:#c4bce0;font-size:0.88em;margin:8px 0 12px;">ブラウザだけで動く立ち絵動画メーカー。WEB版VOICEVOX連携＆クレジット自動表示を搭載し、フリー動画の自動収集＆映画（シネマ）モードで台本からMP4動画が作れます。立ち絵反転・Googleドライブ保存・自動セーブ対応！</p>
-      <a href="apps/tachiemon.html" style="display:inline-block;background:#7c5cff;color:#fff;text-decoration:none;font-weight:bold;padding:11px 22px;border-radius:24px;">▶ タチエモンを開く</a>
-      <p style="margin:10px 0 0;"><a href="https://liunx.booth.pm/items/9284236" target="_blank" style="color:#f5c542;font-weight:bold;font-size:0.88em;text-decoration:none;">🛒 AI連携が使える有料版『v9 PRO』はBOOTHで販売中（発売記念特価1,480円）→</a></p>
-      <p style="margin:6px 0 0;"><a href="https://liunx.booth.pm/items/9284715" target="_blank" style="color:#f5c542;font-weight:bold;font-size:0.88em;text-decoration:none;">📚 完全攻略ガイドブック付きお買い得セット（1,980円）→</a></p>
-    </div></header>
-  <div class="controls">
-    <input type="text" id="search" placeholder="🔍 検索..." onkeyup="search()">
-    <span id="count" style="color: #ccc; font-weight: bold;"></span>
-  </div>
-  <div class="grid" id="grid">
-            <div class="card" data-text="グレートブリテン FC版｜非対称対戦カードゲーム（シリーズ第1作） アメリカ独立派 vs イギリス支配派の非対称カードゲーム。アメリカは独立ゲージ10で勝利、イギリスは10ターン防衛かゲージ0で完全支配。全10枚のカード（アメリカ4枚・イギリス6枚）でCPU対戦も2人対戦もブラウザだけで遊べる。">
-        <h3>グレートブリテン FC版｜非対称対戦カードゲーム（シリーズ第1作）</h3>
-        <div class="desc">アメリカ独立派 vs イギリス支配派の非対称カードゲーム。アメリカは独立ゲージ10で勝利、イギリスは10ターン防衛かゲージ0で完全支配。全10枚のカード（アメリカ4枚・イギリス6枚）でCPU対戦も2人対戦もブラウザだけで遊べる。</div>
-        <div class="buttons">
-          <a href="games/pilgrim_fathers.html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('pilgrim_fathers.html')">📋 Code</button>
-        </div>
+<header>
+  <h1>リ研工業</h1>
+  <p>動画制作ツール『タチエモン』とデジタル商品の店頭 ／ リナックス研究会</p>
+</header>
+<nav>
+  <a href="apps/tachiemon.html">🎬 タチエモン無料版</a>
+  <a href="https://liunx.booth.pm/">🛒 BOOTHショップ</a>
+  <a href="apps.html">🛠 アプリ一覧</a>
+  <a href="sitemap.html">🗂 全作品リンク集</a>
+  <a href="linux-kenkyukai.html">🐧 Linux研究会</a>
+</nav>
+<main>
+
+  <section class="hero">
+    <h2>🎬 タチエモン — 立ち絵動画メーカー</h2>
+    <p>ブラウザだけで動く立ち絵動画メーカー。台本（JSON）を読み込むだけで、スライド・セリフ・表情・音声まで自動で組み立ててMP4に書き出せます。まずは無料版でお試しを。</p>
+    <div class="buttons">
+      <a class="btn" href="apps/tachiemon.html">▶ 無料版（v8）を開く</a>
+      <a class="btn gold" href="https://liunx.booth.pm/items/9284236">🛒 有料版 v9 PRO ¥1,480</a>
+      <a class="btn ghost" href="https://liunx.booth.pm/items/9306552">🤖 プレミアム ¥4,980</a>
+    </div>
+  </section>
+
+  <section>
+    <h2>🛒 BOOTHで販売中</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>タチエモン v9 PRO</h3>
+        <p class="desc">AI連携・固定FPS音ズレ防止・マイ立ち絵登録・内蔵BGM9種／背景10種。ガイドブック付きセット（¥1,980）もあります。</p>
+        <p class="price">¥1,480</p>
+        <div class="buttons"><a class="btn" href="https://liunx.booth.pm/items/9284236">BOOTHで見る</a></div>
       </div>
-            <div class="card" data-text="グレートブリテン FC版 (PC)｜非対称対戦カードゲーム（シリーズ第1作） アメリカ独立派 vs イギリス支配派の非対称カードゲーム。アメリカは独立ゲージ10で勝利、イギリスは10ターン防衛かゲージ0で完全支配。全10枚のカード（アメリカ4枚・イギリス6枚）でCPU対戦も2人対戦もブラウザだけで遊べる。">
-        <h3>グレートブリテン FC版 (PC)｜非対称対戦カードゲーム（シリーズ第1作）</h3>
-        <div class="desc">アメリカ独立派 vs イギリス支配派の非対称カードゲーム。アメリカは独立ゲージ10で勝利、イギリスは10ターン防衛かゲージ0で完全支配。全10枚のカード（アメリカ4枚・イギリス6枚）でCPU対戦も2人対戦もブラウザだけで遊べる。</div>
-        <div class="buttons">
-          <a href="games/pilgrim_fathers_pc.html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('pilgrim_fathers_pc.html')">📋 Code</button>
-        </div>
+      <div class="card">
+        <h3>PS1風ローポリ小物コンプリートパック</h3>
+        <p class="desc">町工場・自販機・喫茶店・駄菓子屋・銭湯・和室・学校、全7キット70点。ブラウザでプレビュー＆GLB/OBJ書き出し。</p>
+        <p class="price">¥1,480</p>
+        <div class="buttons"><a class="btn" href="https://liunx.booth.pm/items/9355423">BOOTHで見る</a></div>
       </div>
-            <div class="card" data-text="プチロボ 全国大会編 〜HEX TACTICS〜 ゆるかわ工作メカ『ぷちロボ』が本格ヘックス戦術ゲームに進化！新キャラのスペースペンギン・スペースもぐらを加えた5人から3部隊を編成。ボディ・両腕・脚部の4部位HP、自動反撃、高台や整備工場の地形効果を読み合い、全国大会5チーム勝ち抜きで決勝のスペース猫だんなに挑む。賞金でパーツ改造も。">
-        <h3>プチロボ 全国大会編 〜HEX TACTICS〜</h3>
-        <div class="desc">ゆるかわ工作メカ『ぷちロボ』が本格ヘックス戦術ゲームに進化！新キャラのスペースペンギン・スペースもぐらを加えた5人から3部隊を編成。ボディ・両腕・脚部の4部位HP、自動反撃、高台や整備工場の地形効果を読み合い、全国大会5チーム勝ち抜きで決勝のスペース猫だんなに挑む。賞金でパーツ改造も。</div>
-        <div class="buttons">
-          <a href="games/petit_robo_national_hex.html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('petit_robo_national_hex.html')">📋 Code</button>
-        </div>
+      <div class="card">
+        <h3>昭和レトロ商店街セット</h3>
+        <p class="desc">駄菓子屋＋喫茶店＋自販機、30点の詰め合わせ。単品¥300のキットも各種あります。</p>
+        <p class="price">¥600</p>
+        <div class="buttons"><a class="btn" href="https://liunx.booth.pm/items/9355380">BOOTHで見る</a></div>
       </div>
-<div class="card" data-text="スペース猫だんなの危険な7日間 レス2年のスペース猫だんなが職場のウサギと浮気するブラウザADV。怒りゲージと妻の警戒度を管理しながら5つのエンディングを目指す。JSONで自作シナリオも追加できる（スマホ向け）">
+      <div class="card">
+        <h3>無料ゲーム内ニュースアセット：天気予報</h3>
+        <p class="desc">ゲームや配信の中でそのまま使える天気予報ムービー3種。商用・改変OK、クレジット任意。</p>
+        <p class="price">¥0（無料）</p>
+        <div class="buttons"><a class="btn" href="https://liunx.booth.pm/items/9341045">BOOTHで見る</a></div>
+      </div>
+    </div>
+    <p style="text-align:center;margin-top:16px;"><a class="btn ghost" style="display:inline-block;padding:11px 28px;" href="https://liunx.booth.pm/">ショップの全商品を見る →</a></p>
+  </section>
+
+  <section>
+    <h2>🎮 おすすめゲーム</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>グレートブリテン FC版</h3>
+        <p class="desc">アメリカ独立派 vs イギリス支配派の非対称対戦カードゲーム。CPU対戦も2人対戦もブラウザだけで。</p>
+        <div class="buttons"><a class="btn" href="games/pilgrim_fathers.html">▶ Play</a></div>
+      </div>
+      <div class="card">
         <h3>スペース猫だんなの危険な7日間</h3>
-        <div class="desc">レス2年のスペース猫だんなが職場のウサギと浮気するブラウザADV。怒りゲージと妻の警戒度を管理しながら5つのエンディングを目指す。JSONで自作シナリオも追加できる（スマホ向け）</div>
-        <div class="buttons">
-          <a href="games/space_cat_adv.html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('space_cat_adv.html')">📋 Code</button>
-        </div>
+        <p class="desc">レス2年のスペース猫だんなが職場のウサギと浮気するブラウザADV。5つのエンディングを目指せ。</p>
+        <div class="buttons"><a class="btn" href="games/space_cat_adv.html">▶ Play</a></div>
       </div>
-      <div class="card" data-text="スペース犬の宇宙運送業 〜犬運送ダッシュ！〜 スペース犬が荷物を届ける60秒の配達アクション。落ちてくる荷物を受け取って惑星ゲートへ届け、隕石をよけよう。ゴールデンボーンで狼モード発動（スマホ向け）">
+      <div class="card">
         <h3>スペース犬の宇宙運送業 〜犬運送ダッシュ！〜</h3>
-        <div class="desc">スペース犬が荷物を届ける60秒の配達アクション。落ちてくる荷物を受け取って惑星ゲートへ届け、隕石をよけよう。ゴールデンボーンで狼モード発動（スマホ向け）</div>
-        <div class="buttons">
-          <a href="games/space_dog_delivery.html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('space_dog_delivery.html')">📋 Code</button>
-        </div>
+        <p class="desc">60秒の配達アクション。荷物を受け取って惑星ゲートへ届け、ゴールデンボーンで狼モード発動。</p>
+        <div class="buttons"><a class="btn" href="games/space_dog_delivery.html">▶ Play</a></div>
       </div>
-      <div class="card" data-text="スペース猫のクソゲー攻略2 スペース猫のクソゲー攻略の第2弾。3つの試練をすべてクリアすると、ご褒美ゲームが解放される試練ポータル（スマホ向け）">
+      <div class="card">
         <h3>スペース猫のクソゲー攻略2</h3>
-        <div class="desc">スペース猫のクソゲー攻略の第2弾。3つの試練をすべてクリアすると、ご褒美ゲームが解放される試練ポータル（スマホ向け）</div>
-        <div class="buttons">
-          <a href="games/space_cat_kusoge2.html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('space_cat_kusoge2.html')">📋 Code</button>
-        </div>
+        <p class="desc">3つの試練をすべてクリアすると、ご褒美ゲームが解放される試練ポータル第2弾。</p>
+        <div class="buttons"><a class="btn" href="games/space_cat_kusoge2.html">▶ Play</a></div>
       </div>
-      <div class="card" data-text="雪山山荘脱出劇 サウンドノベル×脱出ホラーの短編。雪に閉ざされた山荘を舞台に、探索と選択で真相に迫り脱出を目指す（スマホ向け）">
-        <h3>雪山山荘脱出劇</h3>
-        <div class="desc">サウンドノベル×脱出ホラーの短編。雪に閉ざされた山荘を舞台に、探索と選択で真相に迫り脱出を目指す（スマホ向け）</div>
-        <div class="buttons">
-          <a href="games/snow_lodge_escape.html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('snow_lodge_escape.html')">📋 Code</button>
-        </div>
-      </div>
-      <div class="card" data-text="スペース猫のクソゲー攻略 スペース猫が案内するクソゲー3本の試練ポータル。全クリアでご褒美ゲーム『Cyber Maze: God Hand』が解放される（スマホ向け）">
-        <h3>スペース猫のクソゲー攻略</h3>
-        <div class="desc">スペース猫が案内するクソゲー3本の試練ポータル。全クリアでご褒美ゲーム『Cyber Maze: God Hand』が解放される（スマホ向け）</div>
-        <div class="buttons">
-          <a href="games/space_cat_kusoge.html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('space_cat_kusoge.html')">📋 Code</button>
-        </div>
-      </div>
-      <div class="card" data-text="ゴーストミッション — ドローン潜入ステルスアクション ドローンを操縦してビルの光る目標フロアへ潜入し、機密データを奪うステルスアクション。面が進むと乱気流が発生する（スマホ向け）">
-        <h3>ゴーストミッション — ドローン潜入ステルスアクション</h3>
-        <div class="desc">ドローンを操縦してビルの光る目標フロアへ潜入し、機密データを奪うステルスアクション。面が進むと乱気流が発生する（スマホ向け）</div>
-        <div class="buttons">
-          <a href="games/ghost_mission.html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('ghost_mission.html')">📋 Code</button>
-        </div>
-      </div>
-      <div class="card" data-text="CHRONO FANTASIA 〜終焉のクリスタル〜 スマホ向け本格JRPG。全11エリア・4人パーティ・裏ボス搭載の完全版。オートバトルとファストトラベル対応（スマホ向け）">
+      <div class="card">
         <h3>CHRONO FANTASIA 〜終焉のクリスタル〜</h3>
-        <div class="desc">スマホ向け本格JRPG。全11エリア・4人パーティ・裏ボス搭載の完全版。オートバトルとファストトラベル対応（スマホ向け）</div>
-        <div class="buttons">
-          <a href="games/chronofantasia.html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('chronofantasia.html')">📋 Code</button>
-        </div>
+        <p class="desc">スマホ向け本格JRPG。全11エリア・4人パーティ・裏ボス搭載の完全版。</p>
+        <div class="buttons"><a class="btn" href="games/chronofantasia.html">▶ Play</a></div>
       </div>
-      <div class="card" data-text="Chrono Shadow: Parallel Infiltrator パラレルワールドを舞台にした潜入アクションゲーム。時代を行き来しながらミッションを遂行する。">
-        <h3>Chrono Shadow: Parallel Infiltrator</h3>
-        <div class="desc">パラレルワールドを舞台にした潜入アクションゲーム。時代を行き来しながらミッションを遂行する。</div>
-        <div class="buttons">
-          <a href="games/gemini-code-1793265028632.html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('gemini-code-1793265028632.html')">📋 Code</button>
-        </div>
+      <div class="card">
+        <h3>プチロボ 全国大会編 〜HEX TACTICS〜</h3>
+        <p class="desc">ゆるかわ工作メカのヘックス戦術ゲーム。全国大会5チーム勝ち抜きでスペース猫だんなに挑む。</p>
+        <div class="buttons"><a class="btn" href="games/petit_robo_national_hex.html">▶ Play</a></div>
       </div>
-      <div class="card" data-text="レトロフューチャーアドベンチャー: Cassette Orbit 1989 | AI-GAME-PORTFOLIO 1989年のレトロフューチャー世界を旅するアドベンチャーゲーム。カセットが宇宙を巡る独特の世界観。">
-        <h3>レトロフューチャーアドベンチャー: Cassette Orbit 1989 | AI-GAME-PORTFOLIO</h3>
-        <div class="desc">1989年のレトロフューチャー世界を旅するアドベンチャーゲーム。カセットが宇宙を巡る独特の世界観。</div>
-        <div class="buttons">
-          <a href="games/cassette_orbit_1989.html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('cassette_orbit_1989.html')">📋 Code</button>
-        </div>
+    </div>
+  </section>
+
+  <section>
+    <a class="wide-link" href="sitemap.html">🗂 全作品リンク集<span>ゲーム・アプリ全作品はこちら。トップに載っていない作品も全部遊べます</span></a>
+  </section>
+
+  <section>
+    <h2>📱 アプリで全作品を持ち歩く</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>Android 全作品アプリ</h3>
+        <p class="desc">開くだけで最新作が見られます。一覧は自動更新。初回のみブラウザからのインストール許可が必要です。</p>
+        <div class="buttons"><a class="btn" href="app-download.html">⬇ ダウンロード（APK・約7MB）</a></div>
       </div>
-      <div class="card" data-text="STEEL HORIZON - 荒野の機械化戦線 Web Audio APIによるBGMおよび各アクションのSE（効果音）機能を統合したスタンドアロン型RPG。既存セーブデータ互換(steel_horizon_save_v1)を保持。">
-        <h3>STEEL HORIZON - 荒野の機械化戦線</h3>
-        <div class="desc">Web Audio APIによるBGMおよび各アクションのSE（効果音）機能を統合したスタンドアロン型RPG。既存セーブデータ互換(steel_horizon_save_v1)を保持。</div>
-        <div class="buttons">
-          <a href="games/gemini-code-1792751706314.html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('gemini-code-1792751706314.html')">📋 Code</button>
-        </div>
+      <div class="card">
+        <h3>Linux 全作品ランチャー</h3>
+        <p class="desc">リナックス研究会なのでLinuxひいき。ターミナルから一発インストールできます。</p>
+        <div class="buttons"><a class="btn" href="app-download.html">🐧 入手方法を見る</a></div>
       </div>
-      <div class="card" data-text="FRONT MISSION TACTIX: STEEL HOUNDS | AI-GAME-PORTFOLIO 硬派ロボ戦術ゲームを大改造した、ゆるかわメカ工作＆オートバトル。パイロットはスペース猫・ウサギ・犬から1人を選んで固定、残り2人を倒せばキャラ別エンディング。部位破壊、パーツショップ（レーザーちくわ砲ほか）、1〜4倍速オートバトル、セーブ機能つき。">
-        <h3>ぷちロボ☆オートバトラー！</h3>
-        <div class="desc">硬派ロボ戦術ゲームを大改造した、ゆるかわメカ工作＆オートバトル。パイロットはスペース猫・ウサギ・犬から1人を選んで固定、残り2人を倒せばキャラ別エンディング。部位破壊、パーツショップ（レーザーちくわ砲ほか）、1〜4倍速オートバトル、セーブ機能つき。</div>
-        <div class="buttons">
-          <a href="games/front_mission_tactix.html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('front_mission_tactix.html')">📋 Code</button>
-        </div>
-      </div>
-      <div class="card" data-text="絶対絶望獣：神殺しの系譜 HP5億の絶望的な強さを誇る獣に挑む本格RPG。神殺しの一族の系譜を描くダークファンタジー。">
-        <h3>絶対絶望獣：神殺しの系譜</h3>
-        <div class="desc">HP5億の絶望的な強さを誇る獣に挑む本格RPG。神殺しの一族の系譜を描くダークファンタジー。</div>
-        <div class="buttons">
-          <a href="games/gemini-code-1792653718036.html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('gemini-code-1792653718036.html')">📋 Code</button>
-        </div>
-      </div>
-      <div class="card" data-text="紋章ダイスタクティクス：ルーン・ロール・サバイバー 毎ターン振られるダイスをルーンカードに配置し、条件を満たして効果（攻撃、防御、回復）を発動して敵を倒すローグライク・デッキ構築型サバイバルゲーム。">
-        <h3>紋章ダイスタクティクス：ルーン・ロール・サバイバー</h3>
-        <div class="desc">毎ターン振られるダイスをルーンカードに配置し、条件を満たして効果（攻撃、防御、回復）を発動して敵を倒すローグライク・デッキ構築型サバイバルゲーム。</div>
-        <div class="buttons">
-          <a href="games/code_artifact%20(10).html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('code_artifact (10).html')">📋 Code</button>
-        </div>
-      </div>
-      <div class="card" data-text="電脳妖怪ネットダイバー サイバーパンク×妖怪の世界観。カードをめくり素材を集めるチキンレース（Push-Your-Luck）。同じ妖怪を2回引くと全ロス（クラッシュ）。ジャックアウトで素材を持ち帰り、ガチャ（コンパイル）で妖怪を仲間にすると、レア度に応じたパッシブスキルが解放され探索が有利になる。">
-        <h3>電脳妖怪ネットダイバー</h3>
-        <div class="desc">サイバーパンク×妖怪の世界観。カードをめくり素材を集めるチキンレース（Push-Your-Luck）。同じ妖怪を2回引くと全ロス（クラッシュ）。ジャックアウトで素材を持ち帰り、ガチャ（コンパイル）で妖怪を仲間にすると、レア度に応じたパッシブスキルが解放され探索が有利になる。</div>
-        <div class="buttons">
-          <a href="games/code_artifact%20(11).html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('code_artifact (11).html')">📋 Code</button>
-        </div>
-      </div>
-      <div class="card" data-text="FM SYNTHESIS STRIKER - 3D NEON OVERDRIVE Konami風の重厚かつ叙情的なFM音源BGMを搭載した横スクロールシューティング。サンドボックス環境でのWebGL制約をクリアしつつ、ワイヤーフレームとポリゴン合成による立体的なサイバー表現を実現。">
-        <h3>FM SYNTHESIS STRIKER - 3D NEON OVERDRIVE</h3>
-        <div class="desc">Konami風の重厚かつ叙情的なFM音源BGMを搭載した横スクロールシューティング。サンドボックス環境でのWebGL制約をクリアしつつ、ワイヤーフレームとポリゴン合成による立体的なサイバー表現を実現。</div>
-        <div class="buttons">
-          <a href="games/gemini-code-1792445201821.html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('gemini-code-1792445201821.html')">📋 Code</button>
-        </div>
-      </div>
-      <div class="card" data-text="FM SYNC: CYBER GROOVE FM音源のリズムに乗って遊ぶ、サイバーチックな音楽ゲーム。">
-        <h3>FM SYNC: CYBER GROOVE</h3>
-        <div class="desc">FM音源のリズムに乗って遊ぶ、サイバーチックな音楽ゲーム。</div>
-        <div class="buttons">
-          <a href="games/fm_sync_cyber_groove%20(2).html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('fm_sync_cyber_groove (2).html')">📋 Code</button>
-        </div>
-      </div>
-      <div class="card" data-text="FM SYNTHESIS STRIKER - 鋼鉄の残響 (Enhanced Melody &amp; Smooth Edition) Konami風の重厚かつ叙情的なFM音源BGM（陰陽表現・128ステップ複合旋律）を搭載した横スクロールシューティング。描画最適化（shadowBlur削減、アルファ合成最適化、オブジェクト管理軽量化）により滑らかな60FPS動作を実現。">
-        <h3>FM SYNTHESIS STRIKER - 鋼鉄の残響 (Enhanced Melody &amp; Smooth Edition)</h3>
-        <div class="desc">Konami風の重厚かつ叙情的なFM音源BGM（陰陽表現・128ステップ複合旋律）を搭載した横スクロールシューティング。描画最適化（shadowBlur削減、アルファ合成最適化、オブジェクト管理軽量化）により滑らかな60FPS動作を実現。</div>
-        <div class="buttons">
-          <a href="games/fm_synthesis_striker%20(1).html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('fm_synthesis_striker (1).html')">📋 Code</button>
-        </div>
-      </div>
-      <div class="card" data-text="FM SYNTHESIS STRIKER - 鋼鉄の残響 Konami風の重厚なFM音源サラウンドBGMとSEにこだわった横スクロールシューティング。自機を操作し敵を撃破してスコアを稼ぐ。ボスを倒すとループ進行。">
-        <h3>FM SYNTHESIS STRIKER - 鋼鉄の残響</h3>
-        <div class="desc">Konami風の重厚なFM音源サラウンドBGMとSEにこだわった横スクロールシューティング。自機を操作し敵を撃破してスコアを稼ぐ。ボスを倒すとループ進行。</div>
-        <div class="buttons">
-          <a href="games/fm_synthesis_striker.html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('fm_synthesis_striker.html')">📋 Code</button>
-        </div>
-      </div>
-      <div class="card" data-text="紋章カードの自動化工場：ルーン・コンベア・オートメーション | AI-GAME-PORTFOLIO 画面上にコンベア・分岐器・錬金窯・フィルターを自由に配置し、搬送・合成・出荷を自動化するファクトリーパズル。マスターデータのレシピに従って高級ルーンをクラフトし、出荷して納品クエストをクリアしてゴールドを稼ぐ。ゴールドで領地/マイホームを強化して工場をパワーアップ。">
-        <h3>紋章カードの自動化工場：ルーン・コンベア・オートメーション | AI-GAME-PORTFOLIO</h3>
-        <div class="desc">画面上にコンベア・分岐器・錬金窯・フィルターを自由に配置し、搬送・合成・出荷を自動化するファクトリーパズル。マスターデータのレシピに従って高級ルーンをクラフトし、出荷して納品クエストをクリアしてゴールドを稼ぐ。ゴールドで領地/マイホームを強化して工場をパワーアップ。</div>
-        <div class="buttons">
-          <a href="games/code_artifact%20(9).html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('code_artifact (9).html')">📋 Code</button>
-        </div>
-      </div>
-      <div class="card" data-text="Neon Prism: Draw &amp; Defend | AI-GAME-PORTFOLIO 線を描いて拠点を守るネオン風ディフェンスゲーム。描いたラインがそのまま盾になる。">
-        <h3>Neon Prism: Draw &amp; Defend | AI-GAME-PORTFOLIO</h3>
-        <div class="desc">線を描いて拠点を守るネオン風ディフェンスゲーム。描いたラインがそのまま盾になる。</div>
-        <div class="buttons">
-          <a href="games/neon_prism_draw_defend%20(1).html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('neon_prism_draw_defend (1).html')">📋 Code</button>
-        </div>
-      </div>
-      <div class="card" data-text="紋章カードの怠惰なる生活 - Rune Craft Puzzle (拡張版) 紋章カードを組み合わせてクラフトを楽しむ、のんびり放置系パズルゲームの拡張版。">
-        <h3>紋章カードの怠惰なる生活 - Rune Craft Puzzle (拡張版)</h3>
-        <div class="desc">紋章カードを組み合わせてクラフトを楽しむ、のんびり放置系パズルゲームの拡張版。</div>
-        <div class="buttons">
-          <a href="games/gemini-code-1792274904676.html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('gemini-code-1792274904676.html')">📋 Code</button>
-        </div>
-      </div>
-      <div class="card" data-text="紋章カードの怠惰なる生活 - Rune Craft Puzzle 紋章カードのクラフトでのんびり過ごす、放置系パズルゲーム。">
-        <h3>紋章カードの怠惰なる生活 - Rune Craft Puzzle</h3>
-        <div class="desc">紋章カードのクラフトでのんびり過ごす、放置系パズルゲーム。</div>
-        <div class="buttons">
-          <a href="games/rune_craft_puzzle%20(1).html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('rune_craft_puzzle (1).html')">📋 Code</button>
-        </div>
-      </div>
-      <div class="card" data-text="紋章ルーン・コレクター 紋章ルーンを集めてコレクションの完成を目指す収集ゲーム。">
-        <h3>紋章ルーン・コレクター</h3>
-        <div class="desc">紋章ルーンを集めてコレクションの完成を目指す収集ゲーム。</div>
-        <div class="buttons">
-          <a href="games/gemini-code-1792359576046.html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('gemini-code-1792359576046.html')">📋 Code</button>
-        </div>
-      </div>
-      <div class="card" data-text="紋章カードの領地経営：ルーン・オートバトラー | AI-GAME-PORTFOLIO RUNE_GAME_DATAのカード・素材・召喚ルーンを活用し、領地施設を建設・強化しながら、カードでチームを編成してウェーブごとに迫り来る魔物を自動戦闘（オートバトル）で退治する戦略シミュレーション＆オートバトラーゲーム。勝利報酬でルーンカードを購入・合成・進化させ、領地を発展させつつ高難易度ウェーブを目指す。">
-        <h3>紋章カードの領地経営：ルーン・オートバトラー | AI-GAME-PORTFOLIO</h3>
-        <div class="desc">RUNE_GAME_DATAのカード・素材・召喚ルーンを活用し、領地施設を建設・強化しながら、カードでチームを編成してウェーブごとに迫り来る魔物を自動戦闘（オートバトル）で退治する戦略シミュレーション＆オートバトラーゲーム。勝利報酬でルーンカードを購入・合成・進化させ、領地を発展させつつ高難易度ウェーブを目指す。</div>
-        <div class="buttons">
-          <a href="games/code_artifact%20(7).html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('code_artifact (7).html')">📋 Code</button>
-        </div>
-      </div>
-      <div class="card" data-text="紋章カードと漆黒の狙撃手 - Mouse Aim Rune Action | AI-GAME-PORTFOLIO プレイヤーはマウスカーソルで「精度と照準（マウスエイム）」をコントロールし、画面を飛び交うルーン（紋章カード）や襲来する魔物を狙い撃つハイスピード・マウスエイムアクションゲーム。RUNE_GAME_DATAのカード・ルーン素材を活用し、狙撃・コンボ・合成・装備強化を行いつつ階層（ステージ）を攻略していく。">
-        <h3>紋章カードと漆黒の狙撃手 - Mouse Aim Rune Action | AI-GAME-PORTFOLIO</h3>
-        <div class="desc">プレイヤーはマウスカーソルで「精度と照準（マウスエイム）」をコントロールし、画面を飛び交うルーン（紋章カード）や襲来する魔物を狙い撃つハイスピード・マウスエイムアクションゲーム。RUNE_GAME_DATAのカード・ルーン素材を活用し、狙撃・コンボ・合成・装備強化を行いつつ階層（ステージ）を攻略していく。</div>
-        <div class="buttons">
-          <a href="games/gemini-code-1792292913438.html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('gemini-code-1792292913438.html')">📋 Code</button>
-        </div>
-      </div>
-      <div class="card" data-text="紋章カードの錬金市場：ルーン・トレード | AI-GAME-PORTFOLIO 紋章カードとルーンを売買して資産を増やす、錬金マーケット経営ゲーム。">
-        <h3>紋章カードの錬金市場：ルーン・トレード | AI-GAME-PORTFOLIO</h3>
-        <div class="desc">紋章カードとルーンを売買して資産を増やす、錬金マーケット経営ゲーム。</div>
-        <div class="buttons">
-          <a href="games/gemini-code-1792280377735.html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('gemini-code-1792280377735.html')">📋 Code</button>
-        </div>
-      </div>
-      <div class="card" data-text="紋章カードの怠惰なる生活 - Rune Craft Puzzle (マイホーム拡張版) マイホーム要素が追加された、紋章カードクラフト放置ゲームの拡張版。">
-        <h3>紋章カードの怠惰なる生活 - Rune Craft Puzzle (マイホーム拡張版)</h3>
-        <div class="desc">マイホーム要素が追加された、紋章カードクラフト放置ゲームの拡張版。</div>
-        <div class="buttons">
-          <a href="games/gemini-code-1792275752537.html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('gemini-code-1792275752537.html')">📋 Code</button>
-        </div>
-      </div>
-      <div class="card" data-text="NEON BLADE - Cyber Action ネオンに光る剣で敵を斬る、サイバーアクションゲーム。">
-        <h3>NEON BLADE - Cyber Action</h3>
-        <div class="desc">ネオンに光る剣で敵を斬る、サイバーアクションゲーム。</div>
-        <div class="buttons">
-          <a href="games/gemini-code-1791973327125.html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('gemini-code-1791973327125.html')">📋 Code</button>
-        </div>
-      </div>
-      <div class="card" data-text="CHROMA DECA - AI-GAME-PORTFOLIO 色とりどりのカードを駆使して戦う、カードバトルゲーム。">
-        <h3>CHROMA DECA - AI-GAME-PORTFOLIO</h3>
-        <div class="desc">色とりどりのカードを駆使して戦う、カードバトルゲーム。</div>
-        <div class="buttons">
-          <a href="games/chroma_deca.html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('chroma_deca.html')">📋 Code</button>
-        </div>
-      </div>
-      <div class="card" data-text="Idle Drakkhen RPG 放置で育つドラゴンRPG。自動で進む冒険と育成を楽しむ放置系ゲーム。">
-        <h3>Idle Drakkhen RPG</h3>
-        <div class="desc">放置で育つドラゴンRPG。自動で進む冒険と育成を楽しむ放置系ゲーム。</div>
-        <div class="buttons">
-          <a href="games/idle_drakkhen.html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('idle_drakkhen.html')">📋 Code</button>
-        </div>
-      </div>
-      <div class="card" data-text="エピック・アドベンチャー 壮大な冒険の旅に出る、本格アドベンチャーRPG。">
-        <h3>エピック・アドベンチャー</h3>
-        <div class="desc">壮大な冒険の旅に出る、本格アドベンチャーRPG。</div>
-        <div class="buttons">
-          <a href="games/gemini-code-1791971187588.html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('gemini-code-1791971187588.html')">📋 Code</button>
-        </div>
-      </div>
-      <div class="card" data-text="Neon Swarm Survivor | AI-GAME-PORTFOLIO 押し寄せるネオンの群れを生き延びる、サバイバーアクション。">
-        <h3>Neon Swarm Survivor | AI-GAME-PORTFOLIO</h3>
-        <div class="desc">押し寄せるネオンの群れを生き延びる、サバイバーアクション。</div>
-        <div class="buttons">
-          <a href="games/neon_swarm_survivor.html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('neon_swarm_survivor.html')">📋 Code</button>
-        </div>
-      </div>
-      <div class="card" data-text="CROSSROAD CHAOS | AI-GAME-PORTFOLIO 交差点で巻き起こるカオスを切り抜けるアクションゲーム。">
-        <h3>CROSSROAD CHAOS | AI-GAME-PORTFOLIO</h3>
-        <div class="desc">交差点で巻き起こるカオスを切り抜けるアクションゲーム。</div>
-        <div class="buttons">
-          <a href="games/crossroad_chaos.html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('crossroad_chaos.html')">📋 Code</button>
-        </div>
-      </div>
-      <div class="card" data-text="Neon Chain: Cascade | AI-GAME-PORTFOLIO ネオンの連鎖（カスケード）をつなげて消すパズルゲーム。">
-        <h3>Neon Chain: Cascade | AI-GAME-PORTFOLIO</h3>
-        <div class="desc">ネオンの連鎖（カスケード）をつなげて消すパズルゲーム。</div>
-        <div class="buttons">
-          <a href="games/gemini-code-1791574937101.html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('gemini-code-1791574937101.html')">📋 Code</button>
-        </div>
-      </div>
-      <div class="card" data-text="Echoes of Frequency | AI-GAME-PORTFOLIO 周波数の反響をテーマにした、音と光のパズルアドベンチャー。">
-        <h3>Echoes of Frequency | AI-GAME-PORTFOLIO</h3>
-        <div class="desc">周波数の反響をテーマにした、音と光のパズルアドベンチャー。</div>
-        <div class="buttons">
-          <a href="games/echoes_of_frequency.html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('echoes_of_frequency.html')">📋 Code</button>
-        </div>
-      </div>
-      <div class="card" data-text="AI-GAME-PORTFOLIO - Short Video Reels 作品紹介のショート動画リールをまとめた映像ギャラリー。">
-        <h3>AI-GAME-PORTFOLIO - Short Video Reels</h3>
-        <div class="desc">作品紹介のショート動画リールをまとめた映像ギャラリー。</div>
-        <div class="buttons">
-          <a href="games/ai_game_portfolio.html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('ai_game_portfolio.html')">📋 Code</button>
-        </div>
-      </div>
-      <div class="card" data-text="AI-GAME-PORTFOLIO - Immersive Scene Experience 没入感のあるシーン遷移を体験できる、インタラクティブ展示。">
-        <h3>AI-GAME-PORTFOLIO - Immersive Scene Experience</h3>
-        <div class="desc">没入感のあるシーン遷移を体験できる、インタラクティブ展示。</div>
-        <div class="buttons">
-          <a href="games/gorgeous_scene_transition_portfolio.html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('gorgeous_scene_transition_portfolio.html')">📋 Code</button>
-        </div>
-      </div>
-      <div class="card" data-text="天空の呪い - Fallout-style Narrative RPG Fallout風の世界観で物語が分岐する、ナラティブRPG。">
-        <h3>天空の呪い - Fallout-style Narrative RPG</h3>
-        <div class="desc">Fallout風の世界観で物語が分岐する、ナラティブRPG。</div>
-        <div class="buttons">
-          <a href="games/gemini-code-1791547276422.html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('gemini-code-1791547276422.html')">📋 Code</button>
-        </div>
-      </div>
-      <div class="card" data-text="レトロ町並みアドベンチャー - Humanized Edition レトロな町並みを歩くアドベンチャーの、人間味あふれる改訂版。">
-        <h3>レトロ町並みアドベンチャー - Humanized Edition</h3>
-        <div class="desc">レトロな町並みを歩くアドベンチャーの、人間味あふれる改訂版。</div>
-        <div class="buttons">
-          <a href="games/code_artifact%20(2).html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('code_artifact (2).html')">📋 Code</button>
-        </div>
-      </div>
-      <div class="card" data-text="Conquistador: Smoke &amp; Rank (1519 Mexico Expedition) 1519年のメキシコ遠征を描く歴史シミュレーション。煙と階級の中で生き抜く。">
-        <h3>Conquistador: Smoke &amp; Rank (1519 Mexico Expedition)</h3>
-        <div class="desc">1519年のメキシコ遠征を描く歴史シミュレーション。煙と階級の中で生き抜く。</div>
-        <div class="buttons">
-          <a href="games/conquistador_smoke_rank%20(1).html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('conquistador_smoke_rank (1).html')">📋 Code</button>
-        </div>
-      </div>
-      <div class="card" data-text="壁ドン即死回避：空気抵抗のみ 壁ドンの衝撃を空気抵抗だけで回避する、物理ネタアクション。">
-        <h3>壁ドン即死回避：空気抵抗のみ</h3>
-        <div class="desc">壁ドンの衝撃を空気抵抗だけで回避する、物理ネタアクション。</div>
-        <div class="buttons">
-          <a href="games/survival_wall_throw.html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('survival_wall_throw.html')">📋 Code</button>
-        </div>
-      </div>
-      <div class="card" data-text="Wizardry-style RPG: Labyrinth of Legends (Enhanced) Wizardry風の3Dダンジョン探索RPGの強化版。パーティを組んで伝説の迷宮に挑む。">
-        <h3>Wizardry-style RPG: Labyrinth of Legends (Enhanced)</h3>
-        <div class="desc">Wizardry風の3Dダンジョン探索RPGの強化版。パーティを組んで伝説の迷宮に挑む。</div>
-        <div class="buttons">
-          <a href="games/wizardry_style_rpg_labyrinth_of_legends%20(1).html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('wizardry_style_rpg_labyrinth_of_legends (1).html')">📋 Code</button>
-        </div>
-      </div>
-      <div class="card" data-text="Wizardry-style RPG: Labyrinth of Legends Wizardry風のダンジョン探索RPG。パーティ編成と迷宮攻略が楽しめる。">
-        <h3>Wizardry-style RPG: Labyrinth of Legends</h3>
-        <div class="desc">Wizardry風のダンジョン探索RPG。パーティ編成と迷宮攻略が楽しめる。</div>
-        <div class="buttons">
-          <a href="games/wizardry_rpg.html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('wizardry_rpg.html')">📋 Code</button>
-        </div>
-      </div>
-      <div class="card" data-text="Pseudo-3D Raycasting FPS レイキャスティングによる疑似3Dで描く、レトロFPS。">
-        <h3>Pseudo-3D Raycasting FPS</h3>
-        <div class="desc">レイキャスティングによる疑似3Dで描く、レトロFPS。</div>
-        <div class="buttons">
-          <a href="games/fps_game.html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('fps_game.html')">📋 Code</button>
-        </div>
-      </div>
-      <div class="card" data-text="レトロ町並みアドベンチャー レトロな町並みを探索する、ノスタルジックなアドベンチャー。">
-        <h3>レトロ町並みアドベンチャー</h3>
-        <div class="desc">レトロな町並みを探索する、ノスタルジックなアドベンチャー。</div>
-        <div class="buttons">
-          <a href="games/pc88%20(1).html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('pc88 (1).html')">📋 Code</button>
-        </div>
-      </div>
-      <div class="card" data-text="蒸気機関：プレッシャー・ライン 蒸気機関の圧力を管理しながらラインを動かす、スチームパンク・シミュレーション。">
-        <h3>蒸気機関：プレッシャー・ライン</h3>
-        <div class="desc">蒸気機関の圧力を管理しながらラインを動かす、スチームパンク・シミュレーション。</div>
-        <div class="buttons">
-          <a href="games/code_artifact%20(1).html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('code_artifact (1).html')">📋 Code</button>
-        </div>
-      </div>
-      <div class="card" data-text="Retro Kyoto Run レトロな京都の街を駆け抜ける、ランアクション。">
-        <h3>Retro Kyoto Run</h3>
-        <div class="desc">レトロな京都の街を駆け抜ける、ランアクション。</div>
-        <div class="buttons">
-          <a href="games/retro_kyoto_run.html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('retro_kyoto_run.html')">📋 Code</button>
-        </div>
-      </div>
-      <div class="card" data-text="ミニマム文字RPG：ストーリー討伐 文字だけで進む最小構成のRPG。ストーリーを読み進めて敵を討伐する。">
-        <h3>ミニマム文字RPG：ストーリー討伐</h3>
-        <div class="desc">文字だけで進む最小構成のRPG。ストーリーを読み進めて敵を討伐する。</div>
-        <div class="buttons">
-          <a href="games/minimal_rpg.html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('minimal_rpg.html')">📋 Code</button>
-        </div>
-      </div>
-      <div class="card" data-text="Cyber Maze: God Hand サイバー迷宮を神の手で攻略するアクションパズル。クソゲー攻略のご褒美ゲームとしても登場。">
-        <h3>Cyber Maze: God Hand</h3>
-        <div class="desc">サイバー迷宮を神の手で攻略するアクションパズル。クソゲー攻略のご褒美ゲームとしても登場。</div>
-        <div class="buttons">
-          <a href="games/kabe.html" class="btn" target="_blank">▶ Play</a>
-          <button class="btn copy" onclick="copyCode('kabe.html')">📋 Code</button>
-        </div>
-      </div>
-  </div>
-  <div id="toast">コピーしました！</div>
-  <script>
-    document.getElementById('count').textContent = "全 49 作品";
-    function search() {
-      const q = document.getElementById('search').value.toLowerCase();
-      document.querySelectorAll('.card').forEach(c => {
-        c.style.display = c.dataset.text.toLowerCase().includes(q) ? '' : 'none';
-      });
-    }
-    async function copyCode(file) {
-      try {
-        const res = await fetch('games/' + file);
-        if (!res.ok) throw new Error('Network error');
-        const text = await res.text();
-        await navigator.clipboard.writeText(text);
-        const t = document.getElementById('toast');
-        t.textContent = '📋 ' + file + ' のコードをコピーしました！';
-        t.className = 'show';
-        setTimeout(() => { t.className = ''; }, 2800);
-      } catch (err) {
-        console.error(err);
-        alert('コードの読み込みに失敗しました。ローカル環境の場合はサーバー経由で開く必要があります。');
-      }
-    }
-  </script>
+    </div>
+  </section>
+
+  <section>
+    <a class="wide-link" href="linux-kenkyukai.html">🐧 リナックス研究会<span>リ研工業の名前の由来になったLinuxの集まり。入会無料、国際メンバー歓迎</span></a>
+  </section>
+
+</main>
+<footer>
+  <p>
+    <a href="https://www.youtube.com/@NEO-qj9yf">YouTube</a>
+    <a href="https://www.instagram.com/asukumako1027/">Instagram</a>
+    <a href="https://x.com/asumutu">X</a>
+    <a href="https://note.com/asumimutusaku">note</a>
+    <a href="https://dr-hirosi.itch.io/">itch.io</a>
+    <a href="https://github.com/morinokum">GitHub</a>
+  </p>
+  <p>© リ研工業（リナックス研究会）</p>
+</footer>
+<!-- riken-access-counter -->
+<script>(function(){try{var d=new Date();var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));var day=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-day+3);var f=new Date(Date.UTC(t.getUTCFullYear(),0,4));var w=1+Math.round(((t-f)/864e5-3+((f.getUTCDay()+6)%7))/7);var k=location.pathname.replace(/^\\/my-website\\//,'').replace(/[^a-zA-Z0-9_-]+/g,'_')+'__'+t.getUTCFullYear()+'W'+('0'+w).slice(-2);fetch('https://abacus.jasoncameron.dev/hit/riken-my-website/'+k,{mode:'no-cors',keepalive:true});}catch(e){}})();</script>
 </body>
 </html>

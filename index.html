@@ -155,7 +155,7 @@
 
   <section>
     <h2>🆕 新着</h2>
-    <div class="grid">
+    <div class="grid" id="new-grid">
       <div class="card">
         <h3>Sketch2AI v2</h3>
         <p class="desc">下絵・プロンプト＆制作プロセスSNSカードスタジオ（2026-12-12更新）</p>
@@ -263,5 +263,34 @@
 </footer>
 <!-- riken-access-counter -->
 <script>(function(){try{var d=new Date();var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));var day=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-day+3);var f=new Date(Date.UTC(t.getUTCFullYear(),0,4));var w=1+Math.round(((t-f)/864e5-3+((f.getUTCDay()+6)%7))/7);var k=location.pathname.replace(/^\\/my-website\\//,'').replace(/[^a-zA-Z0-9_-]+/g,'_')+'__'+t.getUTCFullYear()+'W'+('0'+w).slice(-2);fetch('https://abacus.jasoncameron.dev/hit/riken-my-website/'+k,{mode:'no-cors',keepalive:true});}catch(e){}})();</script>
+<script>
+(function(){
+  var grid=document.getElementById('new-grid');
+  if(!grid||!window.fetch)return;
+  fetch('catalog.json',{cache:'no-store'}).then(function(r){
+    if(!r.ok)throw new Error('catalog');
+    return r.json();
+  }).then(function(items){
+    if(!Array.isArray(items)||!items.length)return;
+    var latest=items.slice().sort(function(a,b){
+      return String(b.added||'').localeCompare(String(a.added||''));
+    }).slice(0,6);
+    var frag=document.createDocumentFragment();
+    latest.forEach(function(item){
+      var card=document.createElement('div');card.className='card';
+      var h=document.createElement('h3');h.textContent=item.title||'';
+      var desc=document.createElement('p');desc.className='desc';
+      desc.textContent=(item.category||'')+(item.added?'（'+item.added+'）':'');
+      var buttons=document.createElement('div');buttons.className='buttons';
+      var a=document.createElement('a');a.className='btn';
+      a.href=String(item.url||'').replace('https://morinokum.github.io/my-website/','');
+      a.textContent=String(item.id||'').indexOf('game:')===0?'▶ Play':'▶ Open';
+      buttons.appendChild(a);card.appendChild(h);card.appendChild(desc);card.appendChild(buttons);
+      frag.appendChild(card);
+    });
+    grid.textContent='';grid.appendChild(frag);
+  }).catch(function(){/* 読み込めない時は静的カードをそのまま表示 */});
+})();
+</script>
 </body>
 </html>

@@ -267,7 +267,7 @@
   },
   {
     "id": "app:sketch2ai",
-    "title": "Sketch2AI — 下絵＆プロンプト作成スタジオ",
+    "title": "Sketch2AI v2 — 下絵・プロンプト＆制作プロセスSNSカードスタジオ",
     "category": "アプリ（スマホ向け）",
     "url": "https://morinokum.github.io/my-website/apps/sketch2ai.html",
     "added": "2026-12-12"
@@ -365,14 +365,14 @@
   },
   {
     "id": "game:space_usagi_bowling_fc",
-    "title": "スペースウサギ ボウリング",
+    "title": "スペースウサギ ボウリング FC版",
     "category": "ゲーム（スマホ向け）",
     "url": "https://morinokum.github.io/my-website/games/space_usagi_bowling_fc.html",
     "added": "2026-12-11"
   },
   {
     "id": "app:scrapbook_comic_maker",
-    "title": "スクラップブック・コミックメーカー",
+    "title": "スクラップブック・コミックメーカー［平常版］",
     "category": "アプリ（スマホ向け）",
     "url": "https://morinokum.github.io/my-website/apps/scrapbook_comic_maker.html",
     "added": "2026-12-12"

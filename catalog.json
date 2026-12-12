@@ -383,5 +383,12 @@
     "category": "アプリ（スマホ向け）",
     "url": "https://morinokum.github.io/my-website/apps/scrapbook_comic_maker_v2.html",
     "added": "2026-12-12"
+  },
+  {
+    "id": "app:indie_dev_radar",
+    "title": "新人開発者発掘レーダー | Indie Dev Radar",
+    "category": "アプリ（スマホ向け）",
+    "url": "https://morinokum.github.io/my-website/apps/indie_dev_radar.html",
+    "added": "2026-12-12"
   }
 ]

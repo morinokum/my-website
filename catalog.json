@@ -390,5 +390,12 @@
     "category": "アプリ（スマホ向け）",
     "url": "https://morinokum.github.io/my-website/apps/indie_dev_radar.html",
     "added": "2026-12-12"
+  },
+  {
+    "id": "game:day01_1000sub_catch",
+    "title": "DAY 1 登録者1000人キャッチ",
+    "category": "ゲーム（スマホ向け）",
+    "url": "https://morinokum.github.io/my-website/games/day01_1000sub_catch.html",
+    "added": "2026-12-15"
   }
 ]

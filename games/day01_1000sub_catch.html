@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>DAY 1 登録者1000人キャッチ | リ研工業</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #000000;
+    --win: #0018b8;
+    --border: #ffffff;
+    --hi: #f8d800;
+    --red: #ff3b30;
+    --cyan: #38bdf8;
+    --green: #22c55e;
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: #fff;
+    font-family: 'DotGothic16', monospace;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  #app {
+    width: 100%;
+    max-width: 480px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .fc-win {
+    background: var(--win);
+    border: 4px double var(--border);
+    padding: 8px 10px;
+  }
+  .hud-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    line-height: 1.3;
+  }
+  .hud-val { color: var(--hi); }
+  .hud-btn {
+    background: #000;
+    color: #fff;
+    border: 2px solid #fff;
+    font-family: inherit;
+    font-size: 12px;
+    padding: 2px 6px;
+    cursor: pointer;
+  }
+  .hud-btn:active { background: var(--hi); color: #000; }
+  .meter-wrap {
+    margin-top: 6px;
+    background: #000;
+    border: 2px solid #fff;
+    height: 14px;
+    position: relative;
+  }
+  .meter-fill {
+    height: 100%;
+    background: var(--hi);
+    width: 1.4%;
+    transition: width 0.1s linear;
+  }
+  .meter-txt {
+    position: absolute;
+    inset: 0;
+    font-size: 11px;
+    line-height: 10px;
+    text-align: center;
+    color: #fff;
+    text-shadow: 1px 1px 0 #000, -1px -1px 0 #000;
+  }
+  .stage-wrap {
+    position: relative;
+    background: #000;
+    border: 4px double var(--border);
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+  }
+  .stage-wrap.fever {
+    border-color: var(--hi);
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    touch-action: none;
+  }
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.86);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 14px;
+    text-align: center;
+    gap: 10px;
+  }
+  .overlay.hidden { display: none; }
+  .title-tag {
+    color: var(--hi);
+    font-size: 13px;
+    letter-spacing: 1px;
+  }
+  .title-main {
+    font-size: 24px;
+    line-height: 1.3;
+    color: #fff;
+    text-shadow: 2px 2px 0 var(--win);
+    margin: 0;
+  }
+  .duo-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+  }
+  .portrait {
+    width: 56px;
+    height: 56px;
+    image-rendering: pixelated;
+    border: 2px solid #fff;
+    background: #000;
+  }
+  .cmd-box {
+    width: 100%;
+    max-width: 300px;
+    text-align: left;
+  }
+  .cmd-item {
+    display: block;
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: #fff;
+    font-family: inherit;
+    font-size: 16px;
+    text-align: left;
+    padding: 5px 6px;
+    cursor: pointer;
+  }
+  .cmd-item.active, .cmd-item:hover {
+    color: var(--hi);
+  }
+  .cmd-item::before {
+    content: "　";
+  }
+  .cmd-item.active::before, .cmd-item:hover::before {
+    content: "▶ ";
+  }
+  .small-note {
+    font-size: 12px;
+    color: #cbd5e1;
+    line-height: 1.5;
+  }
+  .talk-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 68px;
+  }
+  .talk-icon {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    image-rendering: pixelated;
+    border: 2px solid #fff;
+    background: #000;
+  }
+  .talk-body {
+    flex: 1;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .talk-name {
+    color: var(--hi);
+    font-size: 12px;
+    margin-bottom: 2px;
+  }
+  .pad-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.2fr;
+    gap: 8px;
+  }
+  .pad-btn {
+    background: var(--win);
+    color: #fff;
+    border: 4px double var(--border);
+    font-family: inherit;
+    font-size: 18px;
+    padding: 12px 6px;
+    cursor: pointer;
+    text-align: center;
+  }
+  .pad-btn:active, .pad-btn.pressed {
+    background: var(--hi);
+    color: #000;
+  }
+  .rank-big {
+    font-size: 28px;
+    color: var(--hi);
+    margin: 2px 0;
+  }
+  .score-list {
+    width: 100%;
+    max-width: 280px;
+    font-size: 12px;
+    text-align: left;
+    border-top: 2px dashed #fff;
+    padding-top: 6px;
+  }
+  .score-row {
+    display: flex;
+    justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- HUD -->
+  <div class="fc-win">
+    <div class="hud-bar">
+      <div>DAY <span class="hud-val">1</span> / 登録 <span id="subCount" class="hud-val">14</span>人</div>
+      <div>のこり <span id="timeLeft" class="hud-val">20.0</span>s</div>
+      <div><span id="comboDisp" class="hud-val">x1.0</span></div>
+      <button id="muteBtn" class="hud-btn" type="button">♪ON</button>
+    </div>
+    <div class="meter-wrap">
+      <div id="subBar" class="meter-fill"></div>
+      <div id="subBarTxt" class="meter-txt">14 / 1000人</div>
+    </div>
+  </div>
+
+  <!-- GAME STAGE -->
+  <div id="stageWrap" class="stage-wrap">
+    <canvas id="gameCanvas" width="320" height="400"></canvas>
+
+    <!-- TITLE OVERLAY -->
+    <div id="titleOverlay" class="overlay">
+      <div class="title-tag">リ研工業 1000人チャレンジ</div>
+      <h1 class="title-main">DAY 1<br>登録者1000人キャッチ</h1>
+      <div class="duo-row">
+        <img id="titleMirai" class="portrait" alt="ミライ">
+        <img id="titlePoko" class="portrait" alt="ポコ">
+      </div>
+      <div class="fc-win cmd-box">
+        <button id="pickCatBtn" class="cmd-item active" type="button">スペースネコで出撃</button>
+        <button id="pickRabbitBtn" class="cmd-item" type="button">スペースウサギで出撃</button>
+        <button id="startBtn" class="cmd-item" type="button">ゲームスタート（20秒）</button>
+      </div>
+      <div class="small-note">
+        ＋登録・★バズをキャッチ！<br>
+        敵は⚡ビームで撃破（画面ドラッグ / ←→ / SPACE）
+      </div>
+    </div>
+
+    <!-- RESULT OVERLAY -->
+    <div id="resultOverlay" class="overlay hidden">
+      <div class="title-tag">DAY 1 チャレンジ終了</div>
+      <div id="rankLabel" class="rank-big">RANK B</div>
+      <div id="resultSummary" class="small-note"></div>
+      <div id="highScoreList" class="score-list"></div>
+      <div class="fc-win cmd-box">
+        <button id="retryBtn" class="cmd-item active" type="button">もういちど挑戦</button>
+        <button id="backTitleBtn" class="cmd-item" type="button">タイトルへもどる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FC LIVE COMMENTARY BOX (タチエモン共有立ち絵) -->
+  <div class="fc-win talk-box">
+    <img id="talkIcon" class="talk-icon" alt="キャラ">
+    <div class="talk-body">
+      <div id="talkName" class="talk-name">ミライ</div>
+      <div id="talkText">登録者1000人まで毎日ゲーム作るよ！まずはDay1、20秒で登録ボタンを集めよう！</div>
+    </div>
+  </div>
+
+  <!-- FC PAD CONTROLS -->
+  <div class="pad-row">
+    <button id="leftBtn" class="pad-btn" type="button">◀ ひだり</button>
+    <button id="rightBtn" class="pad-btn" type="button">みぎ ▶</button>
+    <button id="fireBtn" class="pad-btn" type="button">⚡ ビーム</button>
+  </div>
+</div>
+
+<script>
+// === 編集用設定データ (gamepatch.sh / sed 対応) ===
+const GAME_CFG = {
+  day: 1,
+  startSubs: 14,
+  goalSubs: 1000,
+  durationSec: 20,
+  playerSpeed: 210,
+  bulletSpeed: 380,
+  fireCooldown: 0.16,
+  feverCombo: 5,
+  scoreKey: 'riken_day01_1000sub'
+};
+
+const PORTRAITS = {
+  mirai: "data:image/png;base64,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",
+  poko: "data:image/png;base64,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"
+};
+
+const RANK_TABLE = [
+  { min: 1000, rank: 'S', label: '1000人突破!!', speaker: 'mirai', line: 'やったー！Day1から1000人達成だよ！チャンネル登録ありがとう！' },
+  { min: 600,  rank: 'A', label: 'バズ目前!!',   speaker: 'poko',  line: 'すっごい勢いだポコ！あと少しで1000人突破できるポコ！' },
+  { min: 300,  rank: 'B', label: 'じわ伸び中!',  speaker: 'mirai', line: 'いい調子！コンボをつないでフィーバーを狙うと一気に伸びるよ！' },
+  { min: 0,    rank: 'C', label: '明日リベンジ!', speaker: 'poko',  line: 'アンチ敵はビームで撃ち落とすとボーナスが入るポコ！もう一回！' }
+];
+
+const LIVE_LINES = {
+  start:  { s: 'mirai', t: '20秒一本勝負スタート！＋登録と★バズをどんどんキャッチして！' },
+  buzz:   { s: 'poko',  t: '★バズ動画キャッチ！登録者が一気に増えたポコ！' },
+  fever:  { s: 'mirai', t: 'フィーバー突入！！今なら獲得ポイント2倍だよー！' },
+  shield: { s: 'poko',  t: 'プチロボの応援シールド発動！敵に当たっても平気ポコ！' },
+  hit:    { s: 'poko',  t: 'うわっ、アンチ弾に当たったポコ！ビームで迎撃するポコ！' },
+  kill:   { s: 'mirai', t: 'ナイス迎撃！敵を撃破してボーナス登録者ゲット！' }
+};
+
+// === AIリレー_部品倉庫: FC風8x8ドット絵データ (fc_50_gfx_warehouse.json) ===
+const PAL50 = {
+  '.': null, K: '#0f172a', W: '#f8fafc', R: '#ef4444', G: '#22c55e',
+  B: '#3b82f6', Y: '#facc15', O: '#f97316', P: '#a855f7', C: '#06b6d4',
+  S: '#fde68a', N: '#78350f', D: '#475569', L: '#94a3b8'
+};
+
+const SPRITES = {
+  CHR_CAT:    ['W......W','WW....WW','WWWWWWWW','WKWWWWKW','WWWWWWWW','.BBBBBB.','.WBBBBW.','..W..W..'],
+  CHR_RABBIT: ['.W....W.','.W....W.','.WWWWWW.','.WKWWKW.','.WWWWWW.','.CCCCCC.','.WCCCCW.','..W..W..'],
+  CHR_ROBO:   ['...RR...','.LLLLLL.','.LCLLCL.','.LLLLLL.','.DDDDDD.','.LDDDDL.','..D..D..','.DD..DD.'],
+  CHR_ALIEN:  ['..GGGG..','.GGGGGG.','.GKGGKG.','..GGGG..','.CCCCCC.','.GCCCCG.','..C..C..','.GG..GG.'],
+  CHR_DRAGON: ['.R....R.','.RRRRRR.','.RYRRYR.','RRRRRRRR','.RRRRRR.','.RYYYYR.','.RR..RR.','.KK..KK.'],
+  ICO_SUB:    ['.RRRRRR.','RRRRRRRR','RRRWWRRR','RRRWWWRR','RRRWWRRR','RRRRRRRR','.RRRRRR.','........'],
+  ICO_BUZZ:   ['...YY...','...YY...','.YYYYYY.','YYYYYYYY','..YYYY..','.YY..YY.','YY....YY','........']
+};
+
+function drawDot(ctx, grid, x, y, s) {
+  for (let r = 0; r < grid.length; r++) {
+    const row = grid[r];
+    for (let c = 0; c < row.length; c++) {
+      const col = PAL50[row[c]];
+      if (col) {
+        ctx.fillStyle = col;
+        ctx.fillRect(Math.round(x + c * s), Math.round(y + r * s), s, s);
+      }
+    }
+  }
+}
+
+// === AIリレー_部品倉庫: サウンド / 演出 / コンボ / スコア ===
+const Sound = (() => {
+  let ctx = null;
+  let muted = false;
+  function ensure() {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) ctx = new AC();
+    }
+    if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+    return ctx;
+  }
+  function tone(freq, dur = 0.08, type = 'square', vol = 0.09, slideTo = null) {
+    if (muted) return;
+    const c = ensure();
+    if (!c) return;
+    const t = c.currentTime;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), t + dur);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g).connect(c.destination);
+    o.start(t); o.stop(t + dur + 0.01);
+  }
+  function noise(dur = 0.16, vol = 0.12) {
+    if (muted) return;
+    const c = ensure();
+    if (!c) return;
+    const len = Math.floor(c.sampleRate * dur);
+    const buf = c.createBuffer(1, len, c.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = c.createBufferSource(), g = c.createGain();
+    src.buffer = buf; g.gain.value = vol;
+    src.connect(g).connect(c.destination);
+    src.start();
+  }
+  function mml(str, bpm = 150) {
+    if (muted) return;
+    const c = ensure();
+    if (!c) return;
+    const NOTE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+    let oct = 4, t = c.currentTime, step = 60 / bpm / 2;
+    for (const tok of str.toUpperCase().split(/\s+/)) {
+      if (tok.startsWith('O')) oct = +tok.slice(1);
+      else if (tok === '>') oct++;
+      else if (tok === '<') oct--;
+      else if (tok[0] in NOTE) {
+        const semi = NOTE[tok[0]] + (tok.includes('#') ? 1 : 0) + (oct - 4) * 12;
+        const f = 440 * Math.pow(2, (semi - 9) / 12);
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = 'square'; o.frequency.value = f;
+        g.gain.setValueAtTime(0.06, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + step * 0.88);
+        o.connect(g).connect(c.destination);
+        o.start(t); o.stop(t + step);
+        t += step;
+      } else if (tok === 'R') t += step;
+    }
+  }
+  return {
+    unlock: ensure,
+    toggleMute() { muted = !muted; return muted; },
+    isMuted: () => muted,
+    shoot: () => tone(880, 0.06, 'square', 0.07, 320),
+    catchSub: (n) => tone(520 + Math.min(n, 10) * 45, 0.09, 'square', 0.09, 980),
+    catchBuzz: () => mml('O5 C E G > C', 240),
+    kill: () => { noise(0.11, 0.11); tone(260, 0.09, 'square', 0.08, 110); },
+    hit: () => { noise(0.22, 0.15); tone(150, 0.18, 'sawtooth', 0.11, 55); },
+    startJingle: () => mml('O4 C E G > C', 190),
+    finishJingle: () => mml('O5 C G E C > C', 170)
+  };
+})();
+
+const TraumaShake = (() => {
+  let trauma = 0, seed = 0;
+  return {
+    add(a = 0.4) { trauma = Math.min(1, trauma + a); },
+    reset() { trauma = 0; },
+    update(dt) {
+      trauma = Math.max(0, trauma - 2.2 * dt);
+      if (trauma <= 0.001) return { x: 0, y: 0 };
+      seed += dt * 50;
+      const s = trauma * trauma;
+      return { x: Math.sin(seed * 1.9) * 10 * s, y: Math.cos(seed * 2.3) * 10 * s };
+    }
+  };
+})();
+
+const HitStop = (() => {
+  let t = 0;
+  return {
+    trigger(sec = 0.04) { t = Math.max(t, sec); },
+    reset() { t = 0; },
+    active(dt) { if (t > 0) { t = Math.max(0, t - dt); return true; } return false; }
+  };
+})();
+
+const Combo = (() => {
+  let count = 0, maxCount = 0, timer = 0;
+  return {
+    reset() { count = 0; maxCount = 0; timer = 0; },
+    hit(pts) {
+      count++;
+      if (count > maxCount) maxCount = count;
+      timer = 2.6;
+      const feverMult = count >= GAME_CFG.feverCombo ? 2 : 1;
+      return Math.round(pts * (1 + count * 0.15) * feverMult);
+    },
+    breakCombo() { count = 0; timer = 0; },
+    update(dt) { if (timer > 0) { timer -= dt; if (timer <= 0) count = 0; } },
+    count: () => count,
+    max: () => maxCount,
+    mult: () => +(1 + count * 0.15).toFixed(1),
+    isFever: () => count >= GAME_CFG.feverCombo
+  };
+})();
+
+const Particles = (() => {
+  const pool = [];
+  return {
+    clear() { pool.length = 0; },
+    emit(x, y, color, count = 10) {
+      for (let i = 0; i < count; i++) {
+        if (pool.length > 220) pool.shift();
+        const a = Math.random() * Math.PI * 2;
+        const spd = 40 + Math.random() * 120;
+        pool.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, life: 0, max: 0.28 + Math.random() * 0.25, size: 4, color });
+      }
+    },
+    update(dt) {
+      for (let i = pool.length - 1; i >= 0; i--) {
+        const p = pool[i];
+        p.life += dt;
+        if (p.life >= p.max) { pool.splice(i, 1); continue; }
+        p.x += p.vx * dt; p.y += p.vy * dt;
+      }
+    },
+    draw(ctx) {
+      for (const p of pool) {
+        ctx.globalAlpha = Math.max(0, 1 - p.life / p.max);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+      }
+      ctx.globalAlpha = 1;
+    }
+  };
+})();
+
+const ScoreBoard = {
+  list() {
+    try { return JSON.parse(localStorage.getItem(GAME_CFG.scoreKey) || '[]'); }
+    catch { return []; }
+  },
+  add(subs, charName) {
+    const arr = this.list();
+    arr.push({ subs, charName });
+    arr.sort((a, b) => b.subs - a.subs);
+    const top = arr.slice(0, 5);
+    try { localStorage.setItem(GAME_CFG.scoreKey, JSON.stringify(top)); } catch {}
+    return top;
+  }
+};
+
+// === DOM & STATE ===
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const W = 320, H = 400;
+
+const el = {
+  subCount: document.getElementById('subCount'),
+  timeLeft: document.getElementById('timeLeft'),
+  comboDisp: document.getElementById('comboDisp'),
+  subBar: document.getElementById('subBar'),
+  subBarTxt: document.getElementById('subBarTxt'),
+  stageWrap: document.getElementById('stageWrap'),
+  titleOverlay: document.getElementById('titleOverlay'),
+  resultOverlay: document.getElementById('resultOverlay'),
+  rankLabel: document.getElementById('rankLabel'),
+  resultSummary: document.getElementById('resultSummary'),
+  highScoreList: document.getElementById('highScoreList'),
+  talkIcon: document.getElementById('talkIcon'),
+  talkName: document.getElementById('talkName'),
+  talkText: document.getElementById('talkText'),
+  muteBtn: document.getElementById('muteBtn'),
+  pickCatBtn: document.getElementById('pickCatBtn'),
+  pickRabbitBtn: document.getElementById('pickRabbitBtn'),
+  startBtn: document.getElementById('startBtn'),
+  retryBtn: document.getElementById('retryBtn'),
+  backTitleBtn: document.getElementById('backTitleBtn'),
+  leftBtn: document.getElementById('leftBtn'),
+  rightBtn: document.getElementById('rightBtn'),
+  fireBtn: document.getElementById('fireBtn'),
+  titleMirai: document.getElementById('titleMirai'),
+  titlePoko: document.getElementById('titlePoko')
+};
+
+el.titleMirai.src = PORTRAITS.mirai;
+el.titlePoko.src = PORTRAITS.poko;
+el.talkIcon.src = PORTRAITS.mirai;
+
+let mode = 'TITLE'; // TITLE | PLAY | RESULT
+let selectedChar = 'CHR_CAT';
+let subs = GAME_CFG.startSubs;
+let timeLeft = GAME_CFG.durationSec;
+let scrollY = 0;
+let spawnTimer = 0;
+let rafId = null;
+let lastTs = 0;
+let pointerX = null;
+
+const keys = { left: false, right: false, fire: false };
+const player = { x: W / 2, y: H - 44, w: 32, h: 32, cd: 0, inv: 0, shield: 0 };
+let bullets = [];
+let drops = [];
+let popups = [];
+
+function setTalk(speaker, text) {
+  const isMirai = speaker === 'mirai';
+  el.talkIcon.src = isMirai ? PORTRAITS.mirai : PORTRAITS.poko;
+  el.talkName.textContent = isMirai ? 'ミライ' : 'ポコ';
+  el.talkText.textContent = text;
+}
+
+function addPopup(x, y, text, color) {
+  popups.push({ x, y, text, color, life: 0, max: 0.75 });
+}
+
+function updateHud() {
+  el.subCount.textContent = subs;
+  el.timeLeft.textContent = Math.max(0, timeLeft).toFixed(1);
+  el.comboDisp.textContent = Combo.isFever() ? 'FEVER!' : `x${Combo.mult()}`;
+  const pct = Math.min(100, (subs / GAME_CFG.goalSubs) * 100);
+  el.subBar.style.width = `${pct.toFixed(1)}%`;
+  el.subBarTxt.textContent = `${subs} / ${GAME_CFG.goalSubs}人`;
+  el.stageWrap.classList.toggle('fever', mode === 'PLAY' && Combo.isFever());
+}
+
+function selectChar(charId) {
+  selectedChar = charId;
+  el.pickCatBtn.classList.toggle('active', charId === 'CHR_CAT');
+  el.pickRabbitBtn.classList.toggle('active', charId === 'CHR_RABBIT');
+  Sound.unlock();
+  Sound.catchSub(2);
+}
+
+function startGame() {
+  Sound.unlock();
+  Sound.startJingle();
+  mode = 'PLAY';
+  subs = GAME_CFG.startSubs;
+  timeLeft = GAME_CFG.durationSec;
+  spawnTimer = 0.15;
+  bullets = [];
+  drops = [];
+  popups = [];
+  player.x = W / 2;
+  player.cd = 0;
+  player.inv = 0;
+  player.shield = 0;
+  pointerX = null;
+  Combo.reset();
+  Particles.clear();
+  TraumaShake.reset();
+  HitStop.reset();
+  el.titleOverlay.classList.add('hidden');
+  el.resultOverlay.classList.add('hidden');
+  setTalk(LIVE_LINES.start.s, LIVE_LINES.start.t);
+  updateHud();
+}
+
+function finishGame() {
+  mode = 'RESULT';
+  keys.left = keys.right = keys.fire = false;
+  pointerX = null;
+  Sound.finishJingle();
+  const gained = subs - GAME_CFG.startSubs;
+  const rankObj = RANK_TABLE.find(r => subs >= r.min) || RANK_TABLE[RANK_TABLE.length - 1];
+  const charLabel = selectedChar === 'CHR_CAT' ? 'ネコ' : 'ウサギ';
+  const scores = ScoreBoard.add(subs, charLabel);
+
+  el.rankLabel.textContent = `RANK ${rankObj.rank} : ${rankObj.label}`;
+  el.resultSummary.textContent = `最終登録者 ${subs}人（+${gained}人） / 最大コンボ ${Combo.max()}`;
+  el.highScoreList.innerHTML = scores.map((s, i) =>
+    `<div class="score-row"><span>${i + 1}. ${s.charName}</span><span>${s.subs}人</span></div>`
+  ).join('');
+  setTalk(rankObj.speaker, rankObj.line);
+  el.resultOverlay.classList.remove('hidden');
+  updateHud();
+}
+
+function spawnDrop() {
+  const r = Math.random();
+  let kind = 'SUB', sprite = 'ICO_SUB', pts = 18, spd = 115 + Math.random() * 55, enemy = false, hp = 1;
+  if (r < 0.44) {
+    kind = 'SUB'; sprite = 'ICO_SUB'; pts = 22;
+  } else if (r < 0.60) {
+    kind = 'BUZZ'; sprite = 'ICO_BUZZ'; pts = 55; spd = 155 + Math.random() * 45;
+  } else if (r < 0.68) {
+    kind = 'ROBO'; sprite = 'CHR_ROBO'; pts = 30; spd = 125;
+  } else if (r < 0.88) {
+    kind = 'ALIEN'; sprite = 'CHR_ALIEN'; pts = 35; spd = 110 + Math.random() * 50; enemy = true; hp = 1;
+  } else {
+    kind = 'DRAGON'; sprite = 'CHR_DRAGON'; pts = 70; spd = 95 + Math.random() * 35; enemy = true; hp = 2;
+  }
+  drops.push({
+    kind, sprite, pts, enemy, hp,
+    x: 24 + Math.random() * (W - 48),
+    y: -24,
+    w: 24, h: 24,
+    vy: spd,
+    vx: enemy ? (Math.random() - 0.5) * 45 : 0
+  });
+}
+
+function fireBullet() {
+  if (player.cd > 0) return;
+  player.cd = GAME_CFG.fireCooldown;
+  bullets.push({ x: player.x, y: player.y - 18, vy: -GAME_CFG.bulletSpeed });
+  Sound.shoot();
+}
+
+function update(dt) {
+  scrollY += dt * (mode === 'PLAY' ? (Combo.isFever() ? 160 : 85) : 35);
+  if (mode !== 'PLAY') return;
+  if (HitStop.active(dt)) return;
+
+  timeLeft -= dt;
+  if (timeLeft <= 0) {
+    timeLeft = 0;
+    finishGame();
+    return;
+  }
+
+  Combo.update(dt);
+  Particles.update(dt);
+
+  // Player movement
+  let dx = 0;
+  if (keys.left) dx -= 1;
+  if (keys.right) dx += 1;
+  if (pointerX !== null) {
+    const diff = pointerX - player.x;
+    if (Math.abs(diff) > 3) player.x += Math.sign(diff) * Math.min(Math.abs(diff), GAME_CFG.playerSpeed * 1.45 * dt);
+  } else {
+    player.x += dx * GAME_CFG.playerSpeed * dt;
+  }
+  player.x = Math.max(20, Math.min(W - 20, player.x));
+
+  if (player.cd > 0) player.cd -= dt;
+  if (player.inv > 0) player.inv -= dt;
+  if (player.shield > 0) player.shield -= dt;
+
+  if (keys.fire) fireBullet();
+
+  // Spawning ramps up over 20 seconds
+  spawnTimer -= dt;
+  if (spawnTimer <= 0) {
+    spawnDrop();
+    const progress = 1 - timeLeft / GAME_CFG.durationSec;
+    spawnTimer = Math.max(0.22, 0.52 - progress * 0.24);
+  }
+
+  // Bullets
+  for (let i = bullets.length - 1; i >= 0; i--) {
+    const b = bullets[i];
+    b.y += b.vy * dt;
+    if (b.y < -12) { bullets.splice(i, 1); continue; }
+    for (let j = drops.length - 1; j >= 0; j--) {
+      const d = drops[j];
+      if (!d.enemy) continue;
+      if (Math.abs(b.x - d.x) < 16 && Math.abs(b.y - d.y) < 16) {
+        bullets.splice(i, 1);
+        d.hp--;
+        if (d.hp <= 0) {
+          const wasFever = Combo.isFever();
+          const gain = Combo.hit(d.pts);
+          subs += gain;
+          Particles.emit(d.x, d.y, '#f97316', 14);
+          addPopup(d.x, d.y, `+${gain}`, '#facc15');
+          Sound.kill();
+          TraumaShake.add(0.25);
+          if (!wasFever && Combo.isFever()) setTalk(LIVE_LINES.fever.s, LIVE_LINES.fever.t);
+          else if (d.kind === 'DRAGON') setTalk(LIVE_LINES.kill.s, LIVE_LINES.kill.t);
+          drops.splice(j, 1);
+        } else {
+          Particles.emit(d.x, d.y, '#ffffff', 6);
+          Sound.shoot();
+        }
+        break;
+      }
+    }
+  }
+
+  // Drops
+  for (let i = drops.length - 1; i >= 0; i--) {
+    const d = drops[i];
+    d.x += d.vx * dt;
+    if (d.x < 18 || d.x > W - 18) d.vx *= -1;
+    d.y += d.vy * dt;
+    if (d.y > H + 28) { drops.splice(i, 1); continue; }
+
+    if (Math.abs(d.x - player.x) < 22 && Math.abs(d.y - player.y) < 22) {
+      if (d.enemy) {
+        if (player.shield > 0) {
+          Particles.emit(d.x, d.y, '#38bdf8', 12);
+          addPopup(d.x, d.y, 'GUARD!', '#38bdf8');
+          Sound.kill();
+          drops.splice(i, 1);
+        } else if (player.inv <= 0) {
+          Combo.breakCombo();
+          player.inv = 1.1;
+          HitStop.trigger(0.05);
+          TraumaShake.add(0.65);
+          Particles.emit(player.x, player.y, '#ef4444', 18);
+          addPopup(player.x, player.y - 12, 'MISS!', '#ef4444');
+          Sound.hit();
+          setTalk(LIVE_LINES.hit.s, LIVE_LINES.hit.t);
+          drops.splice(i, 1);
+        }
+      } else {
+        const wasFever = Combo.isFever();
+        const gain = Combo.hit(d.pts);
+        subs += gain;
+        if (d.kind === 'BUZZ') {
+          Sound.catchBuzz();
+          Particles.emit(d.x, d.y, '#facc15', 18);
+          addPopup(d.x, d.y, `BUZZ +${gain}!`, '#facc15');
+          setTalk(LIVE_LINES.buzz.s, LIVE_LINES.buzz.t);
+        } else if (d.kind === 'ROBO') {
+          player.shield = 3.0;
+          Sound.catchSub(Combo.count());
+          Particles.emit(d.x, d.y, '#38bdf8', 14);
+          addPopup(d.x, d.y, `SHIELD +${gain}`, '#38bdf8');
+          setTalk(LIVE_LINES.shield.s, LIVE_LINES.shield.t);
+        } else {
+          Sound.catchSub(Combo.count());
+          Particles.emit(d.x, d.y, '#ef4444', 10);
+          addPopup(d.x, d.y, `+${gain}`, '#ffffff');
+        }
+        if (!wasFever && Combo.isFever()) setTalk(LIVE_LINES.fever.s, LIVE_LINES.fever.t);
+        drops.splice(i, 1);
+      }
+    }
+  }
+
+  // Popups
+  for (let i = popups.length - 1; i >= 0; i--) {
+    const p = popups[i];
+    p.life += dt;
+    p.y -= 36 * dt;
+    if (p.life >= p.max) popups.splice(i, 1);
+  }
+
+  updateHud();
+}
+
+function draw(dt) {
+  const shake = TraumaShake.update(dt);
+  ctx.save();
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(0, 0, W, H);
+  ctx.translate(Math.round(shake.x), Math.round(shake.y));
+
+  // Parallax starfield (AIリレー_部品倉庫 LIB_PARALLAX_BG)
+  for (let l = 1; l <= 3; l++) {
+    ctx.fillStyle = l === 1 ? '#334155' : l === 2 ? '#94a3b8' : '#f8fafc';
+    for (let i = 0; i < 18; i++) {
+      const sx = (i * 71 + l * 43) % W;
+      const sy = ((i * 53 + scrollY * (l * 0.45)) % H + H) % H;
+      ctx.fillRect(Math.round(sx), Math.round(sy), l === 3 ? 2 : 1, l === 3 ? 2 : 1);
+    }
+  }
+
+  // Fever tint
+  if (mode === 'PLAY' && Combo.isFever()) {
+    ctx.fillStyle = 'rgba(248, 216, 0, 0.08)';
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  // Ground line
+  ctx.fillStyle = '#0018b8';
+  ctx.fillRect(0, H - 18, W, 18);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, H - 18, W, 2);
+
+  // Bullets
+  ctx.fillStyle = '#f8d800';
+  for (const b of bullets) {
+    ctx.fillRect(Math.round(b.x - 2), Math.round(b.y - 8), 4, 12);
+  }
+
+  // Drops
+  for (const d of drops) {
+    drawDot(ctx, SPRITES[d.sprite], d.x - 12, d.y - 12, 3);
+  }
+
+  // Player (invulnerability blink)
+  const blink = player.inv <= 0 || Math.floor(player.inv * 20) % 2 === 0;
+  if (blink) {
+    drawDot(ctx, SPRITES[selectedChar], player.x - 16, player.y - 16, 4);
+  }
+  if (player.shield > 0) {
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(Math.round(player.x - 19), Math.round(player.y - 19), 38, 38);
+  }
+
+  Particles.draw(ctx);
+
+  // Floating popups
+  ctx.font = 'bold 13px DotGothic16, monospace';
+  ctx.textAlign = 'center';
+  for (const p of popups) {
+    ctx.globalAlpha = Math.max(0, 1 - p.life / p.max);
+    ctx.fillStyle = p.color;
+    ctx.fillText(p.text, Math.round(p.x), Math.round(p.y));
+  }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+}
+
+function loop(ts) {
+  if (!lastTs) lastTs = ts;
+  const dt = Math.min(0.05, (ts - lastTs) / 1000);
+  lastTs = ts;
+  update(dt);
+  draw(dt);
+  rafId = requestAnimationFrame(loop);
+}
+
+// === INPUT HANDLERS ===
+el.pickCatBtn.addEventListener('click', () => selectChar('CHR_CAT'));
+el.pickRabbitBtn.addEventListener('click', () => selectChar('CHR_RABBIT'));
+el.startBtn.addEventListener('click', startGame);
+el.retryBtn.addEventListener('click', startGame);
+el.backTitleBtn.addEventListener('click', () => {
+  mode = 'TITLE';
+  el.resultOverlay.classList.add('hidden');
+  el.titleOverlay.classList.remove('hidden');
+  setTalk('mirai', 'キャラを選んで20秒チャレンジに挑戦しよう！');
+  updateHud();
+});
+el.muteBtn.addEventListener('click', () => {
+  const m = Sound.toggleMute();
+  el.muteBtn.textContent = m ? '♪OFF' : '♪ON';
+});
+
+function bindHold(btn, keyName) {
+  const on = (e) => { e.preventDefault(); Sound.unlock(); keys[keyName] = true; btn.classList.add('pressed'); if (keyName === 'fire' && mode === 'PLAY') fireBullet(); };
+  const off = (e) => { e.preventDefault(); keys[keyName] = false; btn.classList.remove('pressed'); };
+  btn.addEventListener('pointerdown', on);
+  btn.addEventListener('pointerup', off);
+  btn.addEventListener('pointerleave', off);
+  btn.addEventListener('pointercancel', off);
+}
+bindHold(el.leftBtn, 'left');
+bindHold(el.rightBtn, 'right');
+bindHold(el.fireBtn, 'fire');
+
+canvas.addEventListener('pointerdown', (e) => {
+  if (mode !== 'PLAY') return;
+  Sound.unlock();
+  const rect = canvas.getBoundingClientRect();
+  pointerX = ((e.clientX - rect.left) / rect.width) * W;
+  fireBullet();
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (mode !== 'PLAY' || pointerX === null) return;
+  const rect = canvas.getBoundingClientRect();
+  pointerX = ((e.clientX - rect.left) / rect.width) * W;
+});
+window.addEventListener('pointerup', () => { pointerX = null; });
+
+window.addEventListener('keydown', (e) => {
+  if (['ArrowLeft', 'ArrowRight', 'Space', ' '].includes(e.key)) e.preventDefault();
+  if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
+  if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
+  if (e.key === ' ' || e.key === 'Enter' || e.key === 'z' || e.key === 'Z') {
+    if (mode === 'PLAY') { keys.fire = true; fireBullet(); }
+    else if (mode === 'TITLE' && e.key === 'Enter') startGame();
+    else if (mode === 'RESULT' && e.key === 'Enter') startGame();
+  }
+});
+window.addEventListener('keyup', (e) => {
+  if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+  if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+  if (e.key === ' ' || e.key === 'Enter' || e.key === 'z' || e.key === 'Z') keys.fire = false;
+});
+
+window.onload = () => {
+  if (rafId) cancelAnimationFrame(rafId);
+  updateHud();
+  rafId = requestAnimationFrame(loop);
+};
+</script>
+<!-- riken-access-counter -->
+<script>(function(){try{var d=new Date();var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));var day=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-day+3);var f=new Date(Date.UTC(t.getUTCFullYear(),0,4));var w=1+Math.round(((t-f)/864e5-3+((f.getUTCDay()+6)%7))/7);var k=location.pathname.replace(/^\\/my-website\\//,'').replace(/[^a-zA-Z0-9_-]+/g,'_')+'__'+t.getUTCFullYear()+'W'+('0'+w).slice(-2);fetch('https://abacus.jasoncameron.dev/hit/riken-my-website/'+k,{mode:'no-cors',keepalive:true});}catch(e){}})();</script>
+</body>
+</html>

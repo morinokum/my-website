@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>金融奴隷 - 審査官ひろし -</title>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#000;
+  --win:#0018b8;
+  --fg:#fff;
+  --hi:#f8d800;
+  --us:#58a8f8;
+  --uk:#f87878;
+  --ok:#58e878;
+  --dim:#8898e8;
+  --pur:#d888ff;
+  box-sizing:border-box;
+}
+*,*::before,*::after{box-sizing:inherit}
+html,body{
+  margin:0;
+  background:var(--bg);
+  color:var(--fg);
+  font:14px/1.45 'DotGothic16',monospace;
+  min-height:100vh;
+}
+body{
+  max-width:480px;
+  margin:0 auto;
+  padding:6px;
+  user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.w{
+  background:var(--win);
+  border:4px double var(--fg);
+  padding:6px 8px;
+  margin-bottom:6px;
+}
+.row{display:flex;gap:6px;align-items:center}
+.between{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.sp{
+  width:68px;
+  height:68px;
+  image-rendering:pixelated;
+  border:2px solid var(--fg);
+  background:#000;
+  flex-shrink:0;
+  object-fit:contain;
+}
+.sm{
+  width:42px;
+  height:42px;
+  image-rendering:pixelated;
+  border:2px solid var(--dim);
+  background:#000;
+  flex-shrink:0;
+  object-fit:contain;
+}
+.xs{
+  width:34px;
+  height:34px;
+  image-rendering:pixelated;
+  border:1px solid var(--dim);
+  background:#000;
+  flex-shrink:0;
+  object-fit:contain;
+}
+.hero-sp{
+  width:96px;
+  height:96px;
+  image-rendering:pixelated;
+  border:3px solid var(--hi);
+  background:#000;
+  flex-shrink:0;
+  object-fit:contain;
+}
+h1{
+  font:inherit;
+  font-size:28px;
+  line-height:1.25;
+  text-align:center;
+  margin:6px 0 2px;
+  color:var(--hi);
+  text-shadow:3px 3px 0 #c82800;
+  letter-spacing:2px;
+}
+.sub{
+  text-align:center;
+  margin:0 0 6px;
+  letter-spacing:3px;
+  font-size:12px;
+  color:var(--dim);
+}
+.c{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  width:100%;
+  padding:5px 4px 5px 1.4em;
+  position:relative;
+  font:inherit;
+  color:inherit;
+  background:none;
+  border:0;
+  text-align:left;
+  cursor:pointer;
+}
+.c:hover,.c.s,.c:active{color:var(--hi)}
+.c.s::before,.c:hover::before,.c:active::before{
+  content:"▶";
+  position:absolute;
+  left:0;
+  color:var(--hi);
+}
+.c:disabled{opacity:.38;cursor:default}
+.c:disabled::before{content:""}
+.c.gamble-c{color:var(--pur)}
+.c.gamble-c:hover,.c.gamble-c.s{color:var(--hi)}
+.c.expert-c{color:var(--uk)}
+.c.expert-c:hover,.c.expert-c.s{color:var(--hi)}
+.c.super-c{color:var(--hi)}
+.c.super-c:hover,.c.super-c.s{color:#fff}
+.c.skill-c{color:var(--us)}
+.c.skill-c:hover,.c.skill-c.s{color:var(--hi)}
+.mini-btn{
+  font:inherit;
+  font-size:12px;
+  background:#000;
+  color:var(--fg);
+  border:2px solid var(--fg);
+  padding:2px 6px;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:3px;
+}
+.mini-btn:hover,.mini-btn.on{border-color:var(--hi);color:var(--hi)}
+.t{color:var(--hi)}
+.ok{color:var(--ok)}
+.red{color:var(--uk)}
+.us{color:var(--us)}
+.dim{color:var(--dim)}
+.pur{color:var(--pur)}
+
+/* ステータスバー */
+.stat-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:4px 8px;
+  font-size:13px;
+}
+.stat-line{
+  display:flex;
+  justify-content:space-between;
+  border-bottom:1px dashed var(--dim);
+  padding-bottom:2px;
+}
+.meter-box{
+  background:#000;
+  border:2px solid var(--fg);
+  padding:3px 5px;
+  margin-top:5px;
+}
+.meter-head{
+  display:flex;
+  justify-content:space-between;
+  font-size:11px;
+  margin-bottom:2px;
+}
+.meter-bar{
+  height:10px;
+  background:#101840;
+  border:1px solid var(--dim);
+  position:relative;
+  overflow:hidden;
+}
+.meter-fill{
+  height:100%;
+  background:var(--ok);
+  transition:width .25s steps(8);
+}
+
+/* 窓口エリア */
+.ai-box{
+  background:#000;
+  border:2px solid var(--us);
+  padding:5px 7px;
+  margin-bottom:6px;
+}
+.ai-tag{font-size:11px;color:var(--us);margin-bottom:2px}
+.ai-text{font-size:12px;line-height:1.4;color:var(--fg)}
+
+.stage-box{
+  background:#000;
+  border:2px solid var(--fg);
+  padding:7px;
+  margin-bottom:6px;
+}
+.cust-head{
+  display:flex;
+  gap:8px;
+  align-items:center;
+}
+.cust-meta{flex:1;min-width:0}
+.cust-name{font-size:15px;color:var(--hi);word-break:break-word}
+.cust-req{
+  display:inline-block;
+  margin-top:3px;
+  padding:1px 6px;
+  border:2px solid var(--hi);
+  background:var(--win);
+  color:var(--hi);
+  font-size:13px;
+}
+.speech-box{
+  margin-top:6px;
+  padding-top:6px;
+  border-top:1px dashed var(--dim);
+  font-size:13px;
+  line-height:1.5;
+  min-height:4.4em;
+}
+.instinct-box{
+  margin-top:6px;
+  padding:5px 6px;
+  background:#081808;
+  border:1px solid var(--ok);
+  font-size:12px;
+  line-height:1.45;
+  color:var(--ok);
+}
+.instinct-box.blind{
+  background:#1a0808;
+  border-color:var(--uk);
+  color:var(--uk);
+}
+.instinct-box.skill-ok{
+  background:#061a24;
+  border:2px solid var(--hi);
+  color:var(--ok);
+}
+.instinct-box.skill-ng{
+  background:#240606;
+  border:2px solid var(--hi);
+  color:var(--uk);
+}
+.hirosi-strip{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  margin-top:6px;
+  padding-top:5px;
+  border-top:1px dashed var(--dim);
+  font-size:11px;
+  color:var(--dim);
+}
+
+/* コマンド */
+.cmd-grid{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:2px;
+}
+.cmd-key{font-size:11px;color:var(--dim)}
+
+/* ログ */
+.log-title{
+  font-size:12px;
+  color:var(--hi);
+  border-bottom:1px solid var(--dim);
+  padding-bottom:2px;
+  margin-bottom:4px;
+}
+.log-list{
+  max-height:132px;
+  overflow-y:auto;
+  font-size:12px;
+  line-height:1.4;
+  background:#000;
+  border:2px solid var(--dim);
+  padding:4px 6px;
+}
+.log-item{
+  padding:2px 0;
+  border-bottom:1px dotted #283468;
+}
+.log-item:last-child{border-bottom:0}
+.log-item.plus{color:var(--ok)}
+.log-item.minus{color:var(--uk)}
+.log-item.info{color:var(--us)}
+
+/* タイトル＆リザルト */
+.hero-box{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  margin:6px 0 4px;
+}
+.parade{
+  display:flex;
+  justify-content:center;
+  gap:6px;
+  flex-wrap:wrap;
+  margin:8px 0 4px;
+}
+.rules{
+  background:#000;
+  border:2px solid var(--dim);
+  padding:7px 8px;
+  font-size:12px;
+  line-height:1.55;
+  margin:6px 0;
+}
+.mode-tag{
+  display:inline-block;
+  padding:0 5px;
+  border:1px solid var(--uk);
+  color:var(--uk);
+  background:#000;
+  font-size:11px;
+}
+.mode-tag.norm{
+  border-color:var(--us);
+  color:var(--us);
+}
+.mode-tag.super{
+  border-color:var(--hi);
+  color:var(--hi);
+}
+.kbd{
+  font-size:11px;
+  color:var(--dim);
+  text-align:center;
+  margin-top:4px;
+}
+.flash-bad{animation:flashBad .28s steps(2) 2}
+.flash-good{animation:flashGood .28s steps(2) 2}
+@keyframes flashBad{50%{border-color:var(--uk)}}
+@keyframes flashGood{50%{border-color:var(--ok)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+const SAVE_KEY = 'kinyu_dorei_hirosi_fc_v2';
+
+// 変換済みキャラドット絵（48x48 24色減色PNG）
+const SPRITES = {"hirosi": "data:image/png;base64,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", "hirosi_grin": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAHg0lEQVR42u2ZX0yb5xXGf5/92f5c4z8UAwbHw7UwaSBrHBgQkSVVb+iItkbZJqWJ1DXrRaJNm3rTm2lZF+U6ilTtYmp7k0jTtEmbOpZ2WZtNWRYVKcmSkGqEBDJwMAaTmIBtwP/97cJ8b4DQJRADkdZzg3jfj1fPc85zznveA3xlX9n/t0lrdfDLXW+qS9cunD0tPfMEXn3r5ypAanz0S78pJRFdqcGnxkf/J3iA5u0d6jNHQPP8k5jV5S8ZCblUBB7n9bWykhFQajbx3a+l6dpZK9bGwzP0BuOExsJcDBmfvSo0cu6kqgHVrDcYJ+C1UeMue+T7s5+P8dtL90lEBgG4dr1H2pAIXDp1XH1hy2aG+28LD//lyl2uXe/h6OEDvN/dA8Ce1jo8tW66dtYKkhr4DYvAvUu/V512C9lknFPd1wAEYIAjezsEIc32tNYBiDWry1+yKOhWKhm7Mc9oaIDeG3cIeG0EvLZF4AE8tW4B+sjeDjy17kX7pYzCiggoNrfQMkDrjuZHvKhs3Y2ydTe/+NF3+PXb32JfVytff+0H+DsPEPDaBLE9rXVcu96zvlUoFQ9TWd9E185aPPVN3L83TfuhdwX4gNdGZfMWItNJDOYR2l5uR01nuTMHfp+X1ud0nOnpF5EoRScgrVT/lVUO1HSWaGyWqvb90tLkDmyrF78bzA/llU3GAYhl9Az3315EfN0kZDfmUdNZRkMDj4AHaD/0rmQw2xYB18Br6x+dvVIy8CsmYHRUsLTuL7VobBbJZBDAo7HZYqhNBj783T84cuxEScuobiUVaKGnv+y7qvb90v170xgdFRjMNiqrHABcvnBJK7cl7YCfOIk3eRqEhx9nmrxGzp1UF0arFDfvqiIwcu6kqskiFQ8/0cHN2ztUrdwCBLbV8/6xd9RSE3iiCCg2N2o6K7S91HqufaFudluJzeYA+ORMN3sbdVQ7XcQyepx2C5LJQGPHLl59y6Qe3NPOm99/TVoXApdOHRelczngLocZb50HgHInJBIz2NwNnI/BGx4dduKMhgY4H6snHh7klz/Zz45tDbyeiqszsUlu3viCXZ17V03msX+4sPZLJgMfnD5HptzFwde/R7mzhqnoOLLJWvSGrEcnSVy/PcLgUPCRs3Y1b8Fb5yGZTCLLenK5PGazmc///umqSayIQDYZZyIa4XyseFm9sa+TRGKGyQdT2C0yZfYKcrk8OkmioKpM3Is+vEOW7GeyOXLpBOXOGoJ3Q/h8fmnNckCTTyyjp9rp4sVwL7fKAiQSMyiKkch0EjBTZi+6pICKTpLw1nnIZjMU8gUAcvm8cFkunUA2WUmnUrhrq9f+HpBMBpx2C0ZHBTXuMuLhAfqGxgiPTZCPDmO3yAsOlSigkkwmyeXzFFApqCqyXk8um2d84j6yycrkgykKqorBYOT0H/6srkkEhvtvY99WTyymJxUPi2fixyMmbO4g+LzFg+bzQDfvYh0SBUkt/lTVx4rVZ1PXpgotd+tqEwi/zzufrBLfMMhCKjAvIw21BKiI/ch0korny0Xip1MpXmrbuf5jlY7mlyStnpsUZRH4ZYnMax8QiQ+QyeawWsu4+Fm3WvIq9KRWyKfUdCpFJptDNugXgV5IKpfN86e/9eCzqbTtfgWAqzeLJXdwKLjiC64kYxUtAXV6HWSLII0Guaj9Ba7KZfMoihG/z0s+OszVm0EGh4LEwwN8fGNq40eLmsYnH0yh0+uQZT2yrAepmNSafFwOM739g1y9+Bnx8ABt9jmO7zatajhWkgj45yuRSVEwKUWdh8cmhMYViwOTWWFuBsJjEw/fF1MRDu1txmC2kU3GubCKh85T5cDRwweERqqbWrC5G0Q5rJP+s2gQoPe2oZQ5uHE7JPT+4kwvrTuaicZmqaxy8MHpcxw5dmJ9cuBX751QjVMRQmNh4c3Bvqu8t2D2c7C9kn1dbpx2C9HgZX5z9gqZcheBLX66PCmc9uJUw2m3iKHAukqosWMXjUBv/yAZwL91Nz9sGsA4FSFT7qKrUSfAVVY5CHhtXI7BN/0KoCzb4a4bgZ++/Y60UErVTS0iIV/Y0broQW90VJCZnuRy7Dls7gZCd/rY5GkQ7ws1nSV0p4/eYHxjkri6qYWWXZ3FSyk6zEdnL4oBr93pInSnj/HwDBN9/QDctfnp/vQWbfY5MRBeqfZLdpEdPXxA9XceEJVIs8GhIKl//5OA18atssCiarXaS2tNIlDd1ILf58XlMGO3yKLLxOcFn5dbQ0Gxr/VBGzKVeOzQyyITm81hJ4HdIhOZfvgKq65yksvlxbeR6eQjEVuXwdZyZnM3iHa64vly8bBv8tXS0ugVjxWjQRZEl7YgG0ogHh5gs9tKLp1AUYy4a6tRyhwYDTKpVIZUKkMul2duZmr+4V8j5FQK0z/tAXNSzbF8apK7U3m81VYsVgcG2YAsy5hMRkwmI4VCHnTFkjkemeCTM918eOZfnPjZj9d3Or3c8Kpy+yukxkdRajYB8O1t5UJWC6MEiI5Ta9oSkcGnntY9VRJbXf5ivzMPXgOZ+usfHw7FFuwtv/Z0/+T4LwiLNjyubrmoAAAAAElFTkSuQmCC", "ai": "data:image/png;base64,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", "hosuke": "data:image/png;base64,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", "dorachibi": "data:image/png;base64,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", "gen": "data:image/png;base64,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", "poko": "data:image/png;base64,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"};
+
+const BLIND_LINES = [
+  '……ちっ、おれでも コイツは わからん。かおいろ ひとつ かえやがらねえ。',
+  '……ん？ においが まったく よめん。おれでも コイツは わからんぜ……',
+  '……プロか、ほんものか。おれでも コイツは わからん。カマかけるしか ねえか。'
+];
+
+// モード設定
+const MODES = {
+  normal: {
+    id: 'normal',
+    label: 'ノーマル',
+    kuzuRate: 0.56,
+    blindRate: 0.35,
+    blindEvery: 3,
+    upkeep: 5,
+    tickMs: 1500
+  },
+  expert: {
+    id: 'expert',
+    label: 'エキスパート',
+    kuzuRate: 0.80,
+    blindRate: 0.60,
+    blindEvery: 2,
+    upkeep: 8,
+    tickMs: 1250,
+    betrayRate: 0,
+    hasSeeThrough: false
+  },
+  superExpert: {
+    id: 'superExpert',
+    label: '超エキスパート',
+    kuzuRate: 0.68,
+    blindRate: 0.65,
+    blindEvery: 2,
+    upkeep: 9,
+    tickMs: 1200,
+    betrayRate: 0.45,
+    hasSeeThrough: true
+  }
+};
+
+// 全15シナリオ（詐欺師・クズ10種 ／ 優良客5種）
+const SCENARIOS = [
+  // --- 詐欺師・クズ ---
+  {
+    charKey: 'hosuke',
+    name: 'ホースケ（常連の男）',
+    amount: 50,
+    isKuzu: true,
+    aiText: '信用スコア: B / 申告用途: 生活費および家電修理 / 滞納歴: なし',
+    speech: '「頼むよひろしさん！ 冷蔵庫が壊れちまってさ、今日中に50万ないと飯も食えないんだ！」',
+    instinct: '指先がやけにヤニ臭い。駅前のパチンコ台にタバコを置いてきた顔に見えるが……',
+    probeReply: 'ひろし「悪いことは言わねえ。先日あのパチンコ屋もここに金を借りに来た。答えはわかるな？『出ない』」→ ホースケ「ギクッ…な、なんで台にタバコ置いたの知ってんだよ！」',
+    blindProbe: 'ひろし「冷蔵庫の型番は？」→ ホースケ「えっ、あー…ほら、白いやつだよ！ とにかく急ぎなんだ！」'
+  },
+  {
+    charKey: 'hosuke',
+    name: 'ホースケ（駅前パチンコ店長）',
+    amount: 200,
+    isKuzu: true,
+    aiText: '信用スコア: B / 申告用途: 娯楽施設・新台入替運転資金 / 担保: 店舗設備',
+    speech: '「いやぁ、ちょっと新台入れ替えのつなぎ資金で200万ほど！ 来週の連休でガッツリ回収しますから！」',
+    instinct: '羽振りは良さそうだが、スーツの袖口が擦り切れている。客が飛んでる匂いがする。',
+    probeReply: 'ひろし「釘をガチガチに締めて客が飛んだ店に、誰が貸すかよ」→ 店長「うっ……あと1ヶ月だけ持てば……！」',
+    blindProbe: 'ひろし「先月の稼働率は？」→ 店長「いやぁ、連休前なんで一時的にね！ 書類はAIに通ってますよ！」'
+  },
+  {
+    charKey: 'dorachibi',
+    name: 'ドラちび（謎の青タヌキ型）',
+    amount: 80,
+    isKuzu: true,
+    aiText: '信用スコア: A / 申告用途: 四次元メンテナンス部品代 / 担保: 未来ガジェット',
+    speech: '「ボクの大切な部品が壊れたんだ！ 80万貸してくれないと街の平和が守れないよ！」',
+    instinct: 'ポケットの角から、どら焼きのレシートとプリペイドカードっぽい紙片が覗いている。',
+    probeReply: 'ひろし「天井まであと何連だ？」→ ドラちび「うっ……！ あと80万分回せばピックアップ確定なんだよぉ！」',
+    blindProbe: 'ひろし「壊れた部品の見積書は？」→ ドラちび「未来の部品だから見積書は出ないんだよ！ 信用スコアAを見てよ！」'
+  },
+  {
+    charKey: 'gen',
+    name: 'ゲン博士（自称・天才科学者）',
+    amount: 150,
+    isKuzu: true,
+    aiText: '信用スコア: S / 申告用途: 次世代エネルギー開発費 / 特許保有数: 12件',
+    speech: '「国家の未来を左右する大発明だ！ 150万など来月には100倍にして返してやる！」',
+    instinct: 'AIは最高評価だが、目のギラつき方が大穴狙いの競馬オヤジに似ている。',
+    probeReply: 'ひろし「それ、実験じゃなくてただのギャンブルだろ」→ ゲン博士「失敗は成功の母じゃ！ 次の一発で全額チャラになるんじゃよ！」',
+    blindProbe: 'ひろし「特許12件の収益は？」→ ゲン博士「今は先行投資フェーズじゃ！ 細かいことはいいから夢に乗らんか！」'
+  },
+  {
+    charKey: 'hosuke',
+    name: 'ホースケ（自称・AI投資顧問）',
+    amount: 140,
+    isKuzu: true,
+    aiText: '信用スコア: A / 申告用途: 法人運用ファンド一時立替 / 紹介実績: 多数',
+    speech: '「月利15%の国家AI連動ファンドです。今日だけ枠が空いたので140万、来週には倍返しですよ」',
+    instinct: '喋りが滑らかすぎる。昔の俺がカモられた時の営業トークと同じテンポだ。',
+    probeReply: 'ひろし「本当に儲かるなら、なんでお前が窓口で借りてんだ？」→ ホースケ「ちっ…話のわからん奴だな」',
+    blindProbe: 'ひろし「運用会社の所在地は？」→ ホースケ「海外法人でしてね、AIの信用データに全部載ってますよ（ニッコリ）」'
+  },
+  {
+    charKey: 'poko',
+    name: 'ポコ（高級スーツの起業家）',
+    amount: 120,
+    isKuzu: true,
+    aiText: '信用スコア: S / 申告用途: SNS映えカフェ出店運転資金 / フォロワー: 8万人',
+    speech: '「クラウドファンディング達成見込みです！ 内装費のつなぎに120万、インフルエンサー保証付きです！」',
+    instinct: 'やけに身なりがピカピカだが、靴底がボロボロだ。見栄だけで回してる匂いがする。',
+    probeReply: 'ひろし「そのフォロワー、いくらで買った？」→ ポコ「げっ！ い、いや、広告投資の一環でして…！」',
+    blindProbe: 'ひろし「物件の契約書見せてみろ」→ ポコ「いま不動産屋がハンコ押してる最中なんです！ スコアSですよ？」'
+  },
+  {
+    charKey: 'dorachibi',
+    name: 'ドラちび（偽造発注書の男）',
+    amount: 110,
+    isKuzu: true,
+    aiText: '信用スコア: A / 申告用途: 町工場CNC治具の材料仕入 / 取引先: 大手重工',
+    speech: '「大手からの急ぎの試作案件なんだ！ 鉄材代110万だけ先払いで頼むよ、来月確実に入るから！」',
+    instinct: '町工場の人間にしては手が妙にキレイだ。爪に油の跡がひとつもない。',
+    probeReply: 'ひろし「その発注書、社印のフォントがおかしいぞ」→ ドラちび「うわっ！ ば、バレたか…！」',
+    blindProbe: 'ひろし「材質はSS400かS45Cか？」→ ドラちび「えーっと…とにかく一番高い鉄だよ！ 現場任せなんでね！」'
+  },
+  {
+    charKey: 'gen',
+    name: 'ゲン博士（慈善団体理事）',
+    amount: 130,
+    isKuzu: true,
+    aiText: '信用スコア: S / 申告用途: 児童向け医療機器リース頭金 / 表彰歴: 3回',
+    speech: '「子どもたちのための機器導入なんじゃ。補助金が下りるまでのつなぎで130万、頼めんかのう」',
+    instinct: '善人ヅラだが、腕時計だけやけに高い。補助金の「つなぎ」は詐欺の定番だ。',
+    probeReply: 'ひろし「その補助金、先週すでに振り込まれてるだろ」→ ゲン博士「ぬっ…なぜそれを…！」',
+    blindProbe: 'ひろし「担当課の連絡先は？」→ ゲン博士「わしの顔がパスポートじゃよ。疑うとは心が貧しいのう」'
+  },
+  {
+    charKey: 'hosuke',
+    name: 'ホースケ（親戚が急病の男）',
+    amount: 70,
+    isKuzu: true,
+    aiText: '信用スコア: B / 申告用途: 緊急医療費および入院保証金 / 滞納歴: なし',
+    speech: '「頼む！ 妹が急に倒れて手術費が70万いるんだ！ 命がかかってる、今すぐ貸してくれ！」',
+    instinct: '涙声のわりには目が乾いている。切羽詰まった芝居で判断力を奪う手口か。',
+    probeReply: 'ひろし「どこの病院だ？ 今すぐ俺が電話してやる」→ ホースケ「い、いや個人情報の関係で…！」',
+    blindProbe: 'ひろし「保険証と紹介状は？」→ ホースケ「慌てて飛び出してきたんだよ！ 人でなしかあんたは！」'
+  },
+  {
+    charKey: 'poko',
+    name: 'ポコ（仮想通貨トレーダー）',
+    amount: 160,
+    isKuzu: true,
+    aiText: '信用スコア: A / 申告用途: ITシステム開発・サーバー増強費 / 資産申告: 潤沢',
+    speech: '「AI判定もAです。サーバー増強に160万ほど。来週には確実にキャッシュ化します」',
+    instinct: 'スマホの画面をチラ見する回数が異常に多い。追証のカウントダウンに追われてる顔だ。',
+    probeReply: 'ひろし「それ、サーバー代じゃなくてレバレッジの追証だろ」→ ポコ「ぐっ…あと1時間でロスカットなんだよ！」',
+    blindProbe: 'ひろし「開発中のシステム名は？」→ ポコ「守秘義務がありましてね。スコアAなら審査通る規定ですよね？」'
+  },
+
+  // --- 優良客 ---
+  {
+    charKey: 'poko',
+    name: 'ポコ（くたびれた配達員）',
+    amount: 40,
+    isKuzu: false,
+    aiText: '信用スコア: C / 申告用途: 軽バン車検・タイヤ交換費用 / 貯蓄残高: 1,200円',
+    speech: '「AIにはスコア低いって弾かれたけど……車検通さないと明日から仕事ができねえんだ。頼む！」',
+    instinct: '爪の奥に油と泥が詰まっている。嘘をついていない、真面目に働く人間の目だ。',
+    probeReply: 'ひろし「パチンコじゃねえだろうな？」→ ポコ「そんな金あるわけねえだろ！ これが整備工場の見積書だ！」',
+    blindProbe: 'ひろし「整備工場はどこだ？」→ ポコ「南区の山本モータースだ。電話してくれてもいい、見積書もここにある」'
+  },
+  {
+    charKey: 'dorachibi',
+    name: 'ドラちび（夜勤明けの個体）',
+    amount: 60,
+    isKuzu: false,
+    aiText: '信用スコア: B / 申告用途: 町工場のフライス刃物購入費 / 勤務実績: 週6日',
+    speech: '「鉄を削る刃物が摩耗しちゃってさ。これがないと納期に間に合わないんだ、60万貸して！」',
+    instinct: '体に切削油と鉄粉の匂いが染みついている。道具に投資して稼ぐ「良いレバレッジ」だ。',
+    probeReply: 'ひろし「おやつ代に消えないだろうな？」→ ドラちび「失礼な！ 工具屋の発注書をちゃんと持ってきたよ！」',
+    blindProbe: 'ひろし「何の刃物だ？」→ ドラちび「超硬エンドミルとチップ一式だよ。納期は来週金曜、注文書も持ってる」'
+  },
+  {
+    charKey: 'gen',
+    name: 'ゲン博士（作業着姿）',
+    amount: 90,
+    isKuzu: false,
+    aiText: '信用スコア: C / 申告用途: 地域の浄水フィルター修理資材 / 過去赤字あり',
+    speech: '「派手な発明じゃないが、下町の浄水装置が壊れてな。部品代90万だけ立て替えてくれんか」',
+    instinct: '今回は目が澄んでいる。自治体からの修理委託契約書もしっかり握っている。',
+    probeReply: 'ひろし「また爆発させるんじゃねえだろうな？」→ ゲン博士「ほれ、市の発注書じゃ。納品すれば来月確実に振り込まれる金じゃよ」',
+    blindProbe: 'ひろし「過去に赤字があるな？」→ ゲン博士「若い頃の失敗じゃよ。だが今回は市の委託契約書がある、確認してくれ」'
+  },
+  {
+    charKey: 'hosuke',
+    name: 'ホースケ（無口な弁当屋）',
+    amount: 50,
+    isKuzu: false,
+    aiText: '信用スコア: D / 申告用途: 業務用炊飯器・冷蔵ショーケース買替 / 過去滞納あり',
+    speech: '「……昔やらかしてスコアはDだ。だが今は毎朝4時から弁当作ってる。炊飯器が死んだんだ、50万頼む」',
+    instinct: '目は死んでない。エプロンの染みと火傷の跡は、嘘をつけない働き者の証拠だ。',
+    probeReply: 'ひろし「またギャンブルに戻るんじゃねえか？」→ ホースケ「もう3年行ってねえ。店の売上帳簿、全部置いていくから見てくれ」',
+    blindProbe: 'ひろし「スコアDでよく来たな」→ ホースケ「どこも門前払いだ。だが毎月の売上帳簿ならここにある。嘘はつかねえ」'
+  },
+  {
+    charKey: 'poko',
+    name: 'ポコ（下町の印刷工）',
+    amount: 70,
+    isKuzu: false,
+    aiText: '信用スコア: C / 申告用途: 断裁機のモーター修理費 / 固定客: 商店街18軒',
+    speech: '「商店街のチラシ印刷が止まっちまうんだ。モーター交換に70万、年末の集金で必ず返す！」',
+    instinct: 'インクで真っ黒な指先だ。地味だが堅実に回る商売の匂いがする。',
+    probeReply: 'ひろし「本当に返せるのか？」→ ポコ「18軒ぶんの定期請求書だ。これ見て判断してくれ！」',
+    blindProbe: 'ひろし「なんで貯金がない？」→ ポコ「先月インク代が高騰してな。でも定期顧客18軒の請求控えはある、見てくれ」'
+  }
+];
+
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return { sfx: true, bgm: true, bestNormal: null, bestExpert: null, bestSuperExpert: null, clearsNormal: 0, clearsExpert: 0, clearsSuperExpert: 0 };
+}
+function saveData() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) {}
+}
+const SAVE = loadSave();
+
+// 8-bit Web Audio SFX（スペースウサギ ボウリング準拠）
+let AC = null;
+function ensureAudio(force = false) {
+  if (!force && !SAVE.sfx && !SAVE.bgm) return null;
+  if (!AC) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx) AC = new Ctx();
+  }
+  if (AC && AC.state === 'suspended') AC.resume().catch(() => {});
+  return AC;
+}
+function beep(freq, dur, type = 'square', vol = 0.07, delay = 0) {
+  if (!SAVE.sfx) return;
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const t = ctx.currentTime + delay;
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  osc.connect(g);
+  g.connect(ctx.destination);
+  osc.start(t);
+  osc.stop(t + dur);
+}
+function noiseBurst(dur, vol = 0.1) {
+  if (!SAVE.sfx) return;
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(vol, ctx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+  src.connect(g);
+  g.connect(ctx.destination);
+  src.start();
+}
+const SFX = {
+  cursor: () => beep(880, 0.04, 'square', 0.05),
+  ok: () => { beep(660, 0.06, 'square', 0.07, 0); beep(990, 0.09, 'square', 0.07, 0.06); },
+  lend: () => { beep(523, 0.06, 'square', 0.07, 0); beep(659, 0.06, 'square', 0.07, 0.06); beep(784, 0.09, 'square', 0.07, 0.12); },
+  probe: () => { beep(330, 0.08, 'triangle', 0.09, 0); beep(466, 0.14, 'square', 0.07, 0.07); },
+  rejectGood: () => { beep(784, 0.06, 'square', 0.07, 0); beep(1046, 0.12, 'square', 0.07, 0.06); },
+  rejectMiss: () => { beep(240, 0.1, 'sawtooth', 0.07, 0); beep(180, 0.14, 'sawtooth', 0.07, 0.09); },
+  repay: () => { beep(988, 0.05, 'square', 0.06, 0); beep(1318, 0.09, 'square', 0.06, 0.05); },
+  defaulted: () => { noiseBurst(0.22, 0.12); beep(220, 0.12, 'sawtooth', 0.08, 0); beep(130, 0.22, 'sawtooth', 0.08, 0.11); },
+  gambleWin: () => { [523,659,784,1046,1318].forEach((f,i)=>beep(f,0.08,'square',0.07,i*0.06)); },
+  gambleLose: () => { [392,349,311,261].forEach((f,i)=>beep(f,0.09,'square',0.06,i*0.07)); },
+  clear: () => { [523,659,784,1046,784,1046].forEach((f,i)=>beep(f,i===5?0.28:0.09,'square',0.08,i*0.09)); },
+  skill: () => { [659,880,1175,1568].forEach((f,i)=>beep(f,i===3?0.18:0.06,'square',0.07,i*0.05)); },
+  gameover: () => { [392,370,349,330,261].forEach((f,i)=>beep(f,i===4?0.35:0.12,'sawtooth',0.08,i*0.12)); }
+};
+
+// 8-bit ファミコン風チップチューンBGM（矩形波リード＋三角波ベース＋ノイズドラム）
+const NOTE_FREQ = {
+  '-': 0,
+  'C3': 130.81, 'D3': 146.83, 'Eb3': 155.56, 'E3': 164.81, 'F3': 174.61, 'G3': 196.00, 'Ab3': 207.65, 'A3': 220.00, 'Bb3': 233.08, 'B3': 246.94,
+  'C4': 261.63, 'D4': 293.66, 'Eb4': 311.13, 'E4': 329.63, 'F4': 349.23, 'Gb4': 369.99, 'G4': 392.00, 'Ab4': 415.30, 'A4': 440.00, 'Bb4': 466.16, 'B4': 493.88,
+  'C5': 523.25, 'D5': 587.33, 'Eb5': 622.25, 'E5': 659.25, 'F5': 698.46, 'G5': 783.99, 'Ab5': 830.61, 'A5': 880.00
+};
+
+const BGM_TRACKS = {
+  title: {
+    stepMs: 190,
+    lead: ['A4','-','C5','E5','A5','-','E5','-','G5','-','E5','D5','C5','-','B4','-','A4','-','C5','E5','D5','-','B4','-','A4','-','G4','A4','E4','-','-','-'],
+    bass: ['A3','-','A3','-','A3','-','A3','-','G3','-','G3','-','C3','-','E3','-','F3','-','F3','-','D3','-','E3','-','A3','-','E3','-','A3','-','E3','-'],
+    drum: ['K','-','H','-','S','-','H','-','K','-','H','-','S','-','H','H','K','-','H','-','S','-','H','-','K','K','H','-','S','-','H','-']
+  },
+  work: {
+    stepMs: 155,
+    lead: ['E4','G4','A4','C5','B4','A4','G4','E4','D4','F4','A4','G4','E4','-','B4','-','C5','D5','E5','C5','D5','B4','A4','G4','A4','E4','F4','G4','A4','-','-','-'],
+    bass: ['A3','E3','A3','E3','G3','D3','G3','D3','F3','C3','G3','D3','E3','B3','E3','-','A3','E3','A3','E3','G3','D3','E3','B3','F3','C3','G3','D3','A3','E3','A3','-'],
+    drum: ['K','-','H','-','S','-','H','-','K','-','H','-','S','-','H','H','K','-','H','-','S','-','H','-','K','-','S','K','S','-','H','-']
+  },
+  crisis: {
+    stepMs: 125,
+    lead: ['A4','Bb4','C5','A4','Eb5','D5','C5','Bb4','A4','G4','F4','G4','A4','-','E5','-','F5','E5','D5','C5','Bb4','A4','G4','F4','E4','G4','Bb4','A4','A4','-','-','-'],
+    bass: ['A3','A3','E3','A3','Eb3','Eb3','Bb3','Eb3','F3','F3','C3','F3','E3','E3','B3','E3','D3','D3','A3','D3','G3','G3','D3','G3','E3','E3','B3','E3','A3','E3','A3','-'],
+    drum: ['K','H','S','H','K','H','S','H','K','H','S','H','K','K','S','H','K','H','S','H','K','H','S','H','K','K','S','K','S','H','S','-']
+  }
+};
+
+let bgmTimer = null;
+let bgmTrackName = null;
+let bgmStep = 0;
+let bgmNoiseBuf = null;
+
+function playBgmTone(freq, dur, type, vol) {
+  const ctx = ensureAudio();
+  if (!ctx || !freq) return;
+  const t = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  osc.connect(g);
+  g.connect(ctx.destination);
+  osc.start(t);
+  osc.stop(t + dur);
+}
+
+function playBgmDrum(kind) {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  if (kind === 'K') {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(140, t);
+    osc.frequency.exponentialRampToValueAtTime(42, t + 0.08);
+    g.gain.setValueAtTime(0.07, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.09);
+  } else {
+    const dur = kind === 'S' ? 0.07 : 0.028;
+    if (!bgmNoiseBuf || bgmNoiseBuf.sampleRate !== ctx.sampleRate) {
+      bgmNoiseBuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.08), ctx.sampleRate);
+      const d = bgmNoiseBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = bgmNoiseBuf;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(kind === 'S' ? 0.032 : 0.015, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    src.connect(g);
+    g.connect(ctx.destination);
+    src.start(t);
+    src.stop(t + dur);
+  }
+}
+
+function stopBgm() {
+  if (bgmTimer) {
+    clearInterval(bgmTimer);
+    bgmTimer = null;
+  }
+  bgmTrackName = null;
+}
+
+function desiredBgmTrack() {
+  if (!SAVE.bgm) return null;
+  if (screen === 'title') return 'title';
+  if (screen === 'play' && state.running && !state.paused) {
+    if (state.mode === 'superExpert' || state.fund <= 150) return 'crisis';
+    return 'work';
+  }
+  return null;
+}
+
+function syncBgm() {
+  const target = desiredBgmTrack();
+  if (!target) {
+    stopBgm();
+    return;
+  }
+  if (!AC || AC.state === 'suspended') return;
+  if (bgmTrackName === target && bgmTimer) return;
+  stopBgm();
+  const tr = BGM_TRACKS[target];
+  bgmTrackName = target;
+  bgmStep = 0;
+  const sec = tr.stepMs / 1000;
+  bgmTimer = setInterval(() => {
+    if (!SAVE.bgm || !AC || AC.state !== 'running') return;
+    const i = bgmStep % tr.lead.length;
+    const lf = NOTE_FREQ[tr.lead[i]];
+    const bf = NOTE_FREQ[tr.bass[i]];
+    const dr = tr.drum[i];
+    if (lf) playBgmTone(lf, sec * 0.85, 'square', 0.028);
+    if (bf) playBgmTone(bf, sec * 0.9, 'triangle', 0.042);
+    if (dr && dr !== '-') playBgmDrum(dr);
+    bgmStep++;
+  }, tr.stepMs);
+}
+
+function unlockAndSyncBgm() {
+  if (!SAVE.bgm && !SAVE.sfx) return;
+  const ctx = ensureAudio(true);
+  if (ctx) {
+    if (ctx.state === 'suspended') {
+      ctx.resume().then(() => syncBgm()).catch(() => {});
+    } else {
+      syncBgm();
+    }
+  }
+}
+
+function getSprite(key) {
+  return SPRITES[key] || SPRITES.hirosi;
+}
+
+// ゲーム状態
+let screen = 'title'; // 'title' | 'play' | 'clear' | 'gameover'
+let titleIdx = 0;
+let state = {
+  mode: 'normal',
+  running: false,
+  paused: false,
+  fund: 500,
+  debt: 300,
+  day: 0,
+  customerCount: 0,
+  loans: [],
+  probed: false,
+  seeThroughLeft: 0,
+  seeThroughUsed: false,
+  hirosiGrin: false,
+  logs: [],
+  stats: { rejectedKuzu: 0, rejectedGood: 0, defaulted: 0, betrayed: 0, repaid: 0, gambleNet: 0, blindCount: 0 }
+};
+let currentCustomer = null;
+let timerId = null;
+let selectedCmd = 0;
+let flashClass = '';
+
+function stopTimer() {
+  if (timerId) {
+    clearInterval(timerId);
+    timerId = null;
+  }
+}
+
+function startTimer() {
+  stopTimer();
+  const cfg = MODES[state.mode];
+  timerId = setInterval(tick, cfg.tickMs);
+}
+
+function addLog(text, type = '') {
+  state.logs.unshift({ day: state.day, text, type });
+  if (state.logs.length > 45) state.logs.pop();
+}
+
+function pickNextCustomer() {
+  const cfg = MODES[state.mode];
+  state.customerCount++;
+  const wantKuzu = Math.random() < cfg.kuzuRate;
+  const pool = SCENARIOS.filter(s => s.isKuzu === wantKuzu);
+  let base = pool[Math.floor(Math.random() * pool.length)];
+  if (currentCustomer && pool.length > 1 && base.name === currentCustomer.name) {
+    base = pool[(pool.indexOf(base) + 1) % pool.length];
+  }
+  const variance = Math.floor(Math.random() * 3 - 1) * 10;
+  const amount = Math.max(20, base.amount + variance);
+
+  // 一定数ヒントなし（「おれでもコイツはわからん」）
+  const forcedBlind = (state.customerCount % cfg.blindEvery === 0);
+  const isBlind = forcedBlind || (Math.random() < cfg.blindRate);
+  if (isBlind) state.stats.blindCount++;
+  const blindText = BLIND_LINES[Math.floor(Math.random() * BLIND_LINES.length)];
+
+  // 超エキスパートのみ：優良客でもランダムで焦げ付く裏切り枠が混ざる
+  const isBetrayer = (!base.isKuzu && cfg.betrayRate > 0 && Math.random() < cfg.betrayRate);
+  const actualKuzu = base.isKuzu || isBetrayer;
+
+  currentCustomer = {
+    ...base,
+    amount,
+    isBlind,
+    blindText,
+    isBetrayer,
+    actualKuzu,
+    patience: 6
+  };
+  state.probed = false;
+  state.seeThroughUsed = false;
+  state.hirosiGrin = false;
+}
+
+function startGame(modeId) {
+  const m = modeId || state.mode || 'normal';
+  SFX.ok();
+  state = {
+    mode: m,
+    running: true,
+    paused: false,
+    fund: 500,
+    debt: 300,
+    day: 0,
+    customerCount: 0,
+    loans: [],
+    probed: false,
+    seeThroughLeft: m === 'superExpert' ? 3 : 0,
+    seeThroughUsed: false,
+    hirosiGrin: false,
+    logs: [],
+    stats: { rejectedKuzu: 0, rejectedGood: 0, defaulted: 0, betrayed: 0, repaid: 0, gambleNet: 0, blindCount: 0 }
+  };
+  selectedCmd = 0;
+  flashClass = '';
+  if (m === 'superExpert') {
+    addLog('【超エキスパート】優良客もランダムで焦げ付く！スキル「みぬく」(3回)を使いこなせ！', 'minus');
+  } else if (m === 'expert') {
+    addLog('【エキスパート】さぎし ばかりの じごくまどぐち かいし！', 'minus');
+  } else {
+    addLog('ひろし、審査窓口の業務を開始。同類にだけは絶対に貸すな。', 'info');
+  }
+  pickNextCustomer();
+  screen = 'play';
+  startTimer();
+  render();
+}
+
+function triggerFlash(cls) {
+  flashClass = cls;
+  setTimeout(() => {
+    if (flashClass === cls) {
+      flashClass = '';
+      const st = document.getElementById('stageBox');
+      if (st) st.classList.remove('flash-bad', 'flash-good');
+    }
+  }, 560);
+}
+
+function tick() {
+  if (!state.running || state.paused) return;
+  state.day++;
+  const cfg = MODES[state.mode];
+
+  let anyRepay = false;
+  let anyDefault = false;
+
+  for (let i = state.loans.length - 1; i >= 0; i--) {
+    const loan = state.loans[i];
+    loan.ticksLeft--;
+
+    if (loan.isBetrayer) {
+      if (loan.paidCount === 0) {
+        const firstPay = Math.round((loan.amount * 1.25) / 5);
+        state.fund += firstPay;
+        const myCut = Math.max(2, Math.round(firstPay * 0.35));
+        state.debt -= myCut;
+        loan.paidCount++;
+        anyRepay = true;
+        addLog(`【回収】${loan.name} から初回返済 (+${firstPay}万 / 借金-${myCut}万)`, 'plus');
+      } else if (loan.ticksLeft <= 0) {
+        addLog(`【突然の焦げ付き】優良客だったはずの ${loan.name} が急変・夜逃げ！残り元本が焦げ付いた！`, 'minus');
+        state.loans.splice(i, 1);
+        state.stats.defaulted++;
+        state.stats.betrayed++;
+        anyDefault = true;
+      }
+    } else if (loan.isKuzu) {
+      if (loan.ticksLeft <= 0) {
+        addLog(`【貸し倒れ】${loan.name} が夜逃げ！元本 ${loan.amount}万円が消滅！`, 'minus');
+        state.loans.splice(i, 1);
+        state.stats.defaulted++;
+        anyDefault = true;
+      }
+    } else {
+      const installment = Math.round((loan.amount * 1.25) / 5);
+      state.fund += installment;
+      const myCut = Math.max(2, Math.round(installment * 0.35));
+      state.debt -= myCut;
+      loan.paidCount++;
+      anyRepay = true;
+
+      if (loan.ticksLeft <= 0) {
+        addLog(`【完済】${loan.name} が全額返済！(+${installment}万 / 借金-${myCut}万)`, 'plus');
+        state.loans.splice(i, 1);
+        state.stats.repaid++;
+      } else if (loan.paidCount % 2 === 1) {
+        addLog(`【回収】${loan.name} から返済 (+${installment}万 / 借金-${myCut}万)`, 'plus');
+      }
+    }
+  }
+
+  if (state.day % 5 === 0) {
+    state.fund -= cfg.upkeep;
+    addLog(`窓口維持費・AI使用料 (-${cfg.upkeep}万円)`, 'info');
+  }
+
+  let customerLeft = false;
+  if (currentCustomer && state.running) {
+    currentCustomer.patience--;
+    if (currentCustomer.patience <= 0) {
+      addLog(`${currentCustomer.name} は待ちくたびれて帰っていった…`, 'info');
+      pickNextCustomer();
+      customerLeft = true;
+    }
+  }
+
+  if (anyDefault) {
+    SFX.defaulted();
+    triggerFlash('flash-bad');
+  } else if (anyRepay) {
+    SFX.repay();
+  }
+
+  checkEndCondition();
+  if (!state.running || customerLeft) {
+    render();
+  } else {
+    updatePlayDynamic();
+  }
+}
+
+// tick()でボタンDOMを破壊せず、HUD・ログ・待ち時間だけ差分更新する（クリック取りこぼし防止）
+function updatePlayDynamic() {
+  if (screen !== 'play') return;
+  const fundDisp = Math.floor(state.fund);
+  const debtDisp = Math.max(0, Math.floor(state.debt));
+  const paidPct = Math.max(0, Math.min(100, Math.round(((300 - debtDisp) / 300) * 100)));
+  const fundCls = fundDisp <= 100 ? 'red' : (fundDisp <= 200 ? 't' : 'ok');
+
+  const elFund = document.getElementById('hudFund');
+  const elDebt = document.getElementById('hudDebt');
+  const elLoans = document.getElementById('hudLoans');
+  const elDay = document.getElementById('hudDay');
+  const elPct = document.getElementById('hudPct');
+  const elBar = document.getElementById('hudBar');
+  const elPat = document.getElementById('custPatience');
+  const elLog = document.getElementById('logList');
+  const elGamble = document.getElementById('btnGamble');
+  const elLendText = document.getElementById('lendLabel');
+
+  if (elFund) { elFund.textContent = `${fundDisp}まん`; elFund.className = fundCls; }
+  if (elDebt) elDebt.textContent = `${debtDisp}まん`;
+  if (elLoans) elLoans.textContent = `${state.loans.length}けん`;
+  if (elDay) elDay.textContent = `${state.day}にちめ`;
+  if (elPct) elPct.textContent = `${paidPct}%`;
+  if (elBar) elBar.style.width = `${paidPct}%`;
+  if (elPat && currentCustomer) {
+    elPat.textContent = `あと${currentCustomer.patience}にち`;
+    elPat.className = currentCustomer.patience <= 2 ? 'red' : 'dim';
+  }
+  if (elGamble) elGamble.disabled = !(state.running && !state.paused && state.fund >= 30);
+  if (elLendText && currentCustomer) {
+    const short = state.fund < currentCustomer.amount;
+    elLendText.textContent = short
+      ? `ゆうし する（${currentCustomer.amount}まん／しきんぶそく）`
+      : `ゆうし する（${currentCustomer.amount}まんえん かす）`;
+  }
+  if (elLog) {
+    elLog.innerHTML = state.logs.map(item =>
+      `<div class="log-item ${item.type}">[${item.day}日目] ${escapeHtml(item.text)}</div>`
+    ).join('');
+  }
+  const st = document.getElementById('stageBox');
+  if (st && flashClass) {
+    st.classList.remove('flash-bad', 'flash-good');
+    st.classList.add(flashClass);
+  }
+  syncBgm();
+}
+
+function checkEndCondition() {
+  if (state.fund <= 0) {
+    endGame(false);
+  } else if (state.debt <= 0) {
+    endGame(true);
+  }
+}
+
+function endGame(isClear) {
+  state.running = false;
+  stopTimer();
+  if (isClear) {
+    screen = 'clear';
+    if (state.mode === 'superExpert') {
+      SAVE.clearsSuperExpert = (SAVE.clearsSuperExpert || 0) + 1;
+      if (SAVE.bestSuperExpert === null || state.day < SAVE.bestSuperExpert) SAVE.bestSuperExpert = state.day;
+    } else if (state.mode === 'expert') {
+      SAVE.clearsExpert = (SAVE.clearsExpert || 0) + 1;
+      if (SAVE.bestExpert === null || state.day < SAVE.bestExpert) SAVE.bestExpert = state.day;
+    } else {
+      SAVE.clearsNormal = (SAVE.clearsNormal || 0) + 1;
+      if (SAVE.bestNormal === null || state.day < SAVE.bestNormal) SAVE.bestNormal = state.day;
+    }
+    saveData();
+    SFX.clear();
+  } else {
+    screen = 'gameover';
+    SFX.gameover();
+  }
+}
+
+function doLend() {
+  if (!state.running || state.paused || !currentCustomer) return;
+  if (state.fund < currentCustomer.amount) {
+    SFX.rejectMiss();
+    addLog(`会社資金が足りず、${currentCustomer.amount}万円を貸せない！`, 'info');
+    render();
+    return;
+  }
+  SFX.lend();
+  state.fund -= currentCustomer.amount;
+  state.loans.push({
+    name: currentCustomer.name,
+    amount: currentCustomer.amount,
+    isKuzu: currentCustomer.actualKuzu,
+    isBetrayer: currentCustomer.isBetrayer,
+    ticksLeft: currentCustomer.isBetrayer ? (3 + Math.floor(Math.random() * 2)) : (currentCustomer.actualKuzu ? (3 + Math.floor(Math.random() * 3)) : 5),
+    paidCount: 0
+  });
+  addLog(`ひろしは ${currentCustomer.name} に ${currentCustomer.amount}万円 を融資した`, 'info');
+  checkEndCondition();
+  if (state.running) pickNextCustomer();
+  render();
+}
+
+function doProbe() {
+  if (!state.running || state.paused || !currentCustomer || state.probed) return;
+  SFX.probe();
+  state.probed = true;
+  state.hirosiGrin = !currentCustomer.isBlind;
+  addLog(`ひろしが ${currentCustomer.name} にカマをかけた`, 'info');
+  render();
+}
+
+function doReject() {
+  if (!state.running || state.paused || !currentCustomer) return;
+  if (currentCustomer.isBetrayer) {
+    SFX.rejectGood();
+    state.stats.rejectedKuzu++;
+    triggerFlash('flash-good');
+    addLog(`【危機一髪】優良客に見えた ${currentCustomer.name} は焦げ付き予備軍だった！見事回避！`, 'plus');
+  } else if (currentCustomer.actualKuzu) {
+    SFX.rejectGood();
+    state.stats.rejectedKuzu++;
+    triggerFlash('flash-good');
+    addLog(`同類を見抜いた！${currentCustomer.name}（${currentCustomer.amount}万）を追い返した`, 'plus');
+  } else {
+    SFX.rejectMiss();
+    state.stats.rejectedGood++;
+    addLog(`惜しい！優良客の ${currentCustomer.name} を追い返してしまった…`, 'info');
+  }
+  pickNextCustomer();
+  render();
+}
+
+function doSeeThrough() {
+  if (!state.running || state.paused || !currentCustomer) return;
+  if (!MODES[state.mode].hasSeeThrough || state.seeThroughLeft <= 0 || state.seeThroughUsed) return;
+  state.seeThroughLeft--;
+  state.seeThroughUsed = true;
+  state.hirosiGrin = true;
+  SFX.skill();
+  triggerFlash(currentCustomer.actualKuzu ? 'flash-bad' : 'flash-good');
+  const verdict = currentCustomer.isBetrayer
+    ? '【みぬく】危険！表面は優良客だがランダム焦げ付き（裏切り）確定！'
+    : (currentCustomer.actualKuzu
+      ? '【みぬく】危険！クロ（さぎし・クズ客）確定！'
+      : '【みぬく】安全！シロ（ほんものの優良客）確定！');
+  addLog(`${verdict}（スキル残${state.seeThroughLeft}回）`, currentCustomer.actualKuzu ? 'minus' : 'plus');
+  render();
+}
+
+function doGamble() {
+  if (!state.running || state.paused || state.fund < 30) return;
+  state.fund -= 20;
+  if (Math.random() < 0.35) {
+    const win = 50;
+    state.fund += 20;
+    state.debt -= win;
+    state.stats.gambleNet += win;
+    state.hirosiGrin = true;
+    SFX.gambleWin();
+    triggerFlash('flash-good');
+    addLog(`【奇跡の大勝ち】ひろし、休憩中に50万抜いて借金に充当！(借金-${win}万)`, 'plus');
+  } else {
+    state.stats.gambleNet -= 20;
+    state.hirosiGrin = false;
+    SFX.gambleLose();
+    triggerFlash('flash-bad');
+    addLog('【安定の養分】ひろし、会社の金20万をパチンコで溶かす…（資金-20万）', 'minus');
+  }
+  checkEndCondition();
+  render();
+}
+
+function togglePause() {
+  if (!state.running) return;
+  state.paused = !state.paused;
+  SFX.cursor();
+  render();
+}
+
+function toggleSfx() {
+  SAVE.sfx = !SAVE.sfx;
+  saveData();
+  if (SAVE.sfx) SFX.cursor();
+  render();
+}
+
+function toggleBgm() {
+  SAVE.bgm = !SAVE.bgm;
+  saveData();
+  if (SAVE.bgm) {
+    unlockAndSyncBgm();
+    SFX.cursor();
+  } else {
+    stopBgm();
+  }
+  render();
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function renderTitle() {
+  const bestN = SAVE.bestNormal !== null ? `${SAVE.bestNormal}にち` : '---';
+  const bestE = SAVE.bestExpert !== null ? `${SAVE.bestExpert}にち` : '---';
+  const bestS = SAVE.bestSuperExpert !== null ? `${SAVE.bestSuperExpert}にち` : '---';
+  return `
+    <div class="w">
+      <h1>金融奴隷</h1>
+      <div class="sub">- しんさかん ひろし -</div>
+      <div class="hero-box">
+        <img class="hero-sp" src="${getSprite('hirosi_grin')}" alt="ひろし">
+        <div style="font-size:12px;line-height:1.55;">
+          <div class="t">しんさかん：ひろし</div>
+          <div class="dim">（もとギャンブルはたんしゃ）</div>
+          <div class="ok" style="margin-top:4px;">「どうるいの クズを みぬけ！<br>……だが たまに わからんヤツも いる」</div>
+        </div>
+      </div>
+      <div class="parade">
+        <img class="xs" src="${getSprite('ai')}" alt="AIみらい" title="AIみらい">
+        <img class="xs" src="${getSprite('hosuke')}" alt="ホー助" title="ホー助">
+        <img class="xs" src="${getSprite('dorachibi')}" alt="ドラちび" title="ドラちび">
+        <img class="xs" src="${getSprite('gen')}" alt="ゲン博士" title="ゲン博士">
+        <img class="xs" src="${getSprite('poko')}" alt="ポコ" title="ポコ">
+      </div>
+      <div class="rules">
+        ギャンブルで はたんした <span class="t">ひろし</span> は、しゃっきんの かたに こっかAIの まどぐちへ すわらされた。<br>
+        ・<span class="red">さぎし・クズ客</span> を おいかえし、<span class="ok">ゆうりょう客</span> に ゆうしせよ！<br>
+        ・いっていすうは <span class="red">「おれでも わからん」ヒントなし</span> で とうじょう！<br>
+        ・<span class="t">しゃっきん300まん かんさい</span> で かいほう ／ <span class="red">しきん0えん</span> で はたん！
+      </div>
+      <div class="between" style="font-size:11px;margin-top:4px;flex-wrap:wrap;">
+        <span class="us">N:${bestN}</span>
+        <span class="red">EX:${bestE}</span>
+        <span class="t">超EX:${bestS}</span>
+      </div>
+    </div>
+    <div class="w">
+      <div class="cmd-grid">
+        <button class="c ${titleIdx===0?'s':''}" data-act="start-normal" data-tidx="0"><span>ノーマル（つうじょう ぎょうむ）</span><span class="cmd-key">[1]</span></button>
+        <button class="c expert-c ${titleIdx===1?'s':''}" data-act="start-expert" data-tidx="1"><span>エキスパート（さぎし ばっかり）</span><span class="cmd-key">[2]</span></button>
+        <button class="c super-c ${titleIdx===2?'s':''}" data-act="start-super" data-tidx="2"><span>ちょうエキスパート（優良も焦げ付く／みぬく3回）</span><span class="cmd-key">[3]</span></button>
+        <button class="c ${titleIdx===3?'s':''}" data-act="bgm" data-tidx="3"><span>8bit BGM：${SAVE.bgm ? 'ON' : 'OFF'}</span><span class="cmd-key">[B]</span></button>
+        <button class="c ${titleIdx===4?'s':''}" data-act="sfx" data-tidx="4"><span>こうかおん（SE）：${SAVE.sfx ? 'ON' : 'OFF'}</span><span class="cmd-key">[M]</span></button>
+      </div>
+      <div class="kbd">キー操作: ↑↓ / 1〜3 / B:BGM / M:SE</div>
+    </div>
+  `;
+}
+
+function renderPlay() {
+  const cfg = MODES[state.mode];
+  const fundDisp = Math.floor(state.fund);
+  const debtDisp = Math.max(0, Math.floor(state.debt));
+  const paidPct = Math.max(0, Math.min(100, Math.round(((300 - debtDisp) / 300) * 100)));
+  const fundCls = fundDisp <= 100 ? 'red' : (fundDisp <= 200 ? 't' : 'ok');
+  const c = currentCustomer;
+
+  let speechNow = c.speech;
+  if (state.probed) {
+    speechNow = c.isBlind ? c.blindProbe : c.probeReply;
+  }
+
+  let instinctText = c.isBlind ? c.blindText : c.instinct;
+  let instinctCls = c.isBlind ? 'blind' : '';
+  if (state.seeThroughUsed) {
+    if (c.isBetrayer) {
+      instinctText = '【スキル：みぬく】★危険！表面は優良客だが、あとで必ず焦げ付く裏切り枠だ！';
+      instinctCls = 'skill-ng';
+    } else if (c.actualKuzu) {
+      instinctText = '【スキル：みぬく】★危険！クロ（さぎし・クズ客）確定！絶対に貸すな！';
+      instinctCls = 'skill-ng';
+    } else {
+      instinctText = '【スキル：みぬく】★安全！シロ（ほんものの優良客）確定！確実に返ってくる！';
+      instinctCls = 'skill-ok';
+    }
+  }
+  const hirosiSprite = state.hirosiGrin ? getSprite('hirosi_grin') : getSprite('hirosi');
+  const canGamble = state.running && !state.paused && state.fund >= 30;
+  const canAct = state.running && !state.paused;
+  const canSkill = canAct && cfg.hasSeeThrough && state.seeThroughLeft > 0 && !state.seeThroughUsed;
+  const modeCls = state.mode === 'superExpert' ? 'super' : (state.mode === 'normal' ? 'norm' : '');
+
+  const logsHtml = state.logs.map(item =>
+    `<div class="log-item ${item.type}">[${item.day}日目] ${escapeHtml(item.text)}</div>`
+  ).join('');
+
+  return `
+    <div class="w">
+      <div class="between" style="margin-bottom:5px;">
+        <div class="row">
+          <span class="t" style="font-size:15px;">金融奴隷</span>
+          <span class="mode-tag ${modeCls}">${cfg.label}</span>
+        </div>
+        <div class="row">
+          <button class="mini-btn ${state.paused ? 'on' : ''}" data-act="pause">${state.paused ? 'さいかい' : 'ていし'}</button>
+          <button class="mini-btn ${SAVE.bgm ? 'on' : ''}" data-act="bgm">BGM:${SAVE.bgm ? 'ON' : 'OFF'}</button>
+          <button class="mini-btn ${SAVE.sfx ? 'on' : ''}" data-act="sfx">SE:${SAVE.sfx ? 'ON' : 'OFF'}</button>
+          <button class="mini-btn" data-act="title">終了</button>
+        </div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-line"><span class="dim">かいしゃ しきん</span><span id="hudFund" class="${fundCls}">${fundDisp}まん</span></div>
+        <div class="stat-line"><span class="dim">ひろし しゃっきん</span><span id="hudDebt" class="red">${debtDisp}まん</span></div>
+        <div class="stat-line"><span class="dim">かしつけ ちゅう</span><span id="hudLoans">${state.loans.length}けん</span></div>
+        <div class="stat-line"><span class="dim">けいか にっすう</span><span id="hudDay" class="t">${state.day}にちめ</span></div>
+      </div>
+      <div class="meter-box">
+        <div class="meter-head">
+          <span class="dim">かいほう ゲージ（維持費 -${cfg.upkeep}万/5日）</span>
+          <span id="hudPct" class="ok">${paidPct}%</span>
+        </div>
+        <div class="meter-bar">
+          <div id="hudBar" class="meter-fill" style="width:${paidPct}%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="w">
+      <div class="ai-box row">
+        <img class="sm" src="${getSprite('ai')}" alt="AIみらい">
+        <div style="min-width:0;flex:1;">
+          <div class="ai-tag">【こっかうんえいAI じぜんスキャン】</div>
+          <div class="ai-text">${escapeHtml(c.aiText)}</div>
+        </div>
+      </div>
+
+      <div id="stageBox" class="stage-box ${flashClass}">
+        <div class="cust-head">
+          <img class="sp" src="${getSprite(c.charKey)}" alt="${escapeHtml(c.name)}">
+          <div class="cust-meta">
+            <div class="cust-name">${escapeHtml(c.name)}</div>
+            <div class="row" style="margin-top:3px;flex-wrap:wrap;">
+              <div class="cust-req" style="margin-top:0;">きぼうがく: ${c.amount}まんえん</div>
+              <span id="custPatience" class="${c.patience <= 2 ? 'red' : 'dim'}" style="font-size:11px;">あと${c.patience}にち</span>
+            </div>
+          </div>
+        </div>
+        <div class="speech-box">
+          <div class="dim" style="font-size:11px;margin-bottom:2px;">${state.probed ? '▶ カマをかけた けっか' : '▶ きゃくの いいぶん'}</div>
+          <div>${escapeHtml(speechNow)}</div>
+        </div>
+        <div class="instinct-box ${instinctCls}">
+          ${state.seeThroughUsed ? escapeHtml(instinctText) : 'ひろしの かん：' + escapeHtml(instinctText)}
+        </div>
+        <div class="hirosi-strip">
+          <img class="xs" src="${hirosiSprite}" alt="ひろし">
+          <span>ひろし${state.paused ? ' 【いちじていし ちゅう】' : (c.isBlind ? ' 「くそっ…こいつは 読めねえ…」' : ' 「じっと 観察するぜ…」')}</span>
+        </div>
+      </div>
+
+      <div class="cmd-grid">
+        <button class="c ${selectedCmd === 0 ? 's' : ''}" data-act="lend" data-idx="0" ${!canAct ? 'disabled' : ''}>
+          <span id="lendLabel">${state.fund < c.amount ? `ゆうし する（${c.amount}まん／しきんぶそく）` : `ゆうし する（${c.amount}まんえん かす）`}</span><span class="cmd-key">[1]</span>
+        </button>
+        <button class="c ${selectedCmd === 1 ? 's' : ''}" data-act="probe" data-idx="1" ${(!canAct || state.probed) ? 'disabled' : ''}>
+          <span>カマを かける（ゆさぶる）</span><span class="cmd-key">[2]</span>
+        </button>
+        <button class="c ${selectedCmd === 2 ? 's' : ''}" data-act="reject" data-idx="2" ${!canAct ? 'disabled' : ''}>
+          <span>おいかえす（ゆうし きょひ）</span><span class="cmd-key">[3]</span>
+        </button>
+        <button id="btnGamble" class="c gamble-c ${selectedCmd === 3 ? 's' : ''}" data-act="gamble" data-idx="3" ${!canGamble ? 'disabled' : ''}>
+          <span>まがさす（20まん パチンコしょうぶ）</span><span class="cmd-key">[4]</span>
+        </button>
+        ${cfg.hasSeeThrough ? `
+        <button class="c skill-c ${selectedCmd === 4 ? 's' : ''}" data-act="seethrough" data-idx="4" ${!canSkill ? 'disabled' : ''}>
+          <span>スキル：みぬく（のこり ${state.seeThroughLeft} / 3かい）</span><span class="cmd-key">[5]</span>
+        </button>` : ''}
+      </div>
+    </div>
+
+    <div class="w">
+      <div class="log-title">リアルタイム かいしゅう・こげつき ログ</div>
+      <div id="logList" class="log-list">${logsHtml}</div>
+      <div class="kbd">${cfg.hasSeeThrough ? '操作: 1融資 / 2カマ / 3追返 / 4勝負 / 5みぬく / P停止' : '操作: 1融資 / 2カマ / 3追返 / 4勝負 / P停止'}</div>
+    </div>
+  `;
+}
+
+function renderEnd(isClear) {
+  const cfg = MODES[state.mode];
+  const titleText = isClear ? 'ひろし かいほう！' : 'かいしゃ はたん…';
+  const subText = isClear ? `- ${cfg.label} CLEAR -` : `- ${cfg.label} GAME OVER -`;
+  const titleColor = isClear ? 'var(--ok)' : 'var(--uk)';
+  const story = isClear
+    ? `${state.day}にちめにして、ひろしは ${cfg.label} の じごくまどぐちで しゃっきん300まんえんを かんさいした！<br>クズだからこそ みぬける せんべつがんで、AIこっかを みごとに いきのびたのだ。`
+    : `${state.day}にちめ、ふりょうさいけんの やまにより かいしゃしきんが そこをついた……。<br>AIは れいてつに ひろしの さいむを ばいぞうさせ、ちかろうどうしせつへと てんそうした。`;
+  const gambleSign = state.stats.gambleNet > 0 ? `+${state.stats.gambleNet}` : `${state.stats.gambleNet}`;
+
+  return `
+    <div class="w">
+      <h1 style="color:${titleColor};">${titleText}</h1>
+      <div class="sub">${subText}</div>
+      <div class="hero-box">
+        <img class="hero-sp" src="${isClear ? getSprite('hirosi_grin') : getSprite('hirosi')}" alt="ひろし">
+      </div>
+      <div class="rules">${story}</div>
+      <div class="stat-grid" style="margin-top:6px;">
+        <div class="stat-line"><span class="dim">けいか にっすう</span><span class="t">${state.day}にち</span></div>
+        <div class="stat-line"><span class="dim">さいしゅう しきん</span><span>${Math.floor(state.fund)}まん</span></div>
+        <div class="stat-line"><span class="dim">おいかえしたクズ</span><span class="ok">${state.stats.rejectedKuzu}にん</span></div>
+        <div class="stat-line"><span class="dim">かしだおれ</span><span class="red">${state.stats.defaulted}けん</span></div>
+        <div class="stat-line"><span class="dim">かんさい けんすう</span><span class="ok">${state.stats.repaid}けん</span></div>
+        <div class="stat-line"><span class="dim">ヒントなし 遭遇</span><span class="us">${state.stats.blindCount}にん</span></div>
+        <div class="stat-line"><span class="dim">パチンコ しゅうし</span><span class="pur">${gambleSign}まん</span></div>
+        <div class="stat-line"><span class="dim">みのがし 優良客</span><span class="dim">${state.stats.rejectedGood}にん</span></div>
+      </div>
+    </div>
+    <div class="w">
+      <div class="cmd-grid">
+        <button class="c s" data-act="retry"><span>もういちど ${cfg.label} に いどむ</span><span class="cmd-key">[Enter]</span></button>
+        <button class="c" data-act="title"><span>タイトルへ もどる</span><span class="cmd-key">[Esc]</span></button>
+      </div>
+    </div>
+  `;
+}
+
+function render() {
+  const app = document.getElementById('app');
+  if (screen === 'title') app.innerHTML = renderTitle();
+  else if (screen === 'play') app.innerHTML = renderPlay();
+  else app.innerHTML = renderEnd(screen === 'clear');
+  syncBgm();
+}
+
+document.getElementById('app').addEventListener('click', (e) => {
+  unlockAndSyncBgm();
+  const btn = e.target.closest('[data-act]');
+  if (!btn || btn.disabled) return;
+  const act = btn.dataset.act;
+  if (btn.dataset.idx !== undefined) selectedCmd = Number(btn.dataset.idx);
+  if (btn.dataset.tidx !== undefined) titleIdx = Number(btn.dataset.tidx);
+
+  if (act === 'start-normal') startGame('normal');
+  else if (act === 'start-expert') startGame('expert');
+  else if (act === 'start-super') startGame('superExpert');
+  else if (act === 'retry') startGame(state.mode);
+  else if (act === 'bgm') toggleBgm();
+  else if (act === 'sfx') toggleSfx();
+  else if (act === 'pause') togglePause();
+  else if (act === 'title') {
+    stopTimer();
+    state.running = false;
+    screen = 'title';
+    SFX.cursor();
+    render();
+  }
+  else if (act === 'lend') doLend();
+  else if (act === 'probe') doProbe();
+  else if (act === 'reject') doReject();
+  else if (act === 'gamble') doGamble();
+  else if (act === 'seethrough') doSeeThrough();
+});
+
+document.addEventListener('keydown', (e) => {
+  unlockAndSyncBgm();
+  if (screen === 'title') {
+    if (e.key === '1') startGame('normal');
+    else if (e.key === '2') startGame('expert');
+    else if (e.key === '3') startGame('superExpert');
+    else if (e.key.toLowerCase() === 'b') toggleBgm();
+    else if (e.key.toLowerCase() === 'm') toggleSfx();
+    else if (e.key === 'ArrowUp') { e.preventDefault(); titleIdx = (titleIdx + 4) % 5; SFX.cursor(); render(); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); titleIdx = (titleIdx + 1) % 5; SFX.cursor(); render(); }
+    else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      if (titleIdx === 0) startGame('normal');
+      else if (titleIdx === 1) startGame('expert');
+      else if (titleIdx === 2) startGame('superExpert');
+      else if (titleIdx === 3) toggleBgm();
+      else toggleSfx();
+    }
+    return;
+  }
+  if (screen === 'clear' || screen === 'gameover') {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); startGame(state.mode); }
+    else if (e.key === 'Escape') { screen = 'title'; SFX.cursor(); render(); }
+    return;
+  }
+  if (screen === 'play') {
+    const cmdCount = MODES[state.mode].hasSeeThrough ? 5 : 4;
+    if (e.key === '1') doLend();
+    else if (e.key === '2') doProbe();
+    else if (e.key === '3') doReject();
+    else if (e.key === '4') doGamble();
+    else if (e.key === '5' || e.key.toLowerCase() === 's') doSeeThrough();
+    else if (e.key.toLowerCase() === 'p') togglePause();
+    else if (e.key.toLowerCase() === 'b') toggleBgm();
+    else if (e.key.toLowerCase() === 'm') toggleSfx();
+    else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      selectedCmd = (selectedCmd + cmdCount - 1) % cmdCount;
+      SFX.cursor();
+      render();
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      selectedCmd = (selectedCmd + 1) % cmdCount;
+      SFX.cursor();
+      render();
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      if (selectedCmd === 0) doLend();
+      else if (selectedCmd === 1) doProbe();
+      else if (selectedCmd === 2) doReject();
+      else if (selectedCmd === 3) doGamble();
+      else if (selectedCmd === 4) doSeeThrough();
+    }
+  }
+});
+
+window.onload = () => {
+  render();
+};
+</script>
+<!-- riken-access-counter -->
+<script>(function(){try{var d=new Date();var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));var day=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-day+3);var f=new Date(Date.UTC(t.getUTCFullYear(),0,4));var w=1+Math.round(((t-f)/864e5-3+((f.getUTCDay()+6)%7))/7);var k=location.pathname.replace(/^\/my-website\//,'').replace(/[^a-zA-Z0-9_-]+/g,'_')+'__'+t.getUTCFullYear()+'W'+('0'+w).slice(-2);fetch('https://abacus.jasoncameron.dev/hit/riken-my-website/'+k,{mode:'no-cors',keepalive:true});}catch(e){}})();</script>
+</body>
+</html>

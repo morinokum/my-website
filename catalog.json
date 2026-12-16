@@ -404,5 +404,12 @@
     "category": "ゲーム（スマホ向け）",
     "url": "https://morinokum.github.io/my-website/games/kinyu_dorei_hirosi_fc.html",
     "added": "2026-12-16"
+  },
+  {
+    "id": "game:day02_moon_jump",
+    "title": "DAY 2 ムーンジャンプ (MOON JUMP)",
+    "category": "ゲーム（スマホ向け）",
+    "url": "https://morinokum.github.io/my-website/games/day02_moon_jump.html",
+    "added": "2026-12-16"
   }
 ]

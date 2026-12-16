@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>DAY 2 ムーンジャンプ (MOON JUMP) | リ研工業</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --fc-blue: #0018b8;
+    --fc-dark: #06091e;
+    --fc-border: #ffffff;
+    --fc-gold: #ffd43b;
+    --fc-cyan: #22d3ee;
+    --fc-pink: #ff5d8f;
+    --fc-green: #4ade80;
+  }
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: #02030d;
+    color: #fff;
+    font-family: 'DotGothic16', monospace, sans-serif;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .arcade-shell {
+    width: 100%;
+    max-width: 540px;
+    height: 100%;
+    max-height: 820px;
+    display: flex;
+    flex-direction: column;
+    padding: 10px;
+    gap: 8px;
+  }
+  .fc-window {
+    background: var(--fc-blue);
+    border: 4px solid var(--fc-border);
+    box-shadow: 0 0 0 4px #000, 0 8px 24px rgba(0, 0, 0, 0.7);
+    border-radius: 4px;
+  }
+  .hud-bar {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr auto;
+    align-items: center;
+    padding: 8px 12px;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .hud-item {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+  }
+  .hud-label {
+    font-size: 11px;
+    color: #93c5fd;
+  }
+  .hud-val {
+    font-size: 18px;
+    color: #fff;
+  }
+  .hud-val.gold { color: var(--fc-gold); }
+  .hud-val.cyan { color: var(--fc-cyan); }
+  .mute-btn {
+    background: #0f172a;
+    color: #fff;
+    border: 2px solid #fff;
+    font-family: inherit;
+    font-size: 12px;
+    padding: 4px 8px;
+    cursor: pointer;
+  }
+  .stage-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 360px;
+    overflow: hidden;
+    background: var(--fc-dark);
+    border: 4px solid var(--fc-border);
+    box-shadow: 0 0 0 4px #000;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+  }
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(3, 6, 28, 0.86);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 10;
+  }
+  .overlay.hidden { display: none; }
+  .panel {
+    width: 100%;
+    max-width: 400px;
+    padding: 18px 16px;
+    text-align: center;
+  }
+  .badge {
+    display: inline-block;
+    background: var(--fc-gold);
+    color: #000;
+    padding: 2px 10px;
+    font-size: 13px;
+    margin-bottom: 8px;
+  }
+  .title {
+    font-size: 30px;
+    margin: 4px 0 8px;
+    color: var(--fc-cyan);
+    text-shadow: 3px 3px 0 #000;
+    letter-spacing: 1px;
+  }
+  .subtitle {
+    font-size: 14px;
+    line-height: 1.5;
+    color: #e2e8f0;
+    margin-bottom: 14px;
+  }
+  .rules {
+    background: rgba(0, 0, 0, 0.45);
+    border: 2px solid #60a5fa;
+    padding: 10px 12px;
+    text-align: left;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+  .btn-primary {
+    width: 100%;
+    padding: 12px 16px;
+    font-family: inherit;
+    font-size: 20px;
+    background: var(--fc-gold);
+    color: #000;
+    border: 3px solid #fff;
+    box-shadow: 0 4px 0 #92400e;
+    cursor: pointer;
+  }
+  .btn-primary:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #92400e;
+  }
+  .rank-big {
+    font-size: 46px;
+    color: var(--fc-gold);
+    text-shadow: 4px 4px 0 #000;
+    margin: 4px 0;
+  }
+  .result-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 12px 0 14px;
+    font-size: 14px;
+  }
+  .result-box {
+    background: rgba(0, 0, 0, 0.45);
+    border: 2px solid #93c5fd;
+    padding: 8px;
+  }
+  .controls-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    font-size: 13px;
+    gap: 8px;
+  }
+  .jump-hint {
+    color: var(--fc-gold);
+  }
+  .brand-tag {
+    color: #cbd5e1;
+    font-size: 12px;
+  }
+  .fever-banner {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, #f59e0b, #ef4444);
+    border: 2px solid #fff;
+    padding: 3px 12px;
+    font-size: 14px;
+    color: #fff;
+    text-shadow: 1px 1px 0 #000;
+    z-index: 5;
+    display: none;
+  }
+  .fever-banner.active { display: block; }
+</style>
+</head>
+<body>
+<div class="arcade-shell">
+  <div class="fc-window hud-bar">
+    <div class="hud-item">
+      <span class="hud-label">SCORE</span>
+      <span class="hud-val gold" id="hudScore">0</span>
+    </div>
+    <div class="hud-item">
+      <span class="hud-label">TIME</span>
+      <span class="hud-val cyan" id="hudTime">20.0</span>
+    </div>
+    <div class="hud-item">
+      <span class="hud-label">COMBO</span>
+      <span class="hud-val" id="hudCombo">0</span>
+    </div>
+    <button class="mute-btn" id="muteBtn" type="button">🔊 ON</button>
+  </div>
+
+  <div class="stage-wrap" id="stageWrap">
+    <div class="fever-banner" id="feverBanner">★ 2x FEVER TIME! ★</div>
+    <canvas id="gameCanvas" width="480" height="540"></canvas>
+
+    <div class="overlay" id="titleOverlay">
+      <div class="fc-window panel">
+        <div class="badge">DAY 2 / 1000人チャレンジ</div>
+        <h1 class="title">ムーンジャンプ</h1>
+        <p class="subtitle">1ボタンで月面を駆け抜けろ！<br>20秒間で「+登録」スターを集めよう</p>
+        <div class="rules">
+          <div>▶ <b>タップ / クリック / SPACE</b>：ジャンプ（2段ジャンプOK）</div>
+          <div>▶ <b>★ +登録スター</b>：+100点（5コンボで<b>2倍フィーバー</b>）</div>
+          <div>▶ <b>☄ 隕石・クレーター</b>：当たるとコンボ終了＆-50点</div>
+        </div>
+        <button class="btn-primary" id="startBtn" type="button">▶ START (20秒)</button>
+      </div>
+    </div>
+
+    <div class="overlay hidden" id="resultOverlay">
+      <div class="fc-window panel">
+        <div class="badge">TIME UP!</div>
+        <div class="rank-big" id="resRank">RANK S</div>
+        <div class="result-grid">
+          <div class="result-box">SCORE<br><b id="resScore" style="font-size:20px;color:#ffd43b;">0</b></div>
+          <div class="result-box">BEST<br><b id="resBest" style="font-size:20px;color:#22d3ee;">0</b></div>
+          <div class="result-box">STARS<br><b id="resStars">0</b></div>
+          <div class="result-box">MAX COMBO<br><b id="resMaxCombo">0</b></div>
+        </div>
+        <p class="subtitle" style="font-size:12px;margin-bottom:12px;">
+          リ研工業 YouTube (@NEO-qj9yf) 毎日ゲーム制作中！<br>ハイスコアをコメントで教えてね！
+        </p>
+        <button class="btn-primary" id="retryBtn" type="button">↻ もう一回あそぶ</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="fc-window controls-bar">
+    <span class="jump-hint">画面タップ / SPACE でジャンプ！</span>
+    <span class="brand-tag">リ研工業 DAY 2</span>
+  </div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width;
+  const H = canvas.height;
+  const GROUND_Y = H - 84;
+
+  const hudScore = document.getElementById('hudScore');
+  const hudTime = document.getElementById('hudTime');
+  const hudCombo = document.getElementById('hudCombo');
+  const feverBanner = document.getElementById('feverBanner');
+  const titleOverlay = document.getElementById('titleOverlay');
+  const resultOverlay = document.getElementById('resultOverlay');
+  const startBtn = document.getElementById('startBtn');
+  const retryBtn = document.getElementById('retryBtn');
+  const muteBtn = document.getElementById('muteBtn');
+
+  const resRank = document.getElementById('resScore');
+  const rankEl = document.getElementById('resRank');
+  const bestEl = document.getElementById('resBest');
+  const starsEl = document.getElementById('resStars');
+  const maxComboEl = document.getElementById('resMaxCombo');
+
+  const STORAGE_KEY = 'riken_day02_moon_jump_best';
+  let bestScore = Number(localStorage.getItem(STORAGE_KEY) || 0);
+  let muted = false;
+  let audioCtx = null;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+  }
+
+  function playTone(freq, endFreq, dur, type = 'square', vol = 0.08) {
+    if (muted) return;
+    ensureAudio();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + dur);
+    gain.gain.setValueAtTime(vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + dur);
+  }
+
+  muteBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    muted = !muted;
+    muteBtn.textContent = muted ? '🔇 OFF' : '🔊 ON';
+  });
+
+  const bgStars = Array.from({ length: 42 }, (_, i) => ({
+    x: (i * 97) % W,
+    y: (i * 53) % (GROUND_Y - 30),
+    s: (i % 3) + 1,
+    spd: 0.4 + (i % 3) * 0.35
+  }));
+
+  let state = 'title';
+  let score = 0;
+  let combo = 0;
+  let maxCombo = 0;
+  let starsGot = 0;
+  let timeLeft = 20.0;
+  let speed = 250;
+  let spawnTimer = 0;
+  let starTimer = 0;
+  let shakeTime = 0;
+  let lastTs = 0;
+
+  const player = {
+    x: 84,
+    y: GROUND_Y - 44,
+    w: 36,
+    h: 44,
+    vy: 0,
+    jumps: 0,
+    maxJumps: 2,
+    invuln: 0,
+    runTick: 0
+  };
+
+  const obstacles = [];
+  const collectibles = [];
+  const popups = [];
+
+  function resetGame() {
+    score = 0;
+    combo = 0;
+    maxCombo = 0;
+    starsGot = 0;
+    timeLeft = 20.0;
+    speed = 260;
+    spawnTimer = 0.7;
+    starTimer = 0.35;
+    shakeTime = 0;
+    player.y = GROUND_Y - player.h;
+    player.vy = 0;
+    player.jumps = 0;
+    player.invuln = 0;
+    obstacles.length = 0;
+    collectibles.length = 0;
+    popups.length = 0;
+    updateHud();
+  }
+
+  function startGame() {
+    ensureAudio();
+    resetGame();
+    state = 'playing';
+    titleOverlay.classList.add('hidden');
+    resultOverlay.classList.add('hidden');
+    playTone(440, 880, 0.14, 'square', 0.08);
+  }
+
+  function endGame() {
+    state = 'result';
+    feverBanner.classList.remove('active');
+    if (score > bestScore) {
+      bestScore = score;
+      localStorage.setItem(STORAGE_KEY, String(bestScore));
+    }
+    let rank = 'RANK C';
+    if (score >= 2200) rank = 'RANK S';
+    else if (score >= 1400) rank = 'RANK A';
+    else if (score >= 700) rank = 'RANK B';
+
+    rankEl.textContent = rank;
+    resRank.textContent = String(score);
+    bestEl.textContent = String(bestScore);
+    starsEl.textContent = String(starsGot);
+    maxComboEl.textContent = String(maxCombo);
+    resultOverlay.classList.remove('hidden');
+    playTone(523, 1046, 0.25, 'square', 0.08);
+  }
+
+  function doJump() {
+    if (state !== 'playing') return;
+    if (player.jumps < player.maxJumps) {
+      player.vy = player.jumps === 0 ? -520 : -460;
+      player.jumps += 1;
+      playTone(player.jumps === 1 ? 330 : 480, 740, 0.11, 'square', 0.07);
+      popups.push({
+        x: player.x + 12,
+        y: player.y + player.h,
+        text: player.jumps === 2 ? 'DOUBLE!' : 'JUMP!',
+        color: '#22d3ee',
+        life: 0.45
+      });
+    }
+  }
+
+  function updateHud() {
+    hudScore.textContent = String(score);
+    hudTime.textContent = Math.max(0, timeLeft).toFixed(1);
+    hudCombo.textContent = combo >= 5 ? `${combo} (2x)` : String(combo);
+    if (combo >= 5 && state === 'playing') {
+      feverBanner.classList.add('active');
+    } else {
+      feverBanner.classList.remove('active');
+    }
+  }
+
+  function spawnObstacle() {
+    const isMeteor = Math.random() < 0.52;
+    if (isMeteor) {
+      const high = Math.random() < 0.35;
+      obstacles.push({
+        kind: 'meteor',
+        x: W + 30,
+        y: high ? GROUND_Y - 96 : GROUND_Y - 38,
+        w: 32,
+        h: 32,
+        vx: speed * 1.18
+      });
+    } else {
+      obstacles.push({
+        kind: 'crater',
+        x: W + 30,
+        y: GROUND_Y - 14,
+        w: 44,
+        h: 18,
+        vx: speed
+      });
+    }
+  }
+
+  function spawnStar() {
+    const arc = Math.random();
+    const y = arc < 0.35 ? GROUND_Y - 126 : (arc < 0.7 ? GROUND_Y - 82 : GROUND_Y - 46);
+    collectibles.push({
+      x: W + 24,
+      y,
+      w: 28,
+      h: 28,
+      vx: speed,
+      bob: Math.random() * Math.PI * 2
+    });
+  }
+
+  function overlap(a, b, pad = 4) {
+    return (
+      a.x + pad < b.x + b.w - pad &&
+      a.x + a.w - pad > b.x + pad &&
+      a.y + pad < b.y + b.h - pad &&
+      a.y + a.h - pad > b.y + pad
+    );
+  }
+
+  function step(dt) {
+    for (const s of bgStars) {
+      s.x -= s.spd * (state === 'playing' ? 1.8 : 0.5);
+      if (s.x < 0) s.x = W;
+    }
+
+    if (state !== 'playing') return;
+
+    timeLeft -= dt;
+    if (timeLeft <= 0) {
+      timeLeft = 0;
+      updateHud();
+      endGame();
+      return;
+    }
+
+    speed = 260 + (20 - timeLeft) * 6.5;
+    player.runTick += dt * 12;
+    if (player.invuln > 0) player.invuln -= dt;
+    if (shakeTime > 0) shakeTime -= dt;
+
+    player.vy += 1450 * dt;
+    player.y += player.vy * dt;
+    if (player.y >= GROUND_Y - player.h) {
+      player.y = GROUND_Y - player.h;
+      player.vy = 0;
+      player.jumps = 0;
+    }
+
+    spawnTimer -= dt;
+    if (spawnTimer <= 0) {
+      spawnObstacle();
+      spawnTimer = Math.max(0.55, 1.15 - (20 - timeLeft) * 0.025 + Math.random() * 0.35);
+    }
+
+    starTimer -= dt;
+    if (starTimer <= 0) {
+      spawnStar();
+      starTimer = 0.48 + Math.random() * 0.32;
+    }
+
+    for (let i = collectibles.length - 1; i >= 0; i--) {
+      const c = collectibles[i];
+      c.x -= c.vx * dt;
+      c.bob += dt * 6;
+      if (overlap(player, c, 2)) {
+        combo += 1;
+        if (combo > maxCombo) maxCombo = combo;
+        starsGot += 1;
+        const mult = combo >= 5 ? 2 : 1;
+        const pts = 100 * mult;
+        score += pts;
+        playTone(combo >= 5 ? 880 : 660, 1320, 0.12, 'triangle', 0.09);
+        popups.push({
+          x: c.x,
+          y: c.y - 6,
+          text: mult === 2 ? `+${pts} 2x!` : `+${pts}`,
+          color: mult === 2 ? '#ffd43b' : '#4ade80',
+          life: 0.7
+        });
+        collectibles.splice(i, 1);
+        continue;
+      }
+      if (c.x < -40) collectibles.splice(i, 1);
+    }
+
+    for (let i = obstacles.length - 1; i >= 0; i--) {
+      const o = obstacles[i];
+      o.x -= o.vx * dt;
+      if (player.invuln <= 0 && overlap(player, o, 5)) {
+        combo = 0;
+        score = Math.max(0, score - 50);
+        player.invuln = 0.85;
+        shakeTime = 0.25;
+        playTone(180, 65, 0.22, 'sawtooth', 0.09);
+        popups.push({
+          x: player.x,
+          y: player.y - 8,
+          text: '-50 HIT!',
+          color: '#ff5d8f',
+          life: 0.75
+        });
+      }
+      if (o.x < -60) obstacles.splice(i, 1);
+    }
+
+    for (let i = popups.length - 1; i >= 0; i--) {
+      const p = popups[i];
+      p.y -= 36 * dt;
+      p.life -= dt;
+      if (p.life <= 0) popups.splice(i, 1);
+    }
+
+    updateHud();
+  }
+
+  function drawRabbit(x, y) {
+    if (player.invuln > 0 && Math.floor(player.invuln * 16) % 2 === 0) return;
+    ctx.save();
+    ctx.translate(x, y);
+    if (combo >= 5) {
+      ctx.fillStyle = 'rgba(255, 212, 59, 0.28)';
+      ctx.beginPath();
+      ctx.arc(18, 24, 28, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Ears
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(10, 0, 6, 14);
+    ctx.fillRect(20, 0, 6, 14);
+    ctx.fillStyle = '#ff5d8f';
+    ctx.fillRect(12, 3, 2, 9);
+    ctx.fillRect(22, 3, 2, 9);
+    // Head & Visor
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(7, 12, 22, 16);
+    ctx.fillStyle = '#22d3ee';
+    ctx.fillRect(16, 15, 11, 8);
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(22, 17, 3, 3);
+    // Suit body
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(9, 28, 18, 11);
+    ctx.fillStyle = '#3b82f6';
+    ctx.fillRect(12, 30, 12, 5);
+    // Legs
+    const legShift = player.jumps > 0 ? 3 : Math.sin(player.runTick) * 3;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(10, 39, 6, 5 + (legShift > 0 ? 0 : -2));
+    ctx.fillRect(20, 39, 6, 5 + (legShift < 0 ? 0 : -2));
+    ctx.restore();
+  }
+
+  function draw() {
+    ctx.save();
+    if (shakeTime > 0) {
+      ctx.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
+    }
+
+    // Sky
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, '#04071a');
+    grad.addColorStop(1, '#121942');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Distant Earth
+    ctx.fillStyle = '#1d4ed8';
+    ctx.beginPath();
+    ctx.arc(W - 76, 82, 34, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#4ade80';
+    ctx.fillRect(W - 92, 68, 18, 12);
+    ctx.fillRect(W - 70, 82, 16, 14);
+
+    // Stars
+    ctx.fillStyle = '#ffffff';
+    for (const s of bgStars) {
+      ctx.fillRect(s.x, s.y, s.s, s.s);
+    }
+
+    // Moon Ground
+    ctx.fillStyle = '#64748b';
+    ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillRect(0, GROUND_Y, W, 6);
+    ctx.fillStyle = '#475569';
+    for (let gx = 16; gx < W; gx += 64) {
+      ctx.fillRect(gx, GROUND_Y + 22, 22, 8);
+      ctx.fillRect(gx + 34, GROUND_Y + 46, 16, 6);
+    }
+
+    // Collectibles (+登録 Stars)
+    for (const c of collectibles) {
+      const cy = c.y + Math.sin(c.bob) * 4;
+      ctx.fillStyle = '#ffd43b';
+      ctx.fillRect(c.x + 4, cy + 4, 20, 20);
+      ctx.fillStyle = '#fffbeb';
+      ctx.fillRect(c.x + 8, cy + 8, 12, 12);
+      ctx.fillStyle = '#000';
+      ctx.font = 'bold 10px DotGothic16, monospace';
+      ctx.fillText('+登録', c.x, cy - 2);
+    }
+
+    // Obstacles
+    for (const o of obstacles) {
+      if (o.kind === 'meteor') {
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(o.x + 16, o.y + 16, 15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fca5a5';
+        ctx.fillRect(o.x + 8, o.y + 8, 7, 7);
+      } else {
+        ctx.fillStyle = '#020617';
+        ctx.fillRect(o.x, o.y + 4, o.w, o.h);
+        ctx.fillStyle = '#f97316';
+        ctx.fillRect(o.x + 2, o.y, o.w - 4, 4);
+      }
+    }
+
+    drawRabbit(player.x, player.y);
+
+    // Popups
+    ctx.font = 'bold 14px DotGothic16, monospace';
+    for (const p of popups) {
+      ctx.fillStyle = p.color;
+      ctx.fillText(p.text, p.x, p.y);
+    }
+
+    ctx.restore();
+  }
+
+  function loop(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    step(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  startBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    startGame();
+  });
+  retryBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    startGame();
+  });
+
+  const stageWrap = document.getElementById('stageWrap');
+  stageWrap.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button')) return;
+    doJump();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+      e.preventDefault();
+      if (state === 'playing') doJump();
+    }
+  });
+
+  requestAnimationFrame(loop);
+})();
+</script>
+<!-- riken-access-counter -->
+<script>(function(){try{var d=new Date();var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));var day=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-day+3);var f=new Date(Date.UTC(t.getUTCFullYear(),0,4));var w=1+Math.round(((t-f)/864e5-3+((f.getUTCDay()+6)%7))/7);var k=location.pathname.replace(/^\\/my-website\\//,'').replace(/[^a-zA-Z0-9_-]+/g,'_')+'__'+t.getUTCFullYear()+'W'+('0'+w).slice(-2);fetch('https://abacus.jasoncameron.dev/hit/riken-my-website/'+k,{mode:'no-cors',keepalive:true});}catch(e){}})();</script>
+</body>
+</html>

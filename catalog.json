@@ -418,5 +418,12 @@
     "category": "ゲーム（スマホ向け）",
     "url": "https://morinokum.github.io/my-website/games/singularity_fc.html",
     "added": "2026-12-18"
+  },
+  {
+    "id": "app:youtube_slide_maker",
+    "title": "YouTube スライド投稿メーカー",
+    "category": "アプリ",
+    "url": "https://morinokum.github.io/my-website/apps/youtube_slide_maker.html",
+    "added": "2026-12-28"
   }
 ]

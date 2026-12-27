@@ -1,0 +1,2749 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YouTube スライド投稿メーカー（JSON流し込み＆SVGイラスト自動描画対応版）</title>
+  <style>
+    /* =========================================
+       デザインシステム（ダークスタジオ調）
+       ========================================= */
+    :root {
+      --bg-app: #0c0c10;
+      --bg-panel: #14141a;
+      --bg-card: #1d1d26;
+      --bg-input: #101015;
+      --bg-hover: #272733;
+      --border: #2a2a36;
+      --border-strong: #3e3e50;
+      --text-main: #f4f4f6;
+      --text-sub: #a1a1aa;
+      --text-muted: #71717a;
+      --accent: #ff0033;
+      --accent-hover: #e0002d;
+      --accent-soft: rgba(255, 0, 51, 0.16);
+      --blue: #3ea6ff;
+      --green: #10b981;
+      --purple: #8b5cf6;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      --font-sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", "Meiryo", system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg-app);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s, opacity 0.15s;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #363646; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #525268; }
+
+    /* =========================================
+       アプリ全体レイアウト
+       ========================================= */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      min-height: 640px;
+    }
+
+    /* ヘッダー */
+    .app-header {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 24px;
+      background: var(--accent);
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 10px rgba(255, 0, 51, 0.4);
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .brand-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: rgba(139, 92, 246, 0.18);
+      border: 1px solid rgba(139, 92, 246, 0.5);
+      color: #c4b5fd;
+      white-space: nowrap;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* 共通ボタン */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 11px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--bg-hover);
+      border-color: #5c5c74;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-ai {
+      background: linear-gradient(135deg, #7c3aed, #2563eb);
+      border-color: rgba(255, 255, 255, 0.22);
+      color: #fff;
+      box-shadow: 0 2px 12px rgba(124, 58, 237, 0.35);
+    }
+    .btn-ai:hover:not(:disabled) { filter: brightness(1.1); }
+
+    .btn-prompt {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+    .btn-prompt:hover:not(:disabled) { background: rgba(16, 185, 129, 0.24); }
+
+    .btn-blue {
+      background: rgba(62, 166, 255, 0.14);
+      border-color: rgba(62, 166, 255, 0.45);
+      color: #7cc4ff;
+    }
+    .btn-blue:hover:not(:disabled) { background: rgba(62, 166, 255, 0.24); }
+
+    .btn-sm { padding: 5px 9px; font-size: 11px; }
+
+    .btn-icon {
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-icon:hover:not(:disabled) {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .divider-v {
+      width: 1px;
+      height: 20px;
+      background: var(--border-strong);
+      margin: 0 2px;
+    }
+
+    /* =========================================
+       3ペインワークスペース
+       ========================================= */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 244px 1fr 360px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* 左ペイン：スライド一覧 */
+    .panel-left {
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .panel-header {
+      padding: 11px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .panel-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .slide-counter {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: var(--accent-soft);
+      color: #ff6b81;
+    }
+
+    .slide-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .slide-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .slide-item:hover { background: var(--bg-hover); }
+    .slide-item.active {
+      border-color: var(--accent);
+      background: rgba(255, 0, 51, 0.08);
+    }
+
+    .slide-thumb-wrap {
+      width: 56px;
+      height: 56px;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #000;
+      flex-shrink: 0;
+      position: relative;
+      border: 1px solid var(--border-strong);
+    }
+    .slide-thumb-wrap canvas { width: 100%; height: 100%; display: block; }
+
+    .slide-num-badge {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      background: rgba(0, 0, 0, 0.82);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .slide-svg-dot {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      background: rgba(139, 92, 246, 0.92);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
+
+    .slide-meta { flex: 1; min-width: 0; }
+    .slide-meta-title {
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 4px;
+    }
+    .slide-meta-actions { display: flex; gap: 3px; }
+    .slide-meta-actions .btn-icon { width: 23px; height: 23px; font-size: 11px; }
+
+    .left-footer {
+      padding: 10px;
+      border-top: 1px solid var(--border);
+      background: #111116;
+    }
+
+    /* 中央ペイン：キャンバス＋投稿文 */
+    .panel-center {
+      background: radial-gradient(circle at center, #181822 0%, #0c0c10 100%);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .canvas-toolbar {
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(20, 20, 26, 0.92);
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .center-scroll {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+      gap: 14px;
+    }
+
+    .canvas-frame {
+      position: relative;
+      width: min(100%, 490px);
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.1);
+      background: #000;
+      user-select: none;
+      touch-action: none;
+      flex-shrink: 0;
+    }
+    .canvas-frame.drag-over {
+      box-shadow: 0 0 0 3px var(--accent), 0 18px 50px rgba(255, 0, 51, 0.35);
+    }
+
+    #mainCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    #mainCanvas:active { cursor: grabbing; }
+
+    .canvas-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* 中央下部：YouTube投稿文ボックス */
+    .post-caption-box {
+      width: min(100%, 490px);
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .post-caption-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    /* 右ペイン：編集パネル */
+    .panel-right {
+      background: var(--bg-panel);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--border);
+      background: #111116;
+      flex-shrink: 0;
+    }
+
+    .tab-btn {
+      padding: 10px 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+      border-bottom: 2px solid transparent;
+    }
+    .tab-btn:hover { color: var(--text-main); }
+    .tab-btn.active {
+      color: #fff;
+      border-bottom-color: var(--accent);
+      background: rgba(255, 0, 51, 0.06);
+    }
+
+    .tab-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 13px;
+      display: none;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .tab-content.active { display: flex; }
+
+    /* カード・フォーム */
+    .prop-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .prop-card-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+    .label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-sub);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .label-val { color: var(--text-main); font-variant-numeric: tabular-nums; }
+
+    input[type="text"],
+    textarea,
+    select {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 7px 9px;
+      color: var(--text-main);
+      outline: none;
+    }
+    input[type="text"]:focus,
+    textarea:focus,
+    select:focus { border-color: var(--accent); }
+
+    textarea { resize: vertical; min-height: 60px; }
+
+    .code-textarea {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.45;
+      min-height: 120px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .segmented {
+      display: flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      gap: 2px;
+    }
+    .segmented button {
+      flex: 1;
+      padding: 5px 3px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 4px;
+      color: var(--text-sub);
+    }
+    .segmented button.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* テーマグリッド */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .theme-chip {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      font-size: 11px;
+      font-weight: 600;
+      text-align: left;
+    }
+    .theme-chip:hover { border-color: var(--accent); }
+    .theme-chip.active {
+      border-color: var(--accent);
+      background: rgba(255, 0, 51, 0.12);
+    }
+    .theme-swatch {
+      width: 15px;
+      height: 15px;
+      border-radius: 4px;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    /* トグルスイッチ */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 38px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider-toggle {
+      position: absolute;
+      inset: 0;
+      background: #3a3a46;
+      border-radius: 99px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .slider-toggle::before {
+      content: "";
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      left: 3px;
+      bottom: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform 0.2s;
+    }
+    .switch input:checked + .slider-toggle { background: var(--accent); }
+    .switch input:checked + .slider-toggle::before { transform: translateX(18px); }
+
+    /* ドロップゾーン */
+    .dropzone {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 13px 10px;
+      text-align: center;
+      background: var(--bg-input);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .dropzone:hover {
+      border-color: var(--accent);
+      background: rgba(255, 0, 51, 0.05);
+    }
+
+    /* =========================================
+       モーダル
+       ========================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: min(100%, 660px);
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      max-height: 90vh;
+    }
+    .modal-header {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-title { font-size: 14px; font-weight: 800; }
+    .modal-body {
+      padding: 15px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .modal-footer {
+      padding: 11px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      background: #111116;
+    }
+
+    .json-textarea {
+      min-height: 260px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .error-box {
+      display: none;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 0, 51, 0.14);
+      border: 1px solid rgba(255, 0, 51, 0.5);
+      color: #ff9aa9;
+      font-size: 12px;
+      white-space: pre-wrap;
+    }
+    .error-box.show { display: block; }
+
+    /* YouTube風プレビューモーダル */
+    .yt-preview-modal {
+      width: min(100%, 430px);
+      background: #0f0f0f;
+      border: 1px solid #2b2b2b;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75);
+      display: flex;
+      flex-direction: column;
+      max-height: 92vh;
+    }
+    .yt-post-header {
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #222;
+    }
+    .yt-channel-info { display: flex; align-items: center; gap: 10px; }
+    .yt-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff0033, #ff7b00);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 12px;
+      color: #fff;
+    }
+    .yt-channel-name { font-size: 13px; font-weight: 700; color: #f1f1f1; }
+    .yt-post-time { font-size: 11px; color: #aaa; }
+    .yt-post-caption {
+      padding: 10px 14px;
+      font-size: 12px;
+      color: #e4e4e7;
+      white-space: pre-wrap;
+      max-height: 92px;
+      overflow-y: auto;
+      border-bottom: 1px solid #1e1e1e;
+    }
+    .yt-carousel-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+      background: #000;
+      touch-action: pan-y;
+    }
+    .yt-carousel-track {
+      display: flex;
+      height: 100%;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .yt-carousel-slide { min-width: 100%; height: 100%; }
+    .yt-carousel-slide img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+    .yt-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(15, 15, 15, 0.78);
+      color: #fff;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+    .yt-nav-prev { left: 10px; }
+    .yt-nav-next { right: 10px; }
+    .yt-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px;
+      background: #0f0f0f;
+    }
+    .yt-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #555;
+      cursor: pointer;
+    }
+    .yt-dot.active { background: #fff; transform: scale(1.25); }
+    .yt-post-footer {
+      padding: 0 14px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #aaa;
+      font-size: 12px;
+    }
+
+    /* トースト通知 */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #23232e;
+      color: #fff;
+      border: 1px solid var(--border-strong);
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 200;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* レスポンシブ */
+    @media (max-width: 1120px) {
+      .workspace { grid-template-columns: 210px 1fr 320px; }
+    }
+    @media (max-width: 880px) {
+      .app-shell { height: auto; min-height: 100vh; }
+      .workspace { grid-template-columns: 1fr; overflow: visible; }
+      .panel-left { border-right: none; border-bottom: 1px solid var(--border); }
+      .slide-list { flex-direction: row; overflow-x: auto; overflow-y: hidden; }
+      .slide-item { min-width: 175px; }
+      .panel-right { border-left: none; border-top: 1px solid var(--border); }
+      .divider-v { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ヘッダー -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>
+        </div>
+        <div class="brand-title">YouTube スライド投稿メーカー</div>
+        <span class="brand-badge">JSON＆SVGイラスト対応</span>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn btn-ai" id="btnOpenJsonModal">📋 JSON流し込み</button>
+        <button class="btn btn-prompt" id="btnCopyPrompt">🤖 AI依頼プロンプトをコピー</button>
+        <span class="divider-v"></span>
+        <button class="btn" id="btnSaveJson" title="JSONファイル保存">💾 JSON保存</button>
+        <button class="btn" id="btnLoadJson" title="JSONファイル読込">📂 JSON読込</button>
+        <span class="divider-v"></span>
+        <button class="btn btn-blue" id="btnPreview">📱 YouTube風プレビュー</button>
+        <button class="btn" id="btnExportPng">🖼 PNG保存</button>
+        <button class="btn btn-primary" id="btnExportZip">📦 全スライドZIP保存</button>
+      </div>
+    </header>
+
+    <!-- メイン3ペイン -->
+    <main class="workspace">
+      <!-- 左ペイン：スライド一覧 -->
+      <aside class="panel-left">
+        <div class="panel-header">
+          <span class="panel-title">スライド一覧</span>
+          <span class="slide-counter" id="slideCounter">4 / 10枚</span>
+        </div>
+        <div class="slide-list" id="slideList"></div>
+        <div class="left-footer">
+          <button class="btn btn-primary" id="btnAddSlide" style="width:100%;">＋ スライドを追加</button>
+        </div>
+      </aside>
+
+      <!-- 中央ペイン：1080×1080プレビュー＋投稿文 -->
+      <section class="panel-center">
+        <div class="canvas-toolbar">
+          <div class="toolbar-group">
+            <button class="btn btn-sm" id="btnDuplicateSlide">📄 複製</button>
+            <button class="btn btn-sm" id="btnMoveUp">◀ 前へ</button>
+            <button class="btn btn-sm" id="btnMoveDown">次へ ▶</button>
+            <button class="btn btn-sm" id="btnDeleteSlide" style="color:#ff7b8a;">🗑 削除</button>
+          </div>
+          <div class="toolbar-group">
+            <span style="font-size:11px; color:var(--text-sub);" id="activeSlideLabel">スライド 1 / 4（1080×1080px）</span>
+          </div>
+        </div>
+
+        <div class="center-scroll">
+          <div class="canvas-frame" id="canvasFrame">
+            <canvas id="mainCanvas" width="1080" height="1080"></canvas>
+          </div>
+          <div class="canvas-hint">
+            💡 背景画像は D&amp;D / <b>Ctrl+V</b> で追加、キャンバス上でドラッグ移動できます
+          </div>
+
+          <div class="post-caption-box">
+            <div class="post-caption-header">
+              <span>📝 YouTube 投稿用キャプション（postText）</span>
+              <button class="btn btn-sm btn-blue" id="btnCopyPostText">📋 コピー</button>
+            </div>
+            <textarea id="inpPostText" rows="3" placeholder="YouTubeの投稿欄に貼り付ける本文・ハッシュタグ..."></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右ペイン：編集パネル -->
+      <aside class="panel-right">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="text">テキスト</button>
+          <button class="tab-btn" data-tab="svg">🎨 SVG</button>
+          <button class="tab-btn" data-tab="bg">背景画像</button>
+          <button class="tab-btn" data-tab="theme">テーマ</button>
+        </div>
+
+        <!-- タブ1：テキスト＆レイアウト -->
+        <div class="tab-content active" id="tab-text">
+          <div class="prop-card">
+            <div class="prop-card-title">レイアウト</div>
+            <div class="segmented" id="layoutSeg">
+              <button data-val="cover">表紙</button>
+              <button data-val="point">解説</button>
+              <button data-val="list">リスト</button>
+              <button data-val="quote">引用</button>
+              <button data-val="summary">まとめ</button>
+            </div>
+          </div>
+
+          <div class="prop-card">
+            <div class="prop-card-title">テキスト内容</div>
+            <div class="field">
+              <span class="label">バッジ / ステップ</span>
+              <input type="text" id="inpBadge" placeholder="例: STEP 1">
+            </div>
+            <div class="field">
+              <span class="label">見出し（改行対応）</span>
+              <textarea id="inpTitle" rows="2" placeholder="メイン見出し..."></textarea>
+            </div>
+            <div class="field">
+              <span class="label">本文 / 箇条書き（改行対応）</span>
+              <textarea id="inpBody" rows="4" placeholder="本文や箇条書き..."></textarea>
+            </div>
+            <div class="field">
+              <span class="label">フッターテキスト（任意）</span>
+              <input type="text" id="inpFooter" placeholder="例: スワイプして次へ →">
+            </div>
+          </div>
+
+          <div class="prop-card">
+            <div class="prop-card-title">文字サイズ微調整</div>
+            <div class="field">
+              <div class="label"><span>見出しサイズ</span><span class="label-val" id="valTitleSize">70px</span></div>
+              <input type="range" id="rngTitleSize" min="36" max="110" value="70">
+            </div>
+            <div class="field">
+              <div class="label"><span>本文サイズ</span><span class="label-val" id="valBodySize">36px</span></div>
+              <input type="range" id="rngBodySize" min="22" max="64" value="36">
+            </div>
+          </div>
+        </div>
+
+        <!-- タブ2：SVGイラスト設定 -->
+        <div class="tab-content" id="tab-svg">
+          <div class="prop-card">
+            <div class="prop-card-title">
+              <span>🎨 SVGイラスト設定</span>
+              <button class="btn btn-sm" id="btnClearSvg" style="color:#ff7b8a;">クリア</button>
+            </div>
+
+            <div class="field">
+              <span class="label">配置モード（svgMode）</span>
+              <div class="segmented" id="svgModeSeg">
+                <button data-val="bottom">下部大きく</button>
+                <button data-val="right">右側大きく</button>
+                <button data-val="card">中央カード</button>
+                <button data-val="bg">背景全面</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="label"><span>イラストサイズ倍率</span><span class="label-val" id="valSvgScale">100%</span></div>
+              <input type="range" id="rngSvgScale" min="50" max="150" value="100">
+            </div>
+
+            <div class="field">
+              <div class="label"><span>イラスト透明度</span><span class="label-val" id="valSvgOpacity">100%</span></div>
+              <input type="range" id="rngSvgOpacity" min="10" max="100" value="100">
+            </div>
+
+            <div class="field-row">
+              <div>
+                <div style="font-weight:600; font-size:12px;">背景枠（半透明カード）</div>
+                <div style="font-size:11px; color:var(--text-muted);">イラスト背後に枠を表示</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="chkSvgCardBg" checked>
+                <span class="slider-toggle"></span>
+              </label>
+            </div>
+
+            <div class="field">
+              <span class="label">SVGコード直接編集（生の&lt;svg&gt;またはdata URI）</span>
+              <textarea class="code-textarea" id="inpSvgCode" placeholder="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 260'>...</svg>"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- タブ3：背景画像（bgImage） -->
+        <div class="tab-content" id="tab-bg">
+          <div class="prop-card">
+            <div class="prop-card-title">背景画像（bgImage）</div>
+            <div class="dropzone" id="imgDropzone">
+              <div style="font-size:11px; color:var(--text-sub);">
+                📁 クリックして画像を選択<br>または D&amp;D / <b>Ctrl+V</b> で貼り付け
+              </div>
+            </div>
+            <input type="file" id="imgFileInput" accept="image/*" style="display:none;">
+
+            <div class="field">
+              <div class="label"><span>拡大縮小</span><span class="label-val" id="valImgScale">100%</span></div>
+              <input type="range" id="rngImgScale" min="50" max="250" value="100">
+            </div>
+            <div class="field">
+              <div class="label"><span>暗幕オーバーレイ</span><span class="label-val" id="valOverlay">35%</span></div>
+              <input type="range" id="rngOverlay" min="0" max="90" value="35">
+            </div>
+            <div class="field-row">
+              <button class="btn btn-sm" id="btnResetImgPos">位置リセット</button>
+              <button class="btn btn-sm" id="btnRemoveImg" style="color:#ff7b8a;">画像を削除</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- タブ4：テーマカラー＆共通設定 -->
+        <div class="tab-content" id="tab-theme">
+          <div class="prop-card">
+            <div class="prop-card-title">テーマカラー（6種）</div>
+            <div class="theme-grid" id="themeGrid">
+              <button class="theme-chip" data-theme="midnight"><span class="theme-swatch" style="background:linear-gradient(135deg,#0f172a,#6366f1);"></span>midnight</button>
+              <button class="theme-chip" data-theme="crimson"><span class="theme-swatch" style="background:linear-gradient(135deg,#180c12,#ff0033);"></span>crimson</button>
+              <button class="theme-chip" data-theme="emerald"><span class="theme-swatch" style="background:linear-gradient(135deg,#051f1a,#10b981);"></span>emerald</button>
+              <button class="theme-chip" data-theme="amber"><span class="theme-swatch" style="background:linear-gradient(135deg,#211307,#f59e0b);"></span>amber</button>
+              <button class="theme-chip" data-theme="royal"><span class="theme-swatch" style="background:linear-gradient(135deg,#140a29,#a855f7);"></span>royal</button>
+              <button class="theme-chip" data-theme="clean"><span class="theme-swatch" style="background:linear-gradient(135deg,#f8fafc,#0f172a);"></span>clean</button>
+            </div>
+            <button class="btn btn-sm btn-blue" id="btnApplyThemeAll" style="width:100%;">✨ 全スライドにこのテーマを適用</button>
+          </div>
+
+          <div class="prop-card">
+            <div class="prop-card-title">ページインジケーター</div>
+            <div class="field-row">
+              <div>
+                <div style="font-weight:600; font-size:12px;">下部ドット＆ページ番号</div>
+                <div style="font-size:11px; color:var(--text-muted);">1 / 4 などの表示</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="chkIndicator" checked>
+                <span class="slider-toggle"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- JSON流し込みモーダル -->
+  <div class="modal-backdrop" id="jsonModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">📋 JSON流し込み（AIチャットの出力をそのまま貼り付け）</div>
+        <button class="btn-icon" id="btnCloseJsonModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:12px; color:var(--text-sub);">
+          <code>bgImage</code> や <code>svg</code> フィールドを含むJSONを貼り付けてください。前後の挨拶文やコードブロック（<code>```json ... ```</code>）が混ざっていても自動で抽出します。
+        </div>
+        <textarea class="json-textarea" id="jsonPasteInput" placeholder='{"theme": "midnight", "postText": "...", "slides": [ ... ]}'></textarea>
+        <div class="error-box" id="jsonErrorBox"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" id="btnLoadCurrentToModal">現在のJSONを表示</button>
+        <button class="btn" id="btnCancelJsonModal">キャンセル</button>
+        <button class="btn btn-ai" id="btnApplyJson">✨ 全スライドに反映する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- YouTube風スワイププレビューモーダル -->
+  <div class="modal-backdrop" id="previewModal">
+    <div class="yt-preview-modal">
+      <div class="yt-post-header">
+        <div class="yt-channel-info">
+          <div class="yt-avatar">YT</div>
+          <div>
+            <div class="yt-channel-name">あなたのチャンネル</div>
+            <div class="yt-post-time">たった今 • 公開</div>
+          </div>
+        </div>
+        <button class="btn-icon" id="btnClosePreview">✕</button>
+      </div>
+
+      <div class="yt-post-caption" id="previewCaption"></div>
+
+      <div class="yt-carousel-viewport" id="previewViewport">
+        <div class="yt-carousel-track" id="previewTrack"></div>
+        <button class="yt-nav-btn yt-nav-prev" id="previewPrev">‹</button>
+        <button class="yt-nav-btn yt-nav-next" id="previewNext">›</button>
+      </div>
+
+      <div class="yt-dots" id="previewDots"></div>
+
+      <div class="yt-post-footer">
+        <span>👍 1.2K &nbsp;&nbsp; 👎 &nbsp;&nbsp; 💬 48</span>
+        <span id="previewCounterText">1 / 4</span>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none;">
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* ============================================================
+         定数・6種テーマ定義
+         ============================================================ */
+      const CANVAS_SIZE = 1080;
+      const MAX_SLIDES = 10;
+
+      const THEMES = {
+        midnight: {
+          name: "midnight",
+          bg1: "#0f172a",
+          bg2: "#1e1b4b",
+          cardBg: "rgba(99, 102, 241, 0.14)",
+          cardBorder: "rgba(129, 140, 248, 0.32)",
+          accent: "#6366f1",
+          accentText: "#ffffff",
+          title: "#f8fafc",
+          body: "#e2e8f0",
+          muted: "#94a3b8",
+          isLight: false
+        },
+        crimson: {
+          name: "crimson",
+          bg1: "#140b0f",
+          bg2: "#2c0d19",
+          cardBg: "rgba(255, 0, 51, 0.12)",
+          cardBorder: "rgba(255, 77, 109, 0.32)",
+          accent: "#ff0033",
+          accentText: "#ffffff",
+          title: "#ffffff",
+          body: "#f4f4f5",
+          muted: "#fca5a5",
+          isLight: false
+        },
+        emerald: {
+          name: "emerald",
+          bg1: "#051d17",
+          bg2: "#0a3329",
+          cardBg: "rgba(16, 185, 129, 0.12)",
+          cardBorder: "rgba(52, 211, 153, 0.3)",
+          accent: "#10b981",
+          accentText: "#042f2e",
+          title: "#ecfdf5",
+          body: "#d1fae5",
+          muted: "#6ee7b7",
+          isLight: false
+        },
+        amber: {
+          name: "amber",
+          bg1: "#1f1206",
+          bg2: "#3b1d08",
+          cardBg: "rgba(245, 158, 11, 0.13)",
+          cardBorder: "rgba(251, 191, 36, 0.32)",
+          accent: "#f59e0b",
+          accentText: "#1c1917",
+          title: "#fffbeb",
+          body: "#fef3c7",
+          muted: "#fcd34d",
+          isLight: false
+        },
+        royal: {
+          name: "royal",
+          bg1: "#140a29",
+          bg2: "#28114d",
+          cardBg: "rgba(168, 85, 247, 0.14)",
+          cardBorder: "rgba(192, 132, 252, 0.32)",
+          accent: "#a855f7",
+          accentText: "#ffffff",
+          title: "#faf5ff",
+          body: "#e9d5ff",
+          muted: "#d8b4fe",
+          isLight: false
+        },
+        clean: {
+          name: "clean",
+          bg1: "#f8fafc",
+          bg2: "#e2e8f0",
+          cardBg: "rgba(255, 255, 255, 0.88)",
+          cardBorder: "rgba(15, 23, 42, 0.14)",
+          accent: "#0f172a",
+          accentText: "#ffffff",
+          title: "#0f172a",
+          body: "#334155",
+          muted: "#64748b",
+          isLight: true
+        }
+      };
+
+      // 旧テーマ名のフォールバックマッピング
+      const THEME_ALIAS = {
+        dark: "crimson",
+        blue: "midnight",
+        orange: "amber",
+        green: "emerald",
+        purple: "royal",
+        minimal: "clean"
+      };
+
+      const VALID_LAYOUTS = ["cover", "point", "list", "quote", "summary"];
+      const VALID_SVG_MODES = ["bottom", "right", "card", "bg"];
+
+      function resolveThemeKey(key) {
+        if (THEMES[key]) return key;
+        if (THEME_ALIAS[key]) return THEME_ALIAS[key];
+        return "midnight";
+      }
+
+      /* ============================================================
+         AIチャット依頼用プロンプト（bgImage & svg対応）
+         ============================================================ */
+      const AI_PROMPT_TEMPLATE = `以下のテーマで、YouTubeの複数画像スライド投稿（1080×1080px カルーセル形式）用のイラスト付きJSONを作成してください。
+
+【テーマ】
+（ここに作りたいテーマを入力してください）
+
+【出力ルール】
+- スライド枚数は 4〜6枚（最大10枚）にしてください。
+- 1枚目は layout: "cover"、最後は layout: "summary" にしてください。
+- 各スライドに、内容が直感的に伝わるカラフルなベクターイラストを "svg" フィールド（viewBox付きの <svg ...>...</svg>）として必ず入れてください。
+- "svgMode" は "bottom"（下部大きく）| "right"（右側大きく）| "card"（中央カード）| "bg"（背景全面）から最適なものを選んでください（省略時は "bottom"）。
+- 必要に応じて "bgImage" に背景用の data:image/svg+xml;utf8,... を指定できます。
+- 以下のJSONスキーマに従い、JSONコードブロックで出力してください。
+
+\`\`\`json
+{
+  "postText": "YouTube投稿用の本文とハッシュタグ",
+  "theme": "midnight",
+  "slides": [
+    {
+      "layout": "cover",
+      "badge": "📘 解説ガイド",
+      "title": "目を引く表紙タイトル\\n（2行程度）",
+      "body": "読むメリットを簡潔に1〜2行で記載",
+      "svgMode": "bottom",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 240'><rect x='40' y='20' width='320' height='200' rx='24' fill='#312e81' stroke='#818cf8' stroke-width='4'/><circle cx='200' cy='120' r='55' fill='#6366f1'/></svg>"
+    },
+    {
+      "layout": "point",
+      "badge": "POINT 01",
+      "title": "1つ目のポイント見出し",
+      "body": "わかりやすい解説文を\\n2〜3行で記載します。",
+      "svgMode": "bottom",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 240'>...</svg>"
+    }
+  ]
+}
+\`\`\`
+
+※ theme は "midnight" | "crimson" | "emerald" | "amber" | "royal" | "clean" から選んでください。
+※ layout は "cover" | "point" | "list" | "quote" | "summary" から選んでください。`;
+
+      /* ============================================================
+         状態管理
+         ============================================================ */
+      let state = {
+        theme: "midnight",
+        postText: "",
+        showIndicator: true,
+        activeSlideIndex: 0,
+        slides: []
+      };
+
+      function normalizeSlide(raw = {}, idx = 0, total = 4) {
+        const layout = VALID_LAYOUTS.includes(raw.layout) ? raw.layout : "point";
+        const svgMode = VALID_SVG_MODES.includes(raw.svgMode) ? raw.svgMode : "bottom";
+        const defaultTitleSize = layout === "cover" ? 74 : 62;
+        const defaultBodySize = layout === "list" ? 34 : 34;
+
+        return {
+          layout,
+          theme: raw.theme ? resolveThemeKey(raw.theme) : null, // nullなら全体テーマを使用
+          badge: typeof raw.badge === "string" ? raw.badge : `${String(idx + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`,
+          title: typeof raw.title === "string" ? raw.title : "見出しテキスト",
+          body: typeof raw.body === "string" ? raw.body : "",
+          footer: typeof raw.footer === "string" ? raw.footer : (idx < total - 1 ? "スワイプして次へ →" : ""),
+          titleSize: Number(raw.titleSize) || defaultTitleSize,
+          bodySize: Number(raw.bodySize) || defaultBodySize,
+          bgImage: typeof raw.bgImage === "string" ? raw.bgImage : "",
+          imgScale: Number(raw.imgScale) || 100,
+          imgOffsetX: Number(raw.imgOffsetX) || 0,
+          imgOffsetY: Number(raw.imgOffsetY) || 0,
+          overlayOpacity: typeof raw.overlayOpacity === "number" ? raw.overlayOpacity : 35,
+          svg: typeof raw.svg === "string" ? raw.svg : "",
+          svgMode,
+          svgScale: Number(raw.svgScale) || 100,
+          svgOpacity: typeof raw.svgOpacity === "number" ? raw.svgOpacity : 100,
+          svgCardBg: typeof raw.svgCardBg === "boolean" ? raw.svgCardBg : true
+        };
+      }
+
+      /* ============================================================
+         画像＆SVG 非同期キャッシュ機構
+         ============================================================ */
+      const imgCache = new Map();       // src -> HTMLImageElement
+      const imgPending = new Map();     // src -> Promise<HTMLImageElement | null>
+
+      /**
+       * 生の <svg ...>...</svg> を data:image/svg+xml;charset=utf-8,... に変換する。
+       * xmlns属性が抜けていれば自動補完する。
+       */
+      function svgToDataUri(svgStr) {
+        if (!svgStr || !svgStr.trim()) return "";
+        const trimmed = svgStr.trim();
+        if (trimmed.startsWith("data:image/svg+xml")) {
+          return trimmed;
+        }
+        if (trimmed.includes("<svg")) {
+          let fixed = trimmed;
+          if (!/xmlns\s*=\s*["']http:\/\/www\.w3\.org\/2000\/svg["']/i.test(fixed)) {
+            fixed = fixed.replace(/<svg\b/i, '<svg xmlns="http://www.w3.org/2000/svg"');
+          }
+          return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(fixed);
+        }
+        return "";
+      }
+
+      function loadImageCached(src) {
+        if (!src) return Promise.resolve(null);
+        if (imgCache.has(src)) {
+          return Promise.resolve(imgCache.get(src));
+        }
+        if (imgPending.has(src)) {
+          return imgPending.get(src);
+        }
+
+        const p = new Promise((resolve) => {
+          const img = new Image();
+          if (/^https?:\/\//i.test(src)) {
+            img.crossOrigin = "anonymous";
+          }
+          img.onload = () => {
+            imgCache.set(src, img);
+            imgPending.delete(src);
+            resolve(img);
+          };
+          img.onerror = () => {
+            imgPending.delete(src);
+            resolve(null);
+          };
+          img.src = src;
+        });
+
+        imgPending.set(src, p);
+        return p;
+      }
+
+      async function preloadSlidesAssets(slides) {
+        const tasks = [];
+        for (const s of slides) {
+          if (s.bgImage) tasks.push(loadImageCached(s.bgImage));
+          if (s.svg) {
+            const uri = svgToDataUri(s.svg);
+            if (uri) tasks.push(loadImageCached(uri));
+          }
+        }
+        await Promise.all(tasks);
+      }
+
+      /* ============================================================
+         ユーティリティ（トースト・クリップボードコピー）
+         ============================================================ */
+      const toastEl = document.getElementById("toast");
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+      }
+
+      function copyToClipboard(text, successMsg) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast(successMsg);
+        } catch (e) {
+          showToast("コピーに失敗しました");
+        }
+        ta.remove();
+      }
+
+      /* ============================================================
+         寛容なJSONパーサー
+         ============================================================ */
+      function parseLooseJson(rawText) {
+        if (!rawText || !rawText.trim()) {
+          throw new Error("テキストが空です。JSONを貼り付けてください。");
+        }
+
+        let candidate = rawText.trim();
+        const fenceMatch = candidate.match(/```(?:json)?\s*([\s\S]*?)```/i);
+        if (fenceMatch && fenceMatch[1]) {
+          candidate = fenceMatch[1].trim();
+        } else {
+          const firstObj = candidate.indexOf("{");
+          const firstArr = candidate.indexOf("[");
+          let start = -1;
+          let end = -1;
+          if (firstObj !== -1 && (firstArr === -1 || firstObj < firstArr)) {
+            start = firstObj;
+            end = candidate.lastIndexOf("}");
+          } else if (firstArr !== -1) {
+            start = firstArr;
+            end = candidate.lastIndexOf("]");
+          }
+          if (start !== -1 && end > start) {
+            candidate = candidate.slice(start, end + 1);
+          }
+        }
+
+        let parsed;
+        try {
+          parsed = JSON.parse(candidate);
+        } catch (err) {
+          throw new Error(`JSON構文エラー：\n${err.message}\n\n※ カンマやクォートの閉じ忘れがないか確認してください。`);
+        }
+
+        if (Array.isArray(parsed)) {
+          parsed = { slides: parsed };
+        }
+        if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.slides) || parsed.slides.length === 0) {
+          throw new Error("有効な `slides` 配列が見つかりませんでした。");
+        }
+
+        const limited = parsed.slides.slice(0, MAX_SLIDES);
+        return {
+          theme: parsed.theme ? resolveThemeKey(parsed.theme) : state.theme,
+          postText: typeof parsed.postText === "string" ? parsed.postText : state.postText,
+          slides: limited.map((s, i) => normalizeSlide(s, i, limited.length))
+        };
+      }
+
+      /* ============================================================
+         Canvas 2D 描画エンジン（bgImage + svg 自動レイアウト対応）
+         ============================================================ */
+      const mainCanvas = document.getElementById("mainCanvas");
+      const mainCtx = mainCanvas.getContext("2d");
+
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + w, y, x + w, y + h, radius);
+        ctx.arcTo(x + w, y + h, x, y + h, radius);
+        ctx.arcTo(x, y + h, x, y, radius);
+        ctx.arcTo(x, y, x + w, y, radius);
+        ctx.closePath();
+      }
+
+      const NO_START_CHARS = new Set(["。", "、", "！", "？", "）", "」", "』", "】", "・", ",", ".", "!", "?"]);
+
+      function wrapLines(ctx, text, maxWidth) {
+        const paragraphs = String(text || "").replace(/\\n/g, "\n").split("\n");
+        const lines = [];
+        for (const para of paragraphs) {
+          if (para === "") {
+            lines.push("");
+            continue;
+          }
+          let line = "";
+          const chars = Array.from(para);
+          for (let i = 0; i < chars.length; i++) {
+            const ch = chars[i];
+            const test = line + ch;
+            if (ctx.measureText(test).width > maxWidth && line !== "") {
+              if (NO_START_CHARS.has(ch) && line.length > 1) {
+                lines.push(line + ch);
+                line = "";
+              } else {
+                lines.push(line);
+                line = ch;
+              }
+            } else {
+              line = test;
+            }
+          }
+          if (line !== "") lines.push(line);
+        }
+        return lines;
+      }
+
+      function drawBadge(ctx, text, x, y, align, theme) {
+        if (!text || !text.trim()) return;
+        ctx.save();
+        ctx.font = `800 28px "Hiragino Sans", "Noto Sans JP", sans-serif`;
+        const tw = ctx.measureText(text).width;
+        const pw = tw + 40;
+        const ph = 50;
+        let bx = x;
+        if (align === "center") bx = x - pw / 2;
+        if (align === "right") bx = x - pw;
+
+        ctx.fillStyle = theme.accent;
+        drawRoundedRect(ctx, bx, y - ph / 2, pw, ph, 999);
+        ctx.fill();
+
+        ctx.fillStyle = theme.accentText;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(text, bx + pw / 2, y + 1);
+        ctx.restore();
+      }
+
+      function drawImageCover(ctx, img, W, H, scalePct = 100, offsetX = 0, offsetY = 0) {
+        const iw = img.naturalWidth || img.width || W;
+        const ih = img.naturalHeight || img.height || H;
+        const baseScale = Math.max(W / iw, H / ih);
+        const scale = baseScale * (scalePct / 100);
+        const dw = iw * scale;
+        const dh = ih * scale;
+        const dx = (W - dw) / 2 + offsetX;
+        const dy = (H - dh) / 2 + offsetY;
+        ctx.drawImage(img, dx, dy, dw, dh);
+      }
+
+      function drawSvgInBox(ctx, svgImg, box, slide, theme, hasBgImg) {
+        ctx.save();
+        if (slide.svgCardBg) {
+          ctx.fillStyle = hasBgImg ? "rgba(15, 23, 42, 0.62)" : theme.cardBg;
+          drawRoundedRect(ctx, box.x, box.y, box.w, box.h, 28);
+          ctx.fill();
+          ctx.strokeStyle = hasBgImg ? "rgba(255,255,255,0.22)" : theme.cardBorder;
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        }
+
+        // 枠内にクリッピングしてアスペクト比維持で中央描画
+        drawRoundedRect(ctx, box.x, box.y, box.w, box.h, 28);
+        ctx.clip();
+
+        const pad = slide.svgCardBg ? 26 : 10;
+        const innerW = Math.max(40, box.w - pad * 2);
+        const innerH = Math.max(40, box.h - pad * 2);
+        const iw = svgImg.naturalWidth || svgImg.width || 400;
+        const ih = svgImg.naturalHeight || svgImg.height || 300;
+        const baseScale = Math.min(innerW / iw, innerH / ih);
+        const scale = baseScale * ((slide.svgScale || 100) / 100);
+        const dw = iw * scale;
+        const dh = ih * scale;
+        const dx = box.x + (box.w - dw) / 2;
+        const dy = box.y + (box.h - dh) / 2;
+
+        ctx.globalAlpha = (slide.svgOpacity ?? 100) / 100;
+        ctx.drawImage(svgImg, dx, dy, dw, dh);
+        ctx.restore();
+      }
+
+      function renderSlideToCanvas(ctx, slide, slideIdx, totalSlides) {
+        const W = CANVAS_SIZE;
+        const H = CANVAS_SIZE;
+        const themeKey = slide.theme || state.theme;
+        const theme = THEMES[themeKey] || THEMES.midnight;
+
+        const bgImg = slide.bgImage ? imgCache.get(slide.bgImage) : null;
+        const svgUri = slide.svg ? svgToDataUri(slide.svg) : "";
+        const svgImg = svgUri ? imgCache.get(svgUri) : null;
+        const hasBgImg = Boolean(bgImg);
+        const hasSvg = Boolean(svgImg);
+        const svgMode = slide.svgMode || "bottom";
+
+        ctx.save();
+        ctx.clearRect(0, 0, W, H);
+
+        // 1. ベース背景グラデーション
+        const grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, theme.bg1);
+        grad.addColorStop(1, theme.bg2);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // 2. bgImage（背景全面 cover）
+        if (hasBgImg) {
+          drawImageCover(ctx, bgImg, W, H, slide.imgScale, slide.imgOffsetX, slide.imgOffsetY);
+        }
+
+        // 3. svgMode === "bg" の場合は背景全面に描画
+        if (hasSvg && svgMode === "bg") {
+          ctx.save();
+          ctx.globalAlpha = (slide.svgOpacity ?? 100) / 100;
+          drawImageCover(ctx, svgImg, W, H, slide.svgScale || 100, 0, 0);
+          ctx.restore();
+        }
+
+        // 4. 暗幕オーバーレイ（bgImage または bgモードSVGがある時）
+        if (hasBgImg || (hasSvg && svgMode === "bg")) {
+          ctx.fillStyle = `rgba(0, 0, 0, ${(slide.overlayOpacity ?? 35) / 100})`;
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        const useLightText = hasBgImg || !theme.isLight;
+        const titleColor = useLightText ? "#ffffff" : theme.title;
+        const bodyColor = useLightText ? "#e4e4e7" : theme.body;
+        const mutedColor = useLightText ? "rgba(255,255,255,0.78)" : theme.muted;
+
+        const padX = 76;
+        const fullMaxW = W - padX * 2;
+        const tSize = slide.titleSize || 66;
+        const bSize = slide.bodySize || 34;
+
+        // ============================================================
+        // 5. SVGイラストあり（bottom / right / card）の専用自動レイアウト
+        // ============================================================
+        if (hasSvg && svgMode !== "bg") {
+          if (svgMode === "bottom") {
+            // 上部55%にテキスト、下部42%に大きなイラスト枠
+            const alignCenter = slide.layout === "cover" || slide.layout === "summary" || slide.layout === "quote";
+            const textX = alignCenter ? W / 2 : padX;
+            const textAlign = alignCenter ? "center" : "left";
+
+            drawBadge(ctx, slide.badge, textX, 112, textAlign, theme);
+
+            const adjTSize = Math.min(tSize, 66);
+            ctx.font = `900 ${adjTSize}px "Hiragino Sans", "Noto Sans JP", sans-serif`;
+            ctx.fillStyle = titleColor;
+            ctx.textAlign = textAlign;
+            ctx.textBaseline = "top";
+            const tLines = wrapLines(ctx, slide.title, fullMaxW);
+            const tLH = adjTSize * 1.24;
+            let curY = 165;
+            tLines.slice(0, 3).forEach((l) => {
+              ctx.fillText(l, textX, curY);
+              curY += tLH;
+            });
+
+            curY += 16;
+            if (slide.body) {
+              const adjBSize = Math.min(bSize, 34);
+              ctx.font = `600 ${adjBSize}px "Hiragino Sans", "Noto Sans JP", sans-serif`;
+              ctx.fillStyle = bodyColor;
+              const bLines = wrapLines(ctx, slide.body, fullMaxW);
+              const bLH = adjBSize * 1.44;
+              bLines.slice(0, 4).forEach((l) => {
+                ctx.fillText(l, textX, curY);
+                curY += bLH;
+              });
+            }
+
+            // 下部イラスト領域（最低でも高さ380px〜440pxを確保）
+            const boxTop = Math.max(545, Math.min(curY + 24, 600));
+            const boxBottom = H - 115;
+            const svgBox = { x: padX, y: boxTop, w: fullMaxW, h: Math.max(320, boxBottom - boxTop) };
+            drawSvgInBox(ctx, svgImg, svgBox, slide, theme, hasBgImg);
+
+          } else if (svgMode === "right") {
+            // 左半分にテキスト、右半分に大きくイラスト
+            const leftW = 450;
+            const rightX = padX + leftW + 32;
+            const rightW = W - padX - rightX;
+
+            drawBadge(ctx, slide.badge, padX, 150, "left", theme);
+
+            const adjTSize = Math.min(tSize, 56);
+            ctx.font = `900 ${adjTSize}px "Hiragino Sans", "Noto Sans JP", sans-serif`;
+            ctx.fillStyle = titleColor;
+            ctx.textAlign = "left";
+            ctx.textBaseline = "top";
+            const tLines = wrapLines(ctx, slide.title, leftW);
+            const tLH = adjTSize * 1.26;
+            let curY = 215;
+            tLines.slice(0, 4).forEach((l) => {
+              ctx.fillText(l, padX, curY);
+              curY += tLH;
+            });
+
+            ctx.fillStyle = theme.accent;
+            drawRoundedRect(ctx, padX, curY + 12, 90, 6, 99);
+            ctx.fill();
+            curY += 42;
+
+            if (slide.body) {
+              const adjBSize = Math.min(bSize, 32);
+              ctx.font = `600 ${adjBSize}px "Hiragino Sans", "Noto Sans JP", sans-serif`;
+              ctx.fillStyle = bodyColor;
+              const bLines = wrapLines(ctx, slide.body, leftW);
+              const bLH = adjBSize * 1.48;
+              bLines.slice(0, 8).forEach((l) => {
+                ctx.fillText(l, padX, curY);
+                curY += bLH;
+              });
+            }
+
+            const svgBox = { x: rightX, y: 150, w: rightW, h: H - 280 };
+            drawSvgInBox(ctx, svgImg, svgBox, slide, theme, hasBgImg);
+
+          } else if (svgMode === "card") {
+            // 上部にコンパクトなタイトル、中央に大きくイラストカード、下部に短い本文
+            drawBadge(ctx, slide.badge, W / 2, 102, "center", theme);
+
+            const adjTSize = Math.min(tSize, 58);
+            ctx.font = `900 ${adjTSize}px "Hiragino Sans", "Noto Sans JP", sans-serif`;
+            ctx.fillStyle = titleColor;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "top";
+            const tLines = wrapLines(ctx, slide.title, fullMaxW);
+            let curY = 152;
+            tLines.slice(0, 2).forEach((l) => {
+              ctx.fillText(l, W / 2, curY);
+              curY += adjTSize * 1.22;
+            });
+
+            const cardTop = curY + 20;
+            const cardH = slide.body ? 470 : 600;
+            const svgBox = { x: padX, y: cardTop, w: fullMaxW, h: cardH };
+            drawSvgInBox(ctx, svgImg, svgBox, slide, theme, hasBgImg);
+
+            if (slide.body) {
+              const adjBSize = Math.min(bSize, 32);
+              ctx.font = `600 ${adjBSize}px "Hiragino Sans", "Noto Sans JP", sans-serif`;
+              ctx.fillStyle = bodyColor;
+              ctx.textAlign = "center";
+              ctx.textBaseline = "top";
+              const bLines = wrapLines(ctx, slide.body, fullMaxW);
+              let by = cardTop + cardH + 26;
+              bLines.slice(0, 3).forEach((l) => {
+                ctx.fillText(l, W / 2, by);
+                by += adjBSize * 1.4;
+              });
+            }
+          }
+        } else {
+          // ============================================================
+          // 6. SVGなし（またはbgモード）時の標準5種レイアウト
+          // ============================================================
+          if (slide.layout === "cover") {
+            drawBadge(ctx, slide.badge, W / 2, 230, "center", theme);
+            ctx.font = `900 ${tSize}px "Hiragino Sans", "Noto Sans JP", sans-serif`;
+            ctx.fillStyle = titleColor;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            const tLines = wrapLines(ctx, slide.title, fullMaxW);
+            const tLH = tSize * 1.3;
+            const tStartY = 470 - ((tLines.length - 1) * tLH) / 2;
+            tLines.forEach((l, i) => ctx.fillText(l, W / 2, tStartY + i * tLH));
+
+            ctx.fillStyle = theme.accent;
+            drawRoundedRect(ctx, W / 2 - 70, tStartY + tLines.length * tLH - tLH / 2 + 28, 140, 8, 99);
+            ctx.fill();
+
+            if (slide.body) {
+              ctx.font = `600 ${bSize}px "Hiragino Sans", "Noto Sans JP", sans-serif`;
+              ctx.fillStyle = bodyColor;
+              const bLines = wrapLines(ctx, slide.body, fullMaxW - 30);
+              const bLH = bSize * 1.45;
+              const bStartY = 730 - ((bLines.length - 1) * bLH) / 2;
+              bLines.forEach((l, i) => ctx.fillText(l, W / 2, bStartY + i * bLH));
+            }
+          } else if (slide.layout === "point") {
+            drawBadge(ctx, slide.badge, padX, 175, "left", theme);
+            ctx.font = `900 ${tSize}px "Hiragino Sans", "Noto Sans JP", sans-serif`;
+            ctx.fillStyle = titleColor;
+            ctx.textAlign = "left";
+            ctx.textBaseline = "top";
+            const tLines = wrapLines(ctx, slide.title, fullMaxW);
+            let curY = 250;
+            tLines.forEach((l) => { ctx.fillText(l, padX, curY); curY += tSize * 1.28; });
+
+            ctx.fillStyle = theme.accent;
+            drawRoundedRect(ctx, padX, curY + 14, 120, 7, 99);
+            ctx.fill();
+            curY += 56;
+
+            if (slide.body) {
+              ctx.font = `600 ${bSize}px "Hiragino Sans", "Noto Sans JP", sans-serif`;
+              ctx.fillStyle = bodyColor;
+              const bLines = wrapLines(ctx, slide.body, fullMaxW);
+              bLines.forEach((l) => { ctx.fillText(l, padX, curY); curY += bSize * 1.55; });
+            }
+          } else if (slide.layout === "list") {
+            drawBadge(ctx, slide.badge, padX, 155, "left", theme);
+            ctx.font = `900 ${tSize}px "Hiragino Sans", "Noto Sans JP", sans-serif`;
+            ctx.fillStyle = titleColor;
+            ctx.textAlign = "left";
+            ctx.textBaseline = "top";
+            const tLines = wrapLines(ctx, slide.title, fullMaxW);
+            let curY = 220;
+            tLines.forEach((l) => { ctx.fillText(l, padX, curY); curY += tSize * 1.25; });
+
+            curY += 26;
+            const items = String(slide.body || "").replace(/\\n/g, "\n").split("\n").filter((s) => s.trim() !== "");
+            ctx.font = `700 ${bSize}px "Hiragino Sans", "Noto Sans JP", sans-serif`;
+            items.slice(0, 5).forEach((item) => {
+              const clean = item.replace(/^[・•\-✅✔▶]\s*/, "");
+              const wrapped = wrapLines(ctx, clean, fullMaxW - 92);
+              const itemH = Math.max(82, wrapped.length * (bSize * 1.4) + 32);
+
+              ctx.fillStyle = hasBgImg ? "rgba(0,0,0,0.48)" : theme.cardBg;
+              drawRoundedRect(ctx, padX, curY, fullMaxW, itemH, 18);
+              ctx.fill();
+              ctx.strokeStyle = hasBgImg ? "rgba(255,255,255,0.22)" : theme.cardBorder;
+              ctx.lineWidth = 2;
+              ctx.stroke();
+
+              ctx.fillStyle = theme.accent;
+              ctx.beginPath();
+              ctx.arc(padX + 36, curY + itemH / 2, 10, 0, Math.PI * 2);
+              ctx.fill();
+
+              ctx.fillStyle = bodyColor;
+              ctx.textAlign = "left";
+              ctx.textBaseline = "middle";
+              const startY = curY + itemH / 2 - ((wrapped.length - 1) * (bSize * 1.4)) / 2;
+              wrapped.forEach((wl, wi) => ctx.fillText(wl, padX + 66, startY + wi * (bSize * 1.4)));
+              curY += itemH + 16;
+            });
+          } else if (slide.layout === "quote") {
+            drawBadge(ctx, slide.badge, W / 2, 200, "center", theme);
+            ctx.fillStyle = hasBgImg ? "rgba(0,0,0,0.45)" : theme.cardBg;
+            drawRoundedRect(ctx, padX, 285, fullMaxW, 500, 28);
+            ctx.fill();
+            ctx.strokeStyle = theme.accent;
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            ctx.font = `900 ${tSize}px "Hiragino Sans", "Noto Sans JP", sans-serif`;
+            ctx.fillStyle = titleColor;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            const tLines = wrapLines(ctx, slide.title, fullMaxW - 80);
+            const tStartY = 480 - ((tLines.length - 1) * (tSize * 1.32)) / 2;
+            tLines.forEach((l, i) => ctx.fillText(l, W / 2, tStartY + i * (tSize * 1.32)));
+
+            if (slide.body) {
+              ctx.font = `600 ${bSize}px "Hiragino Sans", "Noto Sans JP", sans-serif`;
+              ctx.fillStyle = mutedColor;
+              const bLines = wrapLines(ctx, slide.body, fullMaxW - 100);
+              const bStartY = 690 - ((bLines.length - 1) * (bSize * 1.4)) / 2;
+              bLines.forEach((l, i) => ctx.fillText(l, W / 2, bStartY + i * (bSize * 1.4)));
+            }
+          } else if (slide.layout === "summary") {
+            ctx.fillStyle = hasBgImg ? "rgba(0,0,0,0.5)" : theme.cardBg;
+            drawRoundedRect(ctx, padX, 170, fullMaxW, 680, 32);
+            ctx.fill();
+            ctx.strokeStyle = theme.accent;
+            ctx.lineWidth = 4;
+            ctx.stroke();
+
+            drawBadge(ctx, slide.badge, W / 2, 258, "center", theme);
+            ctx.font = `900 ${tSize}px "Hiragino Sans", "Noto Sans JP", sans-serif`;
+            ctx.fillStyle = titleColor;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            const tLines = wrapLines(ctx, slide.title, fullMaxW - 80);
+            const tStartY = 465 - ((tLines.length - 1) * (tSize * 1.32)) / 2;
+            tLines.forEach((l, i) => ctx.fillText(l, W / 2, tStartY + i * (tSize * 1.32)));
+
+            if (slide.body) {
+              ctx.font = `700 ${bSize}px "Hiragino Sans", "Noto Sans JP", sans-serif`;
+              ctx.fillStyle = bodyColor;
+              const bLines = wrapLines(ctx, slide.body, fullMaxW - 100);
+              const bStartY = 695 - ((bLines.length - 1) * (bSize * 1.45)) / 2;
+              bLines.forEach((l, i) => ctx.fillText(l, W / 2, bStartY + i * (bSize * 1.45)));
+            }
+          }
+        }
+
+        // 7. フッター＆ページインジケーター
+        if (slide.footer && slide.footer.trim()) {
+          ctx.save();
+          ctx.font = `700 26px "Hiragino Sans", "Noto Sans JP", sans-serif`;
+          ctx.fillStyle = mutedColor;
+          ctx.textAlign = "right";
+          ctx.textBaseline = "middle";
+          ctx.fillText(slide.footer, W - padX, H - 56);
+          ctx.restore();
+        }
+
+        if (state.showIndicator) {
+          ctx.save();
+          const dotY = H - 56;
+          let dotX = padX;
+          for (let i = 0; i < totalSlides; i++) {
+            const isActive = i === slideIdx;
+            ctx.fillStyle = isActive ? theme.accent : (theme.isLight && !hasBgImg ? "rgba(15,23,42,0.22)" : "rgba(255,255,255,0.28)");
+            const w = isActive ? 32 : 11;
+            drawRoundedRect(ctx, dotX, dotY - 5.5, w, 11, 99);
+            ctx.fill();
+            dotX += w + 9;
+          }
+          ctx.font = `700 22px "Hiragino Sans", "Noto Sans JP", sans-serif`;
+          ctx.fillStyle = mutedColor;
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          ctx.fillText(`${slideIdx + 1} / ${totalSlides}`, dotX + 8, dotY + 1);
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      /* ============================================================
+         UI同期
+         ============================================================ */
+      const slideListEl = document.getElementById("slideList");
+      const slideCounterEl = document.getElementById("slideCounter");
+      const activeSlideLabelEl = document.getElementById("activeSlideLabel");
+
+      function getActiveSlide() {
+        return state.slides[state.activeSlideIndex];
+      }
+
+      function renderMainCanvas() {
+        const slide = getActiveSlide();
+        if (!slide) return;
+        renderSlideToCanvas(mainCtx, slide, state.activeSlideIndex, state.slides.length);
+        const thumbCanvas = slideListEl.querySelector(`.slide-item[data-idx="${state.activeSlideIndex}"] canvas`);
+        if (thumbCanvas) {
+          const tCtx = thumbCanvas.getContext("2d");
+          tCtx.clearRect(0, 0, thumbCanvas.width, thumbCanvas.height);
+          tCtx.drawImage(mainCanvas, 0, 0, thumbCanvas.width, thumbCanvas.height);
+        }
+      }
+
+      function renderSlideList() {
+        slideCounterEl.textContent = `${state.slides.length} / ${MAX_SLIDES}枚`;
+        activeSlideLabelEl.textContent = `スライド ${state.activeSlideIndex + 1} / ${state.slides.length}（1080×1080px）`;
+        document.getElementById("btnAddSlide").disabled = state.slides.length >= MAX_SLIDES;
+        document.getElementById("btnDuplicateSlide").disabled = state.slides.length >= MAX_SLIDES;
+        document.getElementById("btnDeleteSlide").disabled = state.slides.length <= 1;
+        document.getElementById("btnMoveUp").disabled = state.activeSlideIndex === 0;
+        document.getElementById("btnMoveDown").disabled = state.activeSlideIndex === state.slides.length - 1;
+
+        slideListEl.innerHTML = "";
+        const off = document.createElement("canvas");
+        off.width = CANVAS_SIZE;
+        off.height = CANVAS_SIZE;
+        const offCtx = off.getContext("2d");
+
+        state.slides.forEach((slide, idx) => {
+          const item = document.createElement("div");
+          item.className = "slide-item" + (idx === state.activeSlideIndex ? " active" : "");
+          item.dataset.idx = idx;
+
+          const thumbWrap = document.createElement("div");
+          thumbWrap.className = "slide-thumb-wrap";
+          const c = document.createElement("canvas");
+          c.width = 140;
+          c.height = 140;
+          renderSlideToCanvas(offCtx, slide, idx, state.slides.length);
+          c.getContext("2d").drawImage(off, 0, 0, 140, 140);
+
+          const numBadge = document.createElement("span");
+          numBadge.className = "slide-num-badge";
+          numBadge.textContent = idx + 1;
+          thumbWrap.append(c, numBadge);
+
+          if (slide.svg && slide.svg.trim()) {
+            const svgDot = document.createElement("span");
+            svgDot.className = "slide-svg-dot";
+            svgDot.textContent = "SVG";
+            thumbWrap.appendChild(svgDot);
+          }
+
+          const meta = document.createElement("div");
+          meta.className = "slide-meta";
+          const titleEl = document.createElement("div");
+          titleEl.className = "slide-meta-title";
+          titleEl.textContent = (slide.title || "無題スライド").replace(/\n/g, " ");
+
+          const acts = document.createElement("div");
+          acts.className = "slide-meta-actions";
+
+          const mkBtn = (txt, title, disabled, fn) => {
+            const b = document.createElement("button");
+            b.className = "btn-icon";
+            b.textContent = txt;
+            b.title = title;
+            b.disabled = disabled;
+            b.onclick = (e) => { e.stopPropagation(); fn(); };
+            return b;
+          };
+
+          acts.append(
+            mkBtn("↑", "前へ", idx === 0, () => moveSlide(idx, idx - 1)),
+            mkBtn("↓", "次へ", idx === state.slides.length - 1, () => moveSlide(idx, idx + 1)),
+            mkBtn("⧉", "複製", state.slides.length >= MAX_SLIDES, () => duplicateSlide(idx)),
+            mkBtn("✕", "削除", state.slides.length <= 1, () => deleteSlide(idx))
+          );
+
+          meta.append(titleEl, acts);
+          item.append(thumbWrap, meta);
+          item.onclick = () => {
+            state.activeSlideIndex = idx;
+            syncAllUI();
+          };
+          slideListEl.appendChild(item);
+        });
+      }
+
+      function syncPropertyPanel() {
+        const slide = getActiveSlide();
+        if (!slide) return;
+
+        document.querySelectorAll("#layoutSeg button").forEach((b) => {
+          b.classList.toggle("active", b.dataset.val === slide.layout);
+        });
+        document.getElementById("inpBadge").value = slide.badge;
+        document.getElementById("inpTitle").value = slide.title;
+        document.getElementById("inpBody").value = slide.body;
+        document.getElementById("inpFooter").value = slide.footer;
+
+        document.getElementById("rngTitleSize").value = slide.titleSize;
+        document.getElementById("valTitleSize").textContent = `${slide.titleSize}px`;
+        document.getElementById("rngBodySize").value = slide.bodySize;
+        document.getElementById("valBodySize").textContent = `${slide.bodySize}px`;
+
+        // SVG設定
+        document.querySelectorAll("#svgModeSeg button").forEach((b) => {
+          b.classList.toggle("active", b.dataset.val === slide.svgMode);
+        });
+        document.getElementById("rngSvgScale").value = slide.svgScale;
+        document.getElementById("valSvgScale").textContent = `${slide.svgScale}%`;
+        document.getElementById("rngSvgOpacity").value = slide.svgOpacity;
+        document.getElementById("valSvgOpacity").textContent = `${slide.svgOpacity}%`;
+        document.getElementById("chkSvgCardBg").checked = slide.svgCardBg;
+        document.getElementById("inpSvgCode").value = slide.svg;
+
+        // 背景画像設定
+        document.getElementById("rngImgScale").value = slide.imgScale;
+        document.getElementById("valImgScale").textContent = `${slide.imgScale}%`;
+        document.getElementById("rngOverlay").value = slide.overlayOpacity;
+        document.getElementById("valOverlay").textContent = `${slide.overlayOpacity}%`;
+
+        // テーマ＆投稿文
+        const activeTheme = slide.theme || state.theme;
+        document.querySelectorAll("#themeGrid .theme-chip").forEach((c) => {
+          c.classList.toggle("active", c.dataset.theme === activeTheme);
+        });
+        document.getElementById("chkIndicator").checked = state.showIndicator;
+        document.getElementById("inpPostText").value = state.postText;
+      }
+
+      async function syncAllUI() {
+        await preloadSlidesAssets(state.slides);
+        renderSlideList();
+        syncPropertyPanel();
+        renderMainCanvas();
+      }
+
+      /* ============================================================
+         スライド操作
+         ============================================================ */
+      function addSlide() {
+        if (state.slides.length >= MAX_SLIDES) {
+          showToast(`最大${MAX_SLIDES}枚までです`);
+          return;
+        }
+        const n = state.slides.length + 1;
+        state.slides.push(normalizeSlide({
+          layout: "point",
+          badge: `STEP ${n}`,
+          title: "新しいスライド見出し",
+          body: "ここに解説テキストを入力します。",
+          footer: "スワイプして次へ →"
+        }, n - 1, n));
+        state.activeSlideIndex = state.slides.length - 1;
+        syncAllUI();
+        showToast("スライドを追加しました");
+      }
+
+      function duplicateSlide(idx = state.activeSlideIndex) {
+        if (state.slides.length >= MAX_SLIDES) return;
+        const clone = JSON.parse(JSON.stringify(state.slides[idx]));
+        state.slides.splice(idx + 1, 0, clone);
+        state.activeSlideIndex = idx + 1;
+        syncAllUI();
+        showToast("スライドを複製しました");
+      }
+
+      function deleteSlide(idx = state.activeSlideIndex) {
+        if (state.slides.length <= 1) return;
+        state.slides.splice(idx, 1);
+        if (state.activeSlideIndex >= state.slides.length) {
+          state.activeSlideIndex = state.slides.length - 1;
+        }
+        syncAllUI();
+        showToast("スライドを削除しました");
+      }
+
+      function moveSlide(fromIdx, toIdx) {
+        if (toIdx < 0 || toIdx >= state.slides.length) return;
+        const [moved] = state.slides.splice(fromIdx, 1);
+        state.slides.splice(toIdx, 0, moved);
+        state.activeSlideIndex = toIdx;
+        syncAllUI();
+      }
+
+      /* ============================================================
+         背景画像取り込み
+         ============================================================ */
+      function handleImageFile(file) {
+        if (!file || !file.type.startsWith("image/")) {
+          showToast("画像ファイルを選択してください");
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = async (e) => {
+          const dataUrl = e.target.result;
+          await loadImageCached(dataUrl);
+          const slide = getActiveSlide();
+          slide.bgImage = dataUrl;
+          slide.imgScale = 100;
+          slide.imgOffsetX = 0;
+          slide.imgOffsetY = 0;
+          syncAllUI();
+          showToast("背景画像を設定しました");
+        };
+        reader.readAsDataURL(file);
+      }
+
+      /* ============================================================
+         純JS ZIP生成（CRC32 + 無圧縮STORE方式）
+         ============================================================ */
+      const crcTable = (() => {
+        const table = new Uint32Array(256);
+        for (let n = 0; n < 256; n++) {
+          let c = n;
+          for (let k = 0; k < 8; k++) {
+            c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+          }
+          table[n] = c >>> 0;
+        }
+        return table;
+      })();
+
+      function crc32(bytes) {
+        let crc = 0xffffffff;
+        for (let i = 0; i < bytes.length; i++) {
+          crc = crcTable[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+        }
+        return (crc ^ 0xffffffff) >>> 0;
+      }
+
+      function buildZipBlob(files) {
+        const encoder = new TextEncoder();
+        const localParts = [];
+        const centralParts = [];
+        let offset = 0;
+
+        for (const file of files) {
+          const nameBytes = encoder.encode(file.name);
+          const data = file.data;
+          const crc = crc32(data);
+          const size = data.length;
+
+          const localHeader = new ArrayBuffer(30 + nameBytes.length);
+          const lv = new DataView(localHeader);
+          lv.setUint32(0, 0x04034b50, true);
+          lv.setUint16(4, 20, true);
+          lv.setUint16(6, 0x0800, true);
+          lv.setUint16(8, 0, true);
+          lv.setUint32(14, crc, true);
+          lv.setUint32(18, size, true);
+          lv.setUint32(22, size, true);
+          lv.setUint16(26, nameBytes.length, true);
+          new Uint8Array(localHeader, 30).set(nameBytes);
+          localParts.push(new Uint8Array(localHeader), data);
+
+          const centralHeader = new ArrayBuffer(46 + nameBytes.length);
+          const cv = new DataView(centralHeader);
+          cv.setUint32(0, 0x02014b50, true);
+          cv.setUint16(4, 20, true);
+          cv.setUint16(6, 20, true);
+          cv.setUint16(8, 0x0800, true);
+          cv.setUint16(10, 0, true);
+          cv.setUint32(16, crc, true);
+          cv.setUint32(20, size, true);
+          cv.setUint32(24, size, true);
+          cv.setUint16(28, nameBytes.length, true);
+          cv.setUint32(42, offset, true);
+          new Uint8Array(centralHeader, 46).set(nameBytes);
+          centralParts.push(new Uint8Array(centralHeader));
+
+          offset += 30 + nameBytes.length + size;
+        }
+
+        const centralSize = centralParts.reduce((acc, p) => acc + p.length, 0);
+        const eocd = new ArrayBuffer(22);
+        const ev = new DataView(eocd);
+        ev.setUint32(0, 0x06054b50, true);
+        ev.setUint16(8, files.length, true);
+        ev.setUint16(10, files.length, true);
+        ev.setUint32(12, centralSize, true);
+        ev.setUint32(16, offset, true);
+
+        return new Blob([...localParts, ...centralParts, new Uint8Array(eocd)], { type: "application/zip" });
+      }
+
+      function triggerDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+
+      function canvasToPngBytes(canvas) {
+        return new Promise((resolve) => {
+          canvas.toBlob(async (blob) => {
+            resolve(new Uint8Array(await blob.arrayBuffer()));
+          }, "image/png");
+        });
+      }
+
+      /* ============================================================
+         書き出し・JSON入出力
+         ============================================================ */
+      function buildExportJsonObject() {
+        return {
+          postText: state.postText,
+          theme: state.theme,
+          slides: state.slides.map((s) => {
+            const obj = {
+              layout: s.layout,
+              badge: s.badge,
+              title: s.title,
+              body: s.body,
+              footer: s.footer,
+              titleSize: s.titleSize,
+              bodySize: s.bodySize
+            };
+            if (s.theme) obj.theme = s.theme;
+            if (s.bgImage) {
+              obj.bgImage = s.bgImage;
+              obj.imgScale = s.imgScale;
+              obj.imgOffsetX = s.imgOffsetX;
+              obj.imgOffsetY = s.imgOffsetY;
+              obj.overlayOpacity = s.overlayOpacity;
+            }
+            if (s.svg) {
+              obj.svg = s.svg;
+              obj.svgMode = s.svgMode;
+              obj.svgScale = s.svgScale;
+              obj.svgOpacity = s.svgOpacity;
+              obj.svgCardBg = s.svgCardBg;
+            }
+            return obj;
+          })
+        };
+      }
+
+      async function exportCurrentPng() {
+        await preloadSlidesAssets([getActiveSlide()]);
+        renderMainCanvas();
+        const num = String(state.activeSlideIndex + 1).padStart(2, "0");
+        mainCanvas.toBlob((blob) => {
+          triggerDownload(blob, `${num}.png`);
+          showToast(`${num}.png を保存しました`);
+        }, "image/png");
+      }
+
+      async function exportAllZip() {
+        showToast("全スライドの画像をロード＆ZIP生成中...");
+        await preloadSlidesAssets(state.slides);
+
+        const off = document.createElement("canvas");
+        off.width = CANVAS_SIZE;
+        off.height = CANVAS_SIZE;
+        const offCtx = off.getContext("2d");
+
+        const files = [];
+        for (let i = 0; i < state.slides.length; i++) {
+          renderSlideToCanvas(offCtx, state.slides[i], i, state.slides.length);
+          const pngBytes = await canvasToPngBytes(off);
+          const num = String(i + 1).padStart(2, "0");
+          files.push({ name: `${num}.png`, data: pngBytes });
+        }
+
+        const zipBlob = buildZipBlob(files);
+        triggerDownload(zipBlob, "youtube_slides.zip");
+        showToast(`📦 01.png〜${String(files.length).padStart(2, "0")}.png をZIP保存しました`);
+      }
+
+      /* ============================================================
+         YouTube風スワイププレビューモーダル
+         ============================================================ */
+      let previewIdx = 0;
+      const previewModal = document.getElementById("previewModal");
+      const previewTrack = document.getElementById("previewTrack");
+      const previewDots = document.getElementById("previewDots");
+      const previewCounterText = document.getElementById("previewCounterText");
+
+      async function openPreviewModal() {
+        await preloadSlidesAssets(state.slides);
+        const off = document.createElement("canvas");
+        off.width = CANVAS_SIZE;
+        off.height = CANVAS_SIZE;
+        const offCtx = off.getContext("2d");
+
+        document.getElementById("previewCaption").textContent = state.postText || "（投稿用キャプション未設定）";
+        previewTrack.innerHTML = "";
+        previewDots.innerHTML = "";
+
+        for (let i = 0; i < state.slides.length; i++) {
+          renderSlideToCanvas(offCtx, state.slides[i], i, state.slides.length);
+          const wrap = document.createElement("div");
+          wrap.className = "yt-carousel-slide";
+          const img = document.createElement("img");
+          img.src = off.toDataURL("image/png");
+          wrap.appendChild(img);
+          previewTrack.appendChild(wrap);
+
+          const dot = document.createElement("div");
+          dot.className = "yt-dot";
+          dot.onclick = () => goPreviewSlide(i);
+          previewDots.appendChild(dot);
+        }
+
+        previewIdx = state.activeSlideIndex;
+        goPreviewSlide(previewIdx);
+        previewModal.classList.add("open");
+      }
+
+      function goPreviewSlide(idx) {
+        const max = state.slides.length - 1;
+        previewIdx = Math.max(0, Math.min(max, idx));
+        previewTrack.style.transform = `translateX(-${previewIdx * 100}%)`;
+        previewCounterText.textContent = `${previewIdx + 1} / ${state.slides.length}`;
+        document.getElementById("previewPrev").style.display = previewIdx === 0 ? "none" : "flex";
+        document.getElementById("previewNext").style.display = previewIdx === max ? "none" : "flex";
+        previewDots.querySelectorAll(".yt-dot").forEach((d, i) => d.classList.toggle("active", i === previewIdx));
+      }
+
+      /* ============================================================
+         イベントリスナー設定
+         ============================================================ */
+      function bindEvents() {
+        // JSON流し込みモーダル
+        const jsonModal = document.getElementById("jsonModal");
+        const jsonPasteInput = document.getElementById("jsonPasteInput");
+        const jsonErrorBox = document.getElementById("jsonErrorBox");
+
+        const closeJsonModal = () => {
+          jsonModal.classList.remove("open");
+          jsonErrorBox.classList.remove("show");
+        };
+
+        document.getElementById("btnOpenJsonModal").onclick = () => {
+          jsonErrorBox.classList.remove("show");
+          jsonModal.classList.add("open");
+          setTimeout(() => jsonPasteInput.focus(), 50);
+        };
+        document.getElementById("btnCloseJsonModal").onclick = closeJsonModal;
+        document.getElementById("btnCancelJsonModal").onclick = closeJsonModal;
+        jsonModal.onclick = (e) => { if (e.target === jsonModal) closeJsonModal(); };
+
+        document.getElementById("btnLoadCurrentToModal").onclick = () => {
+          jsonPasteInput.value = JSON.stringify(buildExportJsonObject(), null, 2);
+          jsonErrorBox.classList.remove("show");
+        };
+
+        document.getElementById("btnApplyJson").onclick = async () => {
+          try {
+            const parsed = parseLooseJson(jsonPasteInput.value);
+            state.theme = parsed.theme;
+            state.postText = parsed.postText;
+            state.slides = parsed.slides;
+            state.activeSlideIndex = 0;
+            await syncAllUI();
+            closeJsonModal();
+            showToast(`✨ ${state.slides.length}枚のスライド（イラスト含む）を読み込みました！`);
+          } catch (err) {
+            jsonErrorBox.textContent = err.message;
+            jsonErrorBox.classList.add("show");
+          }
+        };
+
+        // AIプロンプトコピー
+        document.getElementById("btnCopyPrompt").onclick = () => {
+          copyToClipboard(AI_PROMPT_TEMPLATE, "🤖 AI依頼プロンプト（SVGイラスト対応版）をコピーしました！");
+        };
+
+        // JSONファイル保存・読込
+        document.getElementById("btnSaveJson").onclick = () => {
+          const blob = new Blob([JSON.stringify(buildExportJsonObject(), null, 2)], { type: "application/json" });
+          triggerDownload(blob, "youtube_slides_project.json");
+          showToast("プロジェクトJSONを保存しました");
+        };
+
+        const jsonFileInput = document.getElementById("jsonFileInput");
+        document.getElementById("btnLoadJson").onclick = () => jsonFileInput.click();
+        jsonFileInput.onchange = (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = async (ev) => {
+            try {
+              const parsed = parseLooseJson(ev.target.result);
+              state.theme = parsed.theme;
+              state.postText = parsed.postText;
+              state.slides = parsed.slides;
+              state.activeSlideIndex = 0;
+              await syncAllUI();
+              showToast(`📂 ${state.slides.length}枚のスライドを読み込みました`);
+            } catch (err) {
+              showToast("JSONファイルの読み込みに失敗しました");
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = "";
+        };
+
+        // プレビュー・書き出し
+        document.getElementById("btnPreview").onclick = openPreviewModal;
+        document.getElementById("btnClosePreview").onclick = () => previewModal.classList.remove("open");
+        previewModal.onclick = (e) => { if (e.target === previewModal) previewModal.classList.remove("open"); };
+        document.getElementById("previewPrev").onclick = () => goPreviewSlide(previewIdx - 1);
+        document.getElementById("previewNext").onclick = () => goPreviewSlide(previewIdx + 1);
+
+        let swipeStartX = 0;
+        const previewViewport = document.getElementById("previewViewport");
+        previewViewport.addEventListener("pointerdown", (e) => { swipeStartX = e.clientX; });
+        previewViewport.addEventListener("pointerup", (e) => {
+          const diff = e.clientX - swipeStartX;
+          if (Math.abs(diff) > 40) goPreviewSlide(diff < 0 ? previewIdx + 1 : previewIdx - 1);
+        });
+
+        document.getElementById("btnExportPng").onclick = exportCurrentPng;
+        document.getElementById("btnExportZip").onclick = exportAllZip;
+
+        // スライド操作
+        document.getElementById("btnAddSlide").onclick = addSlide;
+        document.getElementById("btnDuplicateSlide").onclick = () => duplicateSlide();
+        document.getElementById("btnDeleteSlide").onclick = () => deleteSlide();
+        document.getElementById("btnMoveUp").onclick = () => moveSlide(state.activeSlideIndex, state.activeSlideIndex - 1);
+        document.getElementById("btnMoveDown").onclick = () => moveSlide(state.activeSlideIndex, state.activeSlideIndex + 1);
+
+        // 右ペインタブ切替
+        document.querySelectorAll(".tab-btn").forEach((btn) => {
+          btn.onclick = () => {
+            document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+            document.querySelectorAll(".tab-content").forEach((c) => c.classList.remove("active"));
+            btn.classList.add("active");
+            document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+          };
+        });
+
+        // テキスト・レイアウト編集
+        document.querySelectorAll("#layoutSeg button").forEach((b) => {
+          b.onclick = () => {
+            getActiveSlide().layout = b.dataset.val;
+            syncPropertyPanel();
+            renderMainCanvas();
+          };
+        });
+        document.getElementById("inpBadge").oninput = (e) => { getActiveSlide().badge = e.target.value; renderMainCanvas(); };
+        document.getElementById("inpTitle").oninput = (e) => {
+          getActiveSlide().title = e.target.value;
+          renderMainCanvas();
+          const titleEl = slideListEl.querySelector(`.slide-item[data-idx="${state.activeSlideIndex}"] .slide-meta-title`);
+          if (titleEl) titleEl.textContent = (e.target.value || "無題スライド").replace(/\n/g, " ");
+        };
+        document.getElementById("inpBody").oninput = (e) => { getActiveSlide().body = e.target.value; renderMainCanvas(); };
+        document.getElementById("inpFooter").oninput = (e) => { getActiveSlide().footer = e.target.value; renderMainCanvas(); };
+        document.getElementById("rngTitleSize").oninput = (e) => {
+          const v = Number(e.target.value);
+          getActiveSlide().titleSize = v;
+          document.getElementById("valTitleSize").textContent = `${v}px`;
+          renderMainCanvas();
+        };
+        document.getElementById("rngBodySize").oninput = (e) => {
+          const v = Number(e.target.value);
+          getActiveSlide().bodySize = v;
+          document.getElementById("valBodySize").textContent = `${v}px`;
+          renderMainCanvas();
+        };
+
+        // SVGイラスト編集
+        document.querySelectorAll("#svgModeSeg button").forEach((b) => {
+          b.onclick = () => {
+            getActiveSlide().svgMode = b.dataset.val;
+            syncPropertyPanel();
+            renderMainCanvas();
+          };
+        });
+        document.getElementById("rngSvgScale").oninput = (e) => {
+          const v = Number(e.target.value);
+          getActiveSlide().svgScale = v;
+          document.getElementById("valSvgScale").textContent = `${v}%`;
+          renderMainCanvas();
+        };
+        document.getElementById("rngSvgOpacity").oninput = (e) => {
+          const v = Number(e.target.value);
+          getActiveSlide().svgOpacity = v;
+          document.getElementById("valSvgOpacity").textContent = `${v}%`;
+          renderMainCanvas();
+        };
+        document.getElementById("chkSvgCardBg").onchange = (e) => {
+          getActiveSlide().svgCardBg = e.target.checked;
+          renderMainCanvas();
+        };
+
+        let svgDebounce = null;
+        document.getElementById("inpSvgCode").oninput = (e) => {
+          const val = e.target.value;
+          getActiveSlide().svg = val;
+          clearTimeout(svgDebounce);
+          svgDebounce = setTimeout(async () => {
+            const uri = svgToDataUri(val);
+            if (uri) await loadImageCached(uri);
+            renderMainCanvas();
+            renderSlideList();
+          }, 180);
+        };
+        document.getElementById("btnClearSvg").onclick = () => {
+          getActiveSlide().svg = "";
+          document.getElementById("inpSvgCode").value = "";
+          syncAllUI();
+          showToast("SVGイラストをクリアしました");
+        };
+
+        // 背景画像コントロール
+        const imgFileInput = document.getElementById("imgFileInput");
+        document.getElementById("imgDropzone").onclick = () => imgFileInput.click();
+        imgFileInput.onchange = (e) => { handleImageFile(e.target.files[0]); e.target.value = ""; };
+        document.getElementById("rngImgScale").oninput = (e) => {
+          const v = Number(e.target.value);
+          getActiveSlide().imgScale = v;
+          document.getElementById("valImgScale").textContent = `${v}%`;
+          renderMainCanvas();
+        };
+        document.getElementById("rngOverlay").oninput = (e) => {
+          const v = Number(e.target.value);
+          getActiveSlide().overlayOpacity = v;
+          document.getElementById("valOverlay").textContent = `${v}%`;
+          renderMainCanvas();
+        };
+        document.getElementById("btnResetImgPos").onclick = () => {
+          const s = getActiveSlide();
+          s.imgScale = 100;
+          s.imgOffsetX = 0;
+          s.imgOffsetY = 0;
+          syncPropertyPanel();
+          renderMainCanvas();
+        };
+        document.getElementById("btnRemoveImg").onclick = () => {
+          getActiveSlide().bgImage = "";
+          renderMainCanvas();
+          showToast("背景画像を削除しました");
+        };
+
+        // テーマ＆投稿文
+        document.querySelectorAll("#themeGrid .theme-chip").forEach((chip) => {
+          chip.onclick = () => {
+            const t = chip.dataset.theme;
+            getActiveSlide().theme = t;
+            syncAllUI();
+            showToast(`このスライドにテーマ「${t}」を適用しました`);
+          };
+        });
+        document.getElementById("btnApplyThemeAll").onclick = () => {
+          const activeTheme = getActiveSlide().theme || state.theme;
+          state.theme = activeTheme;
+          state.slides.forEach((s) => { s.theme = null; });
+          syncAllUI();
+          showToast(`全スライドにテーマ「${activeTheme}」を適用しました`);
+        };
+        document.getElementById("chkIndicator").onchange = (e) => {
+          state.showIndicator = e.target.checked;
+          syncAllUI();
+        };
+        document.getElementById("inpPostText").oninput = (e) => { state.postText = e.target.value; };
+        document.getElementById("btnCopyPostText").onclick = () => {
+          copyToClipboard(state.postText || "", "📋 投稿用キャプションをコピーしました！");
+        };
+
+        // キャンバス上でのドラッグによる背景画像移動
+        let isDraggingImg = false;
+        let dragStart = { x: 0, y: 0, ox: 0, oy: 0 };
+        mainCanvas.addEventListener("pointerdown", (e) => {
+          const s = getActiveSlide();
+          if (!s.bgImage) return;
+          isDraggingImg = true;
+          mainCanvas.setPointerCapture(e.pointerId);
+          dragStart = { x: e.clientX, y: e.clientY, ox: s.imgOffsetX, oy: s.imgOffsetY };
+        });
+        mainCanvas.addEventListener("pointermove", (e) => {
+          if (!isDraggingImg) return;
+          const rect = mainCanvas.getBoundingClientRect();
+          const ratio = CANVAS_SIZE / rect.width;
+          const s = getActiveSlide();
+          s.imgOffsetX = Math.max(-540, Math.min(540, Math.round(dragStart.ox + (e.clientX - dragStart.x) * ratio)));
+          s.imgOffsetY = Math.max(-540, Math.min(540, Math.round(dragStart.oy + (e.clientY - dragStart.y) * ratio)));
+          renderMainCanvas();
+        });
+        mainCanvas.addEventListener("pointerup", () => { isDraggingImg = false; });
+
+        // D&D + Ctrl+V
+        const canvasFrame = document.getElementById("canvasFrame");
+        [canvasFrame, document.getElementById("imgDropzone")].forEach((el) => {
+          el.addEventListener("dragover", (e) => { e.preventDefault(); canvasFrame.classList.add("drag-over"); });
+          el.addEventListener("dragleave", () => { canvasFrame.classList.remove("drag-over"); });
+          el.addEventListener("drop", (e) => {
+            e.preventDefault();
+            canvasFrame.classList.remove("drag-over");
+            if (e.dataTransfer.files[0]) handleImageFile(e.dataTransfer.files[0]);
+          });
+        });
+
+        window.addEventListener("paste", (e) => {
+          if (["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+          const items = e.clipboardData && e.clipboardData.items;
+          if (!items) return;
+          for (const item of items) {
+            if (item.type.startsWith("image/")) {
+              handleImageFile(item.getAsFile());
+              break;
+            }
+          }
+        });
+      }
+
+      /* ============================================================
+         初期サンプルデータ（SVGイラスト＋bgImage付き4枚）
+         ============================================================ */
+      async function init() {
+        const sample = {
+          theme: "midnight",
+          postText: "YouTubeの横スライド投稿をAIチャット×JSONで爆速作成📱✨\n\nイラスト付きの1080×1080pxスライドが、JSONを貼るだけで全自動で完成します！\nスワイプして使い方をチェック👇\n\n#YouTube投稿 #スライド作成 #AI活用",
+          slides: [
+            {
+              layout: "cover",
+              badge: "📘 使い方ガイド",
+              title: "絵つきYouTubeスライド\n爆速作成メーカー",
+              body: "AIチャットが作ったJSONを貼るだけで\nイラスト付き1080×1080px画像が完成！",
+              footer: "スワイプして次へ →",
+              bgImage: "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1080 1080'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230f172a'/%3E%3Cstop offset='100%25' stop-color='%231e1b4b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1080' height='1080' fill='url(%23g)'/%3E%3Ccircle cx='880' cy='200' r='220' fill='%236366f1' opacity='0.2'/%3E%3Ccircle cx='180' cy='900' r='240' fill='%23ec4899' opacity='0.14'/%3E%3C/svg%3E",
+              overlayOpacity: 15,
+              svgMode: "bottom",
+              svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 260">
+                <rect x="20" y="30" width="140" height="200" rx="22" fill="#1e293b" stroke="#38bdf8" stroke-width="4"/>
+                <circle cx="90" cy="95" r="32" fill="#38bdf8" opacity="0.25"/>
+                <text x="90" y="106" text-anchor="middle" font-size="34" fill="#38bdf8">🤖</text>
+                <rect x="46" y="150" width="88" height="14" rx="7" fill="#64748b"/>
+                <rect x="46" y="176" width="60" height="14" rx="7" fill="#475569"/>
+                <path d="M180 130 L235 130" stroke="#818cf8" stroke-width="8" stroke-linecap="round"/>
+                <polygon points="232,114 260,130 232,146" fill="#818cf8"/>
+                <rect x="275" y="25" width="225" height="210" rx="24" fill="#312e81" stroke="#a5b4fc" stroke-width="4"/>
+                <rect x="300" y="50" width="80" height="22" rx="11" fill="#ff0033"/>
+                <rect x="300" y="88" width="175" height="20" rx="8" fill="#ffffff" opacity="0.9"/>
+                <rect x="300" y="122" width="175" height="86" rx="14" fill="#4338ca"/>
+                <circle cx="350" cy="165" r="22" fill="#fbbf24"/>
+                <polygon points="390,192 425,142 460,192" fill="#34d399"/>
+              </svg>`
+            },
+            {
+              layout: "point",
+              badge: "STEP 1 🤖",
+              title: "AIチャットに\nJSONを作らせる",
+              body: "上部の「AI依頼プロンプトをコピー」を押して\nテーマを伝えるだけでイラスト付きJSONが完成！",
+              footer: "スワイプして次へ →",
+              svgMode: "bottom",
+              svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 260">
+                <rect x="35" y="28" width="260" height="86" rx="22" fill="#1e293b" stroke="#38bdf8" stroke-width="3.5"/>
+                <rect x="60" y="54" width="160" height="14" rx="7" fill="#e2e8f0"/>
+                <rect x="60" y="78" width="110" height="12" rx="6" fill="#94a3b8"/>
+                <rect x="210" y="138" width="275" height="98" rx="22" fill="#312e81" stroke="#a78bfa" stroke-width="3.5"/>
+                <text x="235" y="176" font-family="monospace" font-size="22" font-weight="bold" fill="#c4b5fd">{ "slides": [</text>
+                <text x="255" y="210" font-family="monospace" font-size="20" fill="#6ee7b7">"svg": "&lt;svg...&gt;"</text>
+              </svg>`
+            },
+            {
+              layout: "point",
+              badge: "STEP 2 📋",
+              title: "JSON流し込みで\n全スライド自動描画",
+              body: "「JSON流し込み」に貼るだけで\nテキストとSVGイラストを重ならないよう自動配置！",
+              footer: "スワイプして次へ →",
+              svgMode: "right",
+              svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 440">
+                <rect x="30" y="24" width="260" height="120" rx="20" fill="#1e293b" stroke="#6366f1" stroke-width="4"/>
+                <text x="160" y="78" text-anchor="middle" font-family="monospace" font-size="28" font-weight="bold" fill="#a5b4fc">{ JSON }</text>
+                <text x="160" y="114" text-anchor="middle" font-size="20" fill="#94a3b8">コピペでOK</text>
+                <path d="M160 162 L160 226" stroke="#34d399" stroke-width="10" stroke-linecap="round"/>
+                <polygon points="140,220 180,220 160,252" fill="#34d399"/>
+                <rect x="30" y="270" width="260" height="145" rx="22" fill="#064e3b" stroke="#34d399" stroke-width="4"/>
+                <rect x="55" y="295" width="130" height="16" rx="8" fill="#ecfdf5"/>
+                <rect x="55" y="325" width="210" height="68" rx="12" fill="#10b981" opacity="0.35"/>
+                <circle cx="110" cy="359" r="18" fill="#fbbf24"/>
+                <rect x="145" y="346" width="95" height="26" rx="8" fill="#6ee7b7"/>
+              </svg>`
+            },
+            {
+              layout: "summary",
+              badge: "STEP 3 📦",
+              title: "ZIP一括保存して\nYouTubeに投稿！",
+              body: "01.png〜10.pngをまとめてダウンロード。\nあとはYouTubeの「投稿」にアップするだけ！",
+              footer: "さっそく試してみよう！",
+              svgMode: "bottom",
+              svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 250">
+                <rect x="70" y="55" width="160" height="145" rx="22" fill="#312e81" stroke="#818cf8" stroke-width="4"/>
+                <rect x="125" y="55" width="50" height="145" fill="#4f46e5" opacity="0.45"/>
+                <text x="150" y="138" text-anchor="middle" font-size="34" font-weight="900" fill="#ffffff">ZIP</text>
+                <path d="M250 128 L308 128" stroke="#fbbf24" stroke-width="8" stroke-linecap="round"/>
+                <polygon points="304,112 332,128 304,144" fill="#fbbf24"/>
+                <rect x="350" y="65" width="120" height="86" rx="22" fill="#ff0033"/>
+                <polygon points="398,90 398,126 432,108" fill="#ffffff"/>
+                <text x="410" y="185" text-anchor="middle" font-size="22" font-weight="bold" fill="#e2e8f0">YouTube投稿</text>
+              </svg>`
+            }
+          ]
+        };
+
+        state.theme = sample.theme;
+        state.postText = sample.postText;
+        state.slides = sample.slides.map((s, i) => normalizeSlide(s, i, sample.slides.length));
+        bindEvents();
+        await syncAllUI();
+      }
+
+      window.onload = init;
+    })();
+  </script>
+</body>
+</html>

@@ -426,4 +426,12 @@
     "url": "https://morinokum.github.io/my-website/apps/youtube_slide_maker.html",
     "added": "2026-12-28"
   }
+,
+  {
+    "id": "app:svg_sketch_studio",
+    "title": "SVG Sketch Studio",
+    "category": "アプリ",
+    "url": "https://morinokum.github.io/my-website/apps/svg_sketch_studio.html",
+    "added": "2026-12-28"
+  }
 ]

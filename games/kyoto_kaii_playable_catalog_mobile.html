@@ -1,0 +1,2844 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>【スマホ対応】京都怪異ADV × BOOTH遊べるカタログ（全13エリア）</title>
+<!-- LINE / SNS 共有用 OGPメタタグ（GitHub Pages / カセットチャンネル公開時にURL・画像URLを設定） -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="リ研工業｜京都怪異ADV">
+<meta property="og:title" content="【無料ブラウザ3D】京都怪異オープンワールド × 遊べるBOOTHカタログ">
+<meta property="og:description" content="アプリ不要！LINEからそのまま遊べるPS1風・京都13エリア探索＆15の怪異探しゲーム。夜の自販機・銭湯・神社に潜む異変を見つけよう！">
+<meta property="og:url" content="https://riken-channel.pages.dev/">
+<meta property="og:image" content="https://riken-channel.pages.dev/ogp_kyoto_kaii.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="【無料ブラウザ3D】京都怪異オープンワールド × 遊べるBOOTHカタログ">
+<meta name="twitter:description" content="スマホでそのまま遊べるPS1風・京都13エリアの怪異探しオープンワールド！">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden;
+    background: #0d1124; color: #f1f5ff;
+    font-family: 'Inter', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', sans-serif;
+    user-select: none; -webkit-user-select: none; touch-action: none; overscroll-behavior: none;
+  }
+  .safe-top { top: max(10px, env(safe-area-inset-top)); }
+  .safe-bottom { bottom: max(14px, env(safe-area-inset-bottom)); }
+  #joy-base {
+    width: 112px; height: 112px; border-radius: 9999px;
+    background: radial-gradient(circle, rgba(30,41,82,0.45) 0%, rgba(15,23,42,0.72) 100%);
+    border: 2px solid rgba(165, 180, 252, 0.42);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45), inset 0 0 18px rgba(99,102,241,0.22);
+    position: relative; touch-action: none;
+  }
+  #joy-base.dashing { border-color: rgba(251, 191, 36, 0.85); box-shadow: 0 0 20px rgba(251,191,36,0.4); }
+  #joy-knob {
+    width: 46px; height: 46px; border-radius: 9999px;
+    background: linear-gradient(135deg, rgba(129,140,248,0.92), rgba(168,85,247,0.92));
+    border: 2px solid rgba(255,255,255,0.75);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+    position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none; transition: background 0.12s ease;
+  }
+  #joy-base.dashing #joy-knob { background: linear-gradient(135deg, #f59e0b, #ef4444); }
+  .mob-act-btn {
+    border-radius: 9999px;
+    background: rgba(18, 24, 48, 0.82);
+    border: 1.5px solid rgba(165, 180, 252, 0.42);
+    color: #fff; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+    touch-action: none; transition: transform 0.1s ease, background 0.15s ease;
+  }
+  .mob-act-btn:active, .mob-act-btn.pressed { transform: scale(0.9); }
+  @media (pointer: coarse) {
+    #joy-wrap, #mob-right-cluster { display: flex !important; }
+    #desktop-hint { display: none !important; }
+  }
+  #canvas-wrap { position: fixed; inset: 0; width: 100%; height: 100%; cursor: grab; }
+  #canvas-wrap:active { cursor: grabbing; }
+  #canvas-wrap canvas { display: block; width: 100%; height: 100%; }
+  .pixel-canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
+  .glass {
+    background: rgba(14, 18, 36, 0.82);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(155, 175, 255, 0.25);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.42);
+  }
+  .btn-ui {
+    background: rgba(28, 35, 68, 0.8);
+    border: 1px solid rgba(155, 175, 255, 0.28);
+    color: #e2e8ff;
+    transition: all 0.14s ease;
+  }
+  .btn-ui:hover { background: rgba(52, 66, 120, 0.95); border-color: rgba(195, 210, 255, 0.6); }
+  .btn-ui.active {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    border-color: #ddd6fe; color: #fff; font-weight: 700;
+  }
+  .dpad-btn {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: rgba(18, 24, 48, 0.78);
+    border: 1px solid rgba(165, 180, 252, 0.35);
+    color: #fff; font-size: 16px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .dpad-btn:active, .dpad-btn.pressed { background: #6366f1; transform: scale(0.92); }
+  .scroll-thin::-webkit-scrollbar { width: 5px; }
+  .scroll-thin::-webkit-scrollbar-thumb { background: rgba(165, 180, 252, 0.35); border-radius: 99px; }
+  #toast { transition: opacity 0.25s ease, transform 0.25s ease; pointer-events: none; }
+  .kaii-pulse { animation: kaiiPulse 1.6s ease-in-out infinite; }
+  @keyframes kaiiPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.45); }
+    50% { box-shadow: 0 0 18px 4px rgba(244, 63, 94, 0.65); }
+  }
+  #canvas-wrap { position: fixed; inset: 0; width: 100vw; height: 100dvh; z-index: 0; }
+  #canvas-wrap canvas { display: block; width: 100% !important; height: 100% !important; }
+</style>
+</head>
+<body>
+
+<div id="canvas-wrap"></div>
+
+<!-- Top-Left HUD: Compact Area & Progress -->
+<div class="fixed safe-top left-2.5 sm:left-3 z-20 flex flex-col gap-1.5 max-w-[54vw] sm:max-w-[340px] pointer-events-none">
+  <div class="glass rounded-2xl px-2.5 sm:px-3.5 py-1.5 sm:py-2 pointer-events-auto flex items-center gap-2">
+    <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-indigo-500/30 border border-indigo-300/40 flex items-center justify-center text-sm sm:text-base shrink-0">🐰</div>
+    <div class="min-w-0">
+      <div class="text-[11px] sm:text-sm font-bold text-white truncate">京都怪異ADV・スマホ版</div>
+      <div class="flex items-center gap-1 sm:gap-2 text-[10px] sm:text-[11px] text-indigo-200/90 flex-wrap">
+        <span id="hud-area" class="font-semibold text-amber-300 truncate max-w-[115px] sm:max-w-none">京都駅＆京都タワー</span>
+        <span class="text-indigo-400">|</span>
+        <span id="hud-stamps" class="shrink-0 font-bold text-emerald-300">★0/13</span>
+        <span class="text-indigo-400">|</span>
+        <span id="hud-kaii" class="shrink-0 font-bold text-rose-300">👁️0/15</span>
+      </div>
+    </div>
+  </div>
+  <!-- Rabbit Speech Bubble -->
+  <div id="speech-box" class="glass rounded-xl px-2.5 py-1.5 text-[11px] sm:text-xs text-indigo-100 max-w-[230px] sm:max-w-xs hidden pointer-events-auto leading-snug">
+    <span class="font-bold text-pink-300">ウサギ：</span><span id="speech-text">左スティックで移動、画面ドラッグで視点回転ぴょん！</span>
+  </div>
+</div>
+
+<!-- Top-Right Toolbar & Compact Radar Minimap -->
+<div class="fixed safe-top right-2.5 sm:right-3 z-30 flex flex-col items-end gap-1.5">
+  <div class="flex flex-wrap justify-end gap-1 sm:gap-1.5">
+    <button id="btn-time" class="glass rounded-xl px-2 sm:px-2.5 py-1.5 text-[11px] sm:text-xs font-semibold hover:bg-indigo-500/30 transition">🌙 夜景</button>
+    <button id="btn-cam" class="hidden sm:inline-flex glass rounded-xl px-2.5 py-1.5 text-xs font-semibold hover:bg-indigo-500/30 transition">🎥 三人称</button>
+    <button id="btn-ps1" class="hidden sm:inline-flex btn-ui active rounded-xl px-2.5 py-1.5 text-xs font-semibold">📺 PS1</button>
+    <button id="btn-sound" class="hidden sm:inline-flex glass rounded-xl px-2.5 py-1.5 text-xs font-semibold hover:bg-indigo-500/30 transition">🔇</button>
+    <button id="btn-arcade-toggle" class="btn-ui rounded-xl px-2 sm:px-2.5 py-1.5 text-[11px] sm:text-xs font-bold border-cyan-400/50 text-cyan-200">🕹️ <span class="hidden sm:inline">案内所</span><span class="ml-0.5 text-cyan-300">11</span></button>
+    <button id="btn-catalog-toggle" class="btn-ui rounded-xl px-2 sm:px-2.5 py-1.5 text-[11px] sm:text-xs font-bold border-rose-400/50 text-rose-100 hover:bg-rose-600/40">📖 <span id="btn-catalog-count" class="text-rose-300">0/15</span></button>
+    <button id="btn-map-toggle" class="btn-ui rounded-xl px-2 sm:px-2.5 py-1.5 text-[11px] sm:text-xs font-bold">🗺️ <span class="hidden sm:inline">名所・設定</span><span class="sm:hidden">メニュー</span></button>
+  </div>
+
+  <!-- Live Radar Minimap (Compact on Mobile, Larger on Desktop) -->
+  <div id="minimap-box" class="glass rounded-2xl p-1 sm:p-1.5 flex flex-col items-center">
+    <canvas id="minimap" width="144" height="144" class="rounded-xl block w-[86px] h-[86px] sm:w-[144px] sm:h-[144px]"></canvas>
+    <div class="text-[9px] sm:text-[10px] text-indigo-200/80 mt-0.5 hidden sm:block" id="hud-coords">N: 京都北部 ／ ドラッグで視点回転</div>
+  </div>
+</div>
+
+<!-- Warp / Mobile Settings Drawer -->
+<aside id="warp-drawer" class="fixed safe-top mt-11 right-2.5 sm:right-3 z-40 w-[276px] max-w-[calc(100vw-20px)] max-h-[calc(100dvh-96px)] glass rounded-2xl p-3 hidden flex-col gap-2">
+  <div class="flex items-center justify-between border-b border-indigo-400/20 pb-2">
+    <div class="text-xs font-bold text-amber-300">🗺️ 名所ワープ＆スマホ設定</div>
+    <button id="btn-warp-close" class="text-sm text-indigo-300 hover:text-white px-2 py-0.5">✕</button>
+  </div>
+  <!-- Quick Mobile Settings Row -->
+  <div class="grid grid-cols-2 gap-1.5 pb-2 border-b border-indigo-400/15">
+    <button id="btn-mob-cam" class="btn-ui rounded-xl py-1.5 text-[11px] font-bold">🎥 視点切替</button>
+    <button id="btn-mob-ps1" class="btn-ui active rounded-xl py-1.5 text-[11px] font-bold">📺 PS1: ON</button>
+    <button id="btn-mob-sound" class="btn-ui rounded-xl py-1.5 text-[11px] font-bold">🔇 効果音 OFF</button>
+    <button id="btn-mob-radar" class="btn-ui active rounded-xl py-1.5 text-[11px] font-bold">🧭 レーダー表示</button>
+  </div>
+  <div class="text-[10px] text-indigo-200/80">タップで京都13エリアへ即ワープできます</div>
+  <div id="warp-list" class="flex flex-col gap-1.5 overflow-y-auto scroll-thin pr-1 max-h-[46dvh]"></div>
+</aside>
+
+<!-- Bottom Controls Hint (Desktop) -->
+<div id="desktop-hint" class="fixed bottom-3 left-3 z-20 hidden md:flex items-center gap-2 glass rounded-xl px-3 py-1.5 text-[11px] text-indigo-200/90">
+  <span><b>WASD/矢印</b> 移動</span>
+  <span class="text-indigo-500">・</span>
+  <span><b>Shift</b> ダッシュ</span>
+  <span class="text-indigo-500">・</span>
+  <span><b>Space</b> ジャンプ</span>
+  <span class="text-indigo-500">・</span>
+  <span><b>E</b> 怪異を調べる</span>
+  <span class="text-indigo-500">・</span>
+  <span><b>T</b> 昼夜切替</span>
+  <span class="text-indigo-500">・</span>
+  <span><b>P</b> ピース撮影</span>
+  <span class="text-indigo-500">・</span>
+  <span><b>ドラッグ</b> 視点</span>
+</div>
+
+<!-- Smartphone Virtual Analog Joystick (Bottom-Left) -->
+<div id="joy-wrap" class="fixed safe-bottom left-3.5 z-20 md:hidden flex flex-col items-center gap-1">
+  <div id="joy-base">
+    <div id="joy-knob"></div>
+  </div>
+  <div id="joy-hint" class="text-[9px] font-bold text-indigo-200/80 bg-slate-950/60 px-2 py-0.5 rounded-full">移動 / 外周で走る</div>
+</div>
+
+<!-- Smartphone Right-Thumb Ergonomic Action Cluster (Bottom-Right) -->
+<div id="mob-right-cluster" class="fixed safe-bottom right-3.5 z-20 md:hidden flex flex-col items-end gap-2">
+  <!-- Right-Thumb Inspect Button (Lights up near any BOOTH Kaii prop!) -->
+  <button id="btn-mobile-inspect" class="mob-act-btn px-3.5 h-11 text-xs gap-1.5 opacity-45 border-rose-400/50 bg-rose-950/75 text-rose-100">
+    <span class="text-base">🔍</span><span id="mob-inspect-label">調べる</span>
+  </button>
+  <div class="flex items-end gap-2">
+    <button id="btn-mobile-dash" class="mob-act-btn w-11 h-11 text-xs">🏃</button>
+    <button id="btn-mobile-peace" class="mob-act-btn w-11 h-11 text-sm">✌️</button>
+    <button id="btn-mobile-jump" class="mob-act-btn w-14 h-14 text-xs bg-indigo-600/90 border-indigo-300/70">跳ぶ</button>
+  </div>
+</div>
+
+<!-- Proximity Inspect Prompt -->
+<div id="inspect-prompt" class="fixed bottom-36 md:bottom-14 left-1/2 -translate-x-1/2 z-30 hidden max-w-[92vw]">
+  <button id="btn-inspect-action" class="glass kaii-pulse rounded-full px-4 py-2.5 text-xs sm:text-sm font-bold text-rose-100 border border-rose-400/70 bg-rose-950/85 hover:bg-rose-900/90 transition flex items-center gap-2">
+    <span class="text-base">🔍</span>
+    <span id="inspect-prompt-text">[E] 調べる</span>
+  </button>
+</div>
+
+<!-- Inspection Detail Modal -->
+<div id="inspect-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 bg-black/65 backdrop-blur-sm">
+  <div class="glass rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto scroll-thin p-4 sm:p-5 border border-rose-400/40">
+    <div class="flex items-start justify-between gap-2 border-b border-indigo-400/20 pb-2.5">
+      <div>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span id="im-pack-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/30 border border-rose-400/50 text-rose-200">BOOTH No.02</span>
+          <span id="im-area-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-500/30 text-indigo-200">京都駅＆京都タワー</span>
+          <span id="im-time-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-violet-500/30 text-violet-200">🌙 夜限定異変</span>
+        </div>
+        <h2 id="im-title" class="text-base sm:text-lg font-extrabold text-white mt-1.5">怪異タイトル</h2>
+      </div>
+      <button id="btn-im-close" class="text-indigo-300 hover:text-white text-sm px-2 py-1 rounded-lg hover:bg-white/10">✕</button>
+    </div>
+
+    <div class="mt-3 space-y-2.5 text-xs sm:text-[13px] leading-relaxed">
+      <div id="im-lore-box" class="rounded-xl p-3 bg-slate-900/75 border border-indigo-400/20 text-indigo-100"></div>
+      <div id="im-night-box" class="rounded-xl p-3 bg-rose-950/55 border border-rose-400/35 text-rose-100"></div>
+
+      <!-- BOOTH Asset Credit Card -->
+      <div class="rounded-xl p-3 bg-gradient-to-br from-indigo-950/90 to-slate-900/90 border border-amber-400/35">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-bold text-amber-300">📦 BOOTH使用アセット情報</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/25 text-emerald-200 border border-emerald-400/40 font-semibold">無料お試し3点あり</span>
+        </div>
+        <div id="im-pack-name" class="text-sm font-bold text-white mt-1">No.02 夜のレトロ自販機コーナー</div>
+        <div id="im-pack-items" class="text-[11px] text-indigo-200/85 mt-1">収録例：自販機、ゴミ箱、蛍光灯ほか全10点（基本300円 / 150点ホラーバンドル収録）</div>
+        <div class="mt-2.5 flex flex-wrap gap-2">
+          <a id="im-booth-link" href="https://liunx.booth.pm/" target="_blank" rel="noopener noreferrer" class="flex-1 text-center rounded-xl px-3 py-2 text-xs font-bold bg-gradient-to-r from-rose-500 to-amber-500 text-white hover:brightness-110 transition">🛒 有料10点パックへ直行</a>
+          <a id="im-free-link" href="https://liunx.booth.pm/" target="_blank" rel="noopener noreferrer" class="flex-1 text-center rounded-xl px-3 py-2 text-xs font-bold bg-emerald-600/90 hover:bg-emerald-500 text-white transition">🎁 無料お試し3点へ直行</a>
+        </div>
+        <div class="mt-2 flex">
+          <button id="btn-im-night-switch" class="hidden w-full rounded-xl px-3 py-2 text-xs font-bold bg-violet-600/85 hover:bg-violet-500 text-white transition">🌙 夜にして異変を確かめる</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-2.5">
+      <button id="btn-im-line-share" class="w-full rounded-xl px-3 py-2.5 text-xs sm:text-sm font-extrabold bg-[#06C755] hover:bg-[#05b34c] text-white shadow-md transition flex items-center justify-center gap-1.5">💬 この怪異をLINEで友達に送る</button>
+    </div>
+    <div class="mt-2.5 flex items-center justify-between gap-2">
+      <button id="btn-im-open-catalog" class="btn-ui rounded-xl px-3 py-2 text-xs font-bold">📖 怪異図鑑を開く</button>
+      <button id="btn-im-ok" class="rounded-xl px-4 py-2 text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition">探索に戻る</button>
+    </div>
+  </div>
+</div>
+
+<!-- Kaii Catalog (Playable BOOTH Asset Catalog) Modal -->
+<div id="catalog-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-2.5 sm:p-4 bg-black/70 backdrop-blur-sm">
+  <div class="glass rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col border border-indigo-400/35 overflow-hidden">
+    <!-- Header -->
+    <div class="px-4 py-3 border-b border-indigo-400/20 flex items-center justify-between gap-2 bg-slate-950/60">
+      <div>
+        <div class="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
+          <span>📖 怪異図鑑（BOOTH使用アセット・遊べるカタログ）</span>
+          <span id="cat-progress-badge" class="text-xs px-2 py-0.5 rounded-full bg-rose-500/30 border border-rose-400/40 text-rose-200">0 / 15</span>
+        </div>
+        <div class="text-[11px] text-indigo-200/80 mt-0.5">京都13エリアに配置された厳選15パックのローポリ小物を調べて図鑑を埋めよう</div>
+      </div>
+      <button id="btn-cat-close" class="text-indigo-300 hover:text-white text-sm px-2.5 py-1 rounded-lg hover:bg-white/10">✕</button>
+    </div>
+
+    <!-- Hero Bundle Banner -->
+    <div class="px-4 py-2.5 bg-gradient-to-r from-rose-950/80 via-indigo-950/80 to-amber-950/70 border-b border-amber-400/25 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div class="text-xs font-extrabold text-amber-300">🔥 全15パック個別直行リンク対応！有料10点版・無料3点版へワンクリックで飛べます</div>
+        <div class="text-[11px] text-indigo-100/90">人気パックをまとめたコンプリートセット（70点入り）もBOOTHで公開中</div>
+      </div>
+      <div class="flex flex-wrap gap-1.5 shrink-0">
+        <button id="btn-cat-line-share" class="text-center rounded-xl px-3 py-2 text-xs font-extrabold bg-[#06C755] hover:bg-[#05b34c] text-white transition">💬 記録をLINEで送る</button>
+        <a id="cat-bundle-link" href="https://liunx.booth.pm/items/9355423" target="_blank" rel="noopener noreferrer" class="text-center rounded-xl px-3 py-2 text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">📦 まとめセット</a>
+        <a id="cat-shop-link" href="https://liunx.booth.pm/" target="_blank" rel="noopener noreferrer" class="text-center rounded-xl px-3 py-2 text-xs font-bold bg-indigo-600/90 hover:bg-indigo-500 text-white transition">🏪 ショップ</a>
+      </div>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="px-4 py-2 border-b border-indigo-400/15 flex items-center gap-1.5 bg-slate-900/50">
+      <button class="cat-filter btn-ui active rounded-lg px-2.5 py-1 text-xs" data-filter="all">すべて (15)</button>
+      <button class="cat-filter btn-ui rounded-lg px-2.5 py-1 text-xs" data-filter="found">発見済み</button>
+      <button class="cat-filter btn-ui rounded-lg px-2.5 py-1 text-xs" data-filter="unfound">未発見</button>
+      <div class="ml-auto text-[10px] text-indigo-300 hidden sm:block">各カードの「現地へワープ」ですぐ見に行けます</div>
+    </div>
+
+    <!-- Catalog Grid -->
+    <div id="catalog-grid" class="p-3 sm:p-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5 overflow-y-auto scroll-thin flex-1"></div>
+  </div>
+</div>
+
+
+<!-- Indie Game Inspect Modal (Space Cat's Game Arcade) -->
+<div id="game-inspect-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-4 bg-slate-950/75 backdrop-blur-sm">
+  <div class="glass rounded-2xl max-w-lg w-full max-h-[88dvh] overflow-y-auto p-4 sm:p-5 border border-cyan-400/45 shadow-2xl">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/25 text-cyan-200 border border-cyan-400/40">🕹️ スペース猫のゲーム案内所</span>
+          <span id="gim-platform-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/25 text-emerald-200 border border-emerald-400/40">🌐 ブラウザ/スマホ</span>
+        </div>
+        <h2 id="gim-title" class="text-base sm:text-lg font-extrabold text-white mt-1.5">作品タイトル</h2>
+        <div id="gim-dev" class="text-[11px] text-amber-300 font-semibold mt-0.5">開発：作者名</div>
+      </div>
+      <button id="btn-gim-close" class="text-indigo-300 hover:text-white text-sm px-2 py-1 rounded-lg hover:bg-white/10">✕</button>
+    </div>
+
+    <div class="mt-3 space-y-2.5 text-xs sm:text-sm leading-relaxed">
+      <div id="gim-desc" class="rounded-xl p-3 bg-slate-900/80 border border-cyan-400/25 text-indigo-100"></div>
+      <div class="rounded-xl p-3 bg-gradient-to-br from-cyan-950/60 to-indigo-950/70 border border-cyan-400/35">
+        <div class="text-[11px] font-bold text-cyan-300">🔗 開発者さんの公式ページ・プレイ画面へ直行</div>
+        <div id="gim-url-preview" class="text-[10px] text-indigo-300/85 truncate mt-0.5">https://...</div>
+        <div class="mt-2.5 flex flex-col gap-2">
+          <a id="gim-play-link" href="#" target="_blank" rel="noopener noreferrer"
+             class="w-full text-center rounded-xl px-3 py-2.5 text-xs sm:text-sm font-extrabold bg-gradient-to-r from-cyan-500 to-indigo-500 hover:from-cyan-400 hover:to-indigo-400 text-white shadow-lg transition">
+            ▶ 公式サイト／今すぐ遊ぶ ↗
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-3 space-y-2">
+      <button id="btn-gim-line-share" class="w-full rounded-xl px-3 py-2 text-xs sm:text-sm font-extrabold bg-[#06C755] hover:bg-[#05b34c] text-white shadow transition flex items-center justify-center gap-1.5">
+        💬 この紹介ゲームをLINEで友達に教える
+      </button>
+      <div class="flex items-center justify-between gap-2">
+        <button id="btn-gim-open-dir" class="btn-ui rounded-xl px-3 py-2 text-xs font-bold">🕹️ 案内所の全作品を見る</button>
+        <button id="btn-gim-ok" class="rounded-xl px-4 py-2 text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition">横丁に戻る</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Space Cat's Game Arcade Directory Modal -->
+<div id="arcade-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-sm">
+  <div class="glass rounded-2xl max-w-4xl w-full max-h-[88dvh] flex flex-col border border-cyan-400/40 shadow-2xl overflow-hidden">
+    <div class="px-4 sm:px-5 py-3.5 border-b border-cyan-400/25 flex items-center justify-between gap-3">
+      <div>
+        <h2 class="text-sm sm:text-base font-extrabold text-white">🕹️ スペース猫のゲーム案内所（レトロゲーム横丁）</h2>
+        <p class="text-[11px] text-indigo-200/85">紹介依頼をいただいたインディーゲーム全11作品！各筐体へワープしたり、公式サイトへ直接飛べます。</p>
+      </div>
+      <button id="btn-arc-close" class="text-indigo-300 hover:text-white text-sm px-2.5 py-1 rounded-lg hover:bg-white/10">✕</button>
+    </div>
+
+    <div class="px-4 sm:px-5 py-2.5 bg-cyan-950/40 border-b border-cyan-400/20 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button class="arc-filter btn-ui active rounded-lg px-2.5 py-1 text-xs" data-filter="all">すべて (11)</button>
+        <button class="arc-filter btn-ui rounded-lg px-2.5 py-1 text-xs" data-filter="web">🌐 ブラウザ即プレイ (8)</button>
+        <button class="arc-filter btn-ui rounded-lg px-2.5 py-1 text-xs" data-filter="app">📱/💻 アプリ・Steam (3)</button>
+      </div>
+      <button id="btn-arc-warp-alley" class="rounded-xl px-3 py-1.5 text-xs font-bold bg-cyan-600/90 hover:bg-cyan-500 text-white transition">📍 レトロゲーム横丁へワープ</button>
+    </div>
+
+    <div id="arcade-grid" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-50 glass rounded-full px-4 py-2 text-xs font-bold text-amber-200 opacity-0 translate-y-2">
+  スタンプ獲得！
+</div>
+
+<script>
+window.addEventListener('error', function(e) {
+  var b = document.getElementById('err-banner');
+  if (!b) {
+    b = document.createElement('div');
+    b.id = 'err-banner';
+    b.style.cssText = 'position:fixed;bottom:8px;left:8px;right:8px;z-index:9999;background:rgba(180,20,40,0.95);color:#fff;padding:8px 10px;border-radius:10px;font:12px/1.4 monospace;word-break:break-all;';
+    document.body.appendChild(b);
+  }
+  b.textContent = 'Error: ' + (e.message || e) + ' (L' + (e.lineno || '?') + ')';
+});
+</script>
+<script>
+(function() {
+  'use strict';
+
+  // =========================================================
+  // 13 Kyoto Areas Definition (Real Kyoto Geography Compressed)
+  // North = -Z, South = +Z, East = +X, West = -X
+  // =========================================================
+  const AREAS = [
+    { id: 'kyoto_station', name: '京都駅＆京都タワー', icon: '🗼', x: 0, z: 145, radius: 36, color: '#60a5fa',
+      quote: '京都の玄関口、京都駅と京都タワーに到着ぴょん！ここから全13エリアを歩けるよ！' },
+    { id: 'game_arcade', name: 'スペース猫のゲーム案内所', icon: '🕹️', x: -38, z: 138, radius: 22, color: '#22d3ee',
+      quote: 'レトロゲーム横丁「スペース猫のゲーム案内所」に到着ぴょん！筐体を調べると紹介ゲームの公式サイトへ直行できるよ！' },
+    { id: 'toji', name: '東寺・五重塔', icon: '🏯', x: -88, z: 142, radius: 30, color: '#f59e0b',
+      quote: 'わぁ〜、日本一高い木造の五重塔ぴょん！お池に映ってカッコいい！' },
+    { id: 'fushimi', name: '伏見稲荷・千本鳥居', icon: '⛩️', x: 96, z: 152, radius: 34, color: '#ef4444',
+      quote: '朱色の千本鳥居がずーっと続いてるぴょん！お稲荷さんにお参りしよう！' },
+    { id: 'nishiki', name: '錦市場', icon: '🏮', x: -46, z: 24, radius: 26, color: '#fbbf24',
+      quote: '京の台所・錦市場ぴょん！カラフルなアーケードの下は美味しそうな匂いがいっぱい！' },
+    { id: 'pontocho', name: '先斗町', icon: '🍶', x: -2, z: 16, radius: 20, color: '#f472b6',
+      quote: '提灯がゆれる先斗町の石畳路地ぴょん！大人の京都って感じだね！' },
+    { id: 'kamogawa', name: '鴨川・三条大橋', icon: '🌉', x: 18, z: -12, radius: 26, color: '#38bdf8',
+      quote: '鴨川の風が気持ちいいぴょん！三条大橋の擬宝珠もちゃんとあるよ！' },
+    { id: 'gion', name: '祇園・花見小路＆白川', icon: '🌸', x: 64, z: 24, radius: 28, color: '#fb7185',
+      quote: '祇園のべんがら格子と白川の柳並木ぴょん！おしとやかに歩こうかな？' },
+    { id: 'yasaka', name: '八坂神社', icon: '🔔', x: 114, z: 20, radius: 28, color: '#f97316',
+      quote: '八坂神社の朱色の西楼門ぴょん！舞殿の提灯がピカピカ光ってるよ！' },
+    { id: 'kiyomizu', name: '清水寺・二寧坂＆産寧坂', icon: '🍁', x: 132, z: 86, radius: 34, color: '#e11d48',
+      quote: '二寧坂をのぼって清水の舞台ぴょん！ここから見下ろす京都の街は絶景だね！' },
+    { id: 'heian', name: '平安神宮＆岡崎疏水', icon: '⛩️', x: 76, z: -96, radius: 36, color: '#fb923c',
+      quote: 'ドーンと巨大な大鳥居と緑屋根の大極殿！平安神宮はスケールが違うぴょん！' },
+    { id: 'nanzenji', name: '南禅寺・水路閣', icon: '🧱', x: 142, z: -104, radius: 28, color: '#b45309',
+      quote: '赤レンガのアーチがレトロな南禅寺・水路閣ぴょん！ローポリと相性バツグン！' },
+    { id: 'tetsugaku', name: '哲学の道', icon: '🌺', x: 124, z: -162, radius: 30, color: '#f9a8d4',
+      quote: '疏水沿いの桜並木、哲学の道ぴょん！のんびり考え事しながら歩くのに最高！' },
+    { id: 'arashiyama', name: '嵐山・渡月橋＆竹林の小径', icon: '🎋', x: -144, z: -32, radius: 42, color: '#4ade80',
+      quote: '西の絶景・渡月橋と竹林の小径ぴょん！緑の竹トンネルが涼しくて癒される〜！' }
+  ];
+
+  // =========================================================
+  // Toast & Speech Bubble
+  // =========================================================
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove('opacity-0', 'translate-y-2');
+    el.classList.add('opacity-100', 'translate-y-0');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      el.classList.add('opacity-0', 'translate-y-2');
+      el.classList.remove('opacity-100', 'translate-y-0');
+    }, 2600);
+  }
+
+  let speechTimer = null;
+  function showSpeech(text) {
+    const box = document.getElementById('speech-box');
+    const sp = document.getElementById('speech-text');
+    if (!box || !sp) return;
+    sp.textContent = text;
+    box.classList.remove('hidden');
+    clearTimeout(speechTimer);
+    speechTimer = setTimeout(() => box.classList.add('hidden'), 5200);
+  }
+
+  // =========================================================
+  // Web Audio API Sound Synthesizer (Steps, Jump, Stamp Chime)
+  // =========================================================
+  let audioCtx = null;
+  let soundOn = false;
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+  function playTone(freq, dur, type, vol) {
+    if (!soundOn || !audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type || 'triangle';
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(vol || 0.08, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  }
+  function playStep() { playTone(120 + Math.random() * 40, 0.055, 'triangle', 0.045); }
+  function playJump() {
+    if (!soundOn || !audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(280, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(620, audioCtx.currentTime + 0.14);
+    gain.gain.setValueAtTime(0.09, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.16);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + 0.16);
+  }
+  function playStampChime() {
+    if (!soundOn) return;
+    ensureAudio();
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+      setTimeout(() => playTone(f, 0.22, 'triangle', 0.10), idx * 75);
+    });
+  }
+
+  // =========================================================
+  // Renderer, Scene, Camera, Lighting
+  // =========================================================
+  const wrap = document.getElementById('canvas-wrap');
+  const initW = Math.max(1, wrap.clientWidth || window.innerWidth || 390);
+  const initH = Math.max(1, wrap.clientHeight || window.innerHeight || 844);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(52, initW / initH, 0.15, 420);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+  renderer.setSize(initW, initH);
+  renderer.shadowMap.enabled = false;
+  wrap.appendChild(renderer.domElement);
+  function syncViewportSize() {
+    const w = Math.max(1, wrap.clientWidth || window.innerWidth || 390);
+    const h = Math.max(1, wrap.clientHeight || window.innerHeight || 844);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+  }
+  window.addEventListener('load', syncViewportSize);
+  setTimeout(syncViewportSize, 120);
+
+  const hemiLight = new THREE.HemisphereLight(0xffdcb8, 0x3b3352, 0.92);
+  scene.add(hemiLight);
+  const sunLight = new THREE.DirectionalLight(0xffc994, 1.05);
+  sunLight.position.set(85, 110, 60);
+  scene.add(sunLight);
+  const fillLight = new THREE.DirectionalLight(0x8899dd, 0.35);
+  fillLight.position.set(-70, 50, -60);
+  scene.add(fillLight);
+
+  const TIME_PRESETS = [
+    { name: '🌇 夕方', sky: 0x3c243b, fog: 0x523149, hemiSky: 0xffc699, hemiGnd: 0x2c2440, sun: 0xffa66b, sunInt: 1.08, lantern: 0xffc46b },
+    { name: '☀️ 昼晴れ', sky: 0x87c5f5, fog: 0xb6dcf8, hemiSky: 0xe6f4ff, hemiGnd: 0x556655, sun: 0xfff8e6, sunInt: 1.18, lantern: 0x775522 },
+    { name: '🌙 夜景', sky: 0x0b1026, fog: 0x121936, hemiSky: 0x6278b8, hemiGnd: 0x121626, sun: 0x8ca8ff, sunInt: 0.55, lantern: 0xffd27a }
+  ];
+  let timeIndex = 2; // Start at Night for PS1 Horror Atmosphere
+
+  // =========================================================
+  // Shared Procedural Textures & Materials
+  // =========================================================
+  const allTextures = [];
+  const allMaterials = [];
+
+  function makeCanvas(w, h) {
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    return c;
+  }
+  function makeTex(canvas, repX, repY) {
+    const t = new THREE.CanvasTexture(canvas);
+    t.wrapS = THREE.RepeatWrapping;
+    t.wrapT = THREE.RepeatWrapping;
+    if (repX || repY) t.repeat.set(repX || 1, repY || 1);
+    t.magFilter = THREE.NearestFilter;
+    t.minFilter = THREE.NearestFilter;
+    t.generateMipmaps = false;
+    allTextures.push(t);
+    return t;
+  }
+  function mat(opts) {
+    const m = new THREE.MeshPhongMaterial(Object.assign({ flatShading: true, shininess: 2, specular: 0x111118 }, opts));
+    allMaterials.push(m);
+    return m;
+  }
+
+  // Stone pavement texture
+  const stoneC = makeCanvas(64, 64);
+  const sctx = stoneC.getContext('2d');
+  sctx.fillStyle = '#5c5a63'; sctx.fillRect(0, 0, 64, 64);
+  for (let y = 0; y < 64; y += 16) {
+    for (let x = 0; x < 64; x += 16) {
+      const ox = (y % 32 === 0) ? 0 : 8;
+      sctx.fillStyle = ((x + y) % 32 === 0) ? '#6c6a73' : '#53515a';
+      sctx.fillRect((x + ox) % 64, y + 1, 14, 14);
+    }
+  }
+  const stoneTex = makeTex(stoneC, 12, 12);
+
+  // Brick texture (for Nanzenji Suirokaku)
+  const brickC = makeCanvas(64, 64);
+  const bctx = brickC.getContext('2d');
+  bctx.fillStyle = '#5e3528'; bctx.fillRect(0, 0, 64, 64);
+  for (let y = 0; y < 64; y += 8) {
+    for (let x = 0; x < 64; x += 16) {
+      const ox = (y % 16 === 0) ? 0 : 8;
+      bctx.fillStyle = ((x + y) % 24 === 0) ? '#9e4b35' : '#853c29';
+      bctx.fillRect((x + ox) % 64, y + 1, 14, 6);
+    }
+  }
+  const brickTex = makeTex(brickC, 4, 2);
+
+  // Machiya wood lattice texture
+  const latticeC = makeCanvas(64, 64);
+  const lctx = latticeC.getContext('2d');
+  lctx.fillStyle = '#2d221e'; lctx.fillRect(0, 0, 64, 64);
+  for (let x = 0; x < 64; x += 6) {
+    lctx.fillStyle = '#4a352b'; lctx.fillRect(x, 0, 3, 64);
+  }
+  lctx.fillStyle = '#f5cb78'; lctx.fillRect(14, 22, 36, 20);
+  for (let x = 14; x < 50; x += 6) {
+    lctx.fillStyle = '#33241d'; lctx.fillRect(x, 22, 2, 20);
+  }
+  const latticeTex = makeTex(latticeC, 1, 1);
+
+  const WMAT = {
+    ground:   mat({ color: 0x3b483c }),
+    road:     mat({ map: stoneTex }),
+    sand:     mat({ color: 0xd8cfc0 }),
+    water:    mat({ color: 0x26658c, emissive: 0x0a1c2e }),
+    wood:     mat({ color: 0x5c3e2c }),
+    woodDark: mat({ color: 0x362721 }),
+    machiya:  mat({ map: latticeTex }),
+    vermilion:mat({ color: 0xd43826 }),
+    roofTile: mat({ color: 0x2f3440 }),
+    roofGreen:mat({ color: 0x2d6e54 }),
+    whiteWall:mat({ color: 0xeae5dc }),
+    glass:    mat({ color: 0x6ea8d6, emissive: 0x162b42 }),
+    gold:     mat({ color: 0xf5cc5c, emissive: 0x453208 }),
+    lantern:  mat({ color: 0xffd27a, emissive: 0xffa638 }),
+    brick:    mat({ map: brickTex }),
+    bamboo:   mat({ color: 0x3f8f44 }),
+    sakura:   mat({ color: 0xf8b4cc, emissive: 0x381422 }),
+    pine:     mat({ color: 0x265934 }),
+    maple:    mat({ color: 0xc93b2b }),
+    mountain: mat({ color: 0x233834 })
+  };
+
+  function box(parent, w, h, d, m, x, y, z, rx, ry, rz) {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+    mesh.position.set(x || 0, y || 0, z || 0);
+    if (rx || ry || rz) mesh.rotation.set(rx || 0, ry || 0, rz || 0);
+    parent.add(mesh);
+    return mesh;
+  }
+  function cyl(parent, rt, rb, h, seg, m, x, y, z, rx, ry, rz) {
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg || 8), m);
+    mesh.position.set(x || 0, y || 0, z || 0);
+    if (rx || ry || rz) mesh.rotation.set(rx || 0, ry || 0, rz || 0);
+    parent.add(mesh);
+    return mesh;
+  }
+
+  // =========================================================
+  // Build Kyoto Open World Terrain, Rivers, Roads & Mountains
+  // =========================================================
+  const worldGroup = new THREE.Group();
+  scene.add(worldGroup);
+
+  // Main Ground Plane (520m x 520m)
+  const groundMesh = new THREE.Mesh(new THREE.PlaneGeometry(540, 540), WMAT.ground);
+  groundMesh.rotation.x = -Math.PI / 2;
+  worldGroup.add(groundMesh);
+
+  // Surrounding Kyoto Basin Mountains (Higashiyama, Kitayama, Arashiyama)
+  const mtGroup = new THREE.Group();
+  worldGroup.add(mtGroup);
+  for (let i = 0; i < 28; i++) {
+    const a = (i / 28) * Math.PI * 2;
+    const dist = 245 + (i % 3) * 18;
+    const h = 36 + (i % 5) * 14;
+    const r = 38 + (i % 4) * 12;
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(r, h, 6), WMAT.mountain);
+    cone.position.set(Math.cos(a) * dist, h * 0.45, Math.sin(a) * dist);
+    mtGroup.add(cone);
+  }
+
+  // Kamogawa River (North-South at x = 18)
+  const kamoWater = new THREE.Mesh(new THREE.PlaneGeometry(18, 460), WMAT.water);
+  kamoWater.rotation.x = -Math.PI / 2;
+  kamoWater.position.set(18, 0.06, 0);
+  worldGroup.add(kamoWater);
+  // Riverbanks
+  box(worldGroup, 2.5, 0.7, 460, WMAT.road, 8, 0.35, 0);
+  box(worldGroup, 2.5, 0.7, 460, WMAT.road, 28, 0.35, 0);
+  // Shijo Ohashi & Shiokoji Bridge over Kamogawa
+  [22, 145].forEach(bz => {
+    box(worldGroup, 24, 0.6, 10.5, WMAT.road, 18, 0.48, bz);
+    box(worldGroup, 3.6, 0.35, 10.5, WMAT.road, 4.5, 0.32, bz, 0, 0, 0.22);
+    box(worldGroup, 3.6, 0.35, 10.5, WMAT.road, 31.5, 0.32, bz, 0, 0, -0.22);
+    [-5.0, 5.0].forEach(rz => {
+      box(worldGroup, 24, 0.22, 0.22, WMAT.wood, 18, 1.35, bz + rz);
+    });
+  });
+
+  // Katsura River in Arashiyama (West at x = -132)
+  const katsuraWater = new THREE.Mesh(new THREE.PlaneGeometry(24, 180), WMAT.water);
+  katsuraWater.rotation.x = -Math.PI / 2;
+  katsuraWater.position.set(-132, 0.06, -32);
+  worldGroup.add(katsuraWater);
+
+  // Main Connecting Roads (Grid of Kyoto streets: Karasuma, Shijo, Gojo, Sanjo, Kujo, Higashioji)
+  function addRoad(x, z, w, l) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, l), WMAT.road);
+    m.rotation.x = -Math.PI / 2;
+    m.position.set(x, 0.04, z);
+    worldGroup.add(m);
+  }
+  addRoad(0, 20, 12, 310);     // Karasuma-dori (North-South from Kyoto Station)
+  addRoad(0, 145, 220, 12);    // Shiokoji / Kujo (Toji <-> Station <-> Fushimi)
+  addRoad(0, 22, 260, 10);     // Shijo-dori (Nishiki <-> Pontocho <-> Gion <-> Yasaka)
+  addRoad(0, -12, 310, 10);    // Sanjo-dori (Arashiyama <-> Sanjo Ohashi <-> Higashiyama)
+  addRoad(114, 10, 10, 280);   // Higashioji-dori (Fushimi <-> Kiyomizu <-> Yasaka <-> Heian <-> Tetsugaku)
+  addRoad(76, -96, 150, 10);   // Marutamachi / Okazaki (Karasuma <-> Heian <-> Nanzenji)
+
+  // Reusable Kyoto Helpers
+  function buildTorii(parent, x, z, scale, rotY) {
+    const g = new THREE.Group();
+    g.position.set(x, 0, z);
+    g.rotation.y = rotY || 0;
+    const s = scale || 1;
+    cyl(g, 0.28 * s, 0.34 * s, 5.2 * s, 8, WMAT.vermilion, -2.0 * s, 2.6 * s, 0);
+    cyl(g, 0.28 * s, 0.34 * s, 5.2 * s, 8, WMAT.vermilion,  2.0 * s, 2.6 * s, 0);
+    box(g, 5.6 * s, 0.42 * s, 0.55 * s, WMAT.vermilion, 0, 4.9 * s, 0);
+    box(g, 6.2 * s, 0.30 * s, 0.70 * s, WMAT.roofTile,  0, 5.25 * s, 0);
+    box(g, 4.8 * s, 0.32 * s, 0.42 * s, WMAT.vermilion, 0, 4.0 * s, 0);
+    box(g, 0.55 * s, 0.75 * s, 0.16 * s, WMAT.roofTile, 0, 4.45 * s, 0.2 * s);
+    parent.add(g);
+  }
+
+  function buildMachiya(parent, x, z, w, h, d, rotY, hasLantern) {
+    const g = new THREE.Group();
+    g.position.set(x, 0, z);
+    g.rotation.y = rotY || 0;
+    box(g, w, h, d, WMAT.machiya, 0, h / 2, 0);
+    // Pitched tiled roof
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(Math.max(w, d) * 0.76, h * 0.42, 4), WMAT.roofTile);
+    roof.position.set(0, h + h * 0.21, 0);
+    roof.rotation.y = Math.PI / 4;
+    g.add(roof);
+    if (hasLantern) {
+      cyl(g, 0.24, 0.24, 0.52, 6, WMAT.lantern, w * 0.35, 2.5, d * 0.55);
+    }
+    parent.add(g);
+  }
+
+  function buildTree(parent, x, z, type) {
+    const g = new THREE.Group();
+    g.position.set(x, 0, z);
+    cyl(g, 0.22, 0.32, 2.6, 6, WMAT.wood, 0, 1.3, 0);
+    const leafMat = type === 'sakura' ? WMAT.sakura : (type === 'maple' ? WMAT.maple : WMAT.pine);
+    const crown = new THREE.Mesh(new THREE.DodecahedronGeometry(type === 'sakura' ? 2.1 : 1.8, 0), leafMat);
+    crown.position.set(0, 3.6, 0);
+    g.add(crown);
+    parent.add(g);
+  }
+
+  // =========================================================
+  // Build All 13 Kyoto Landmarks
+  // =========================================================
+
+  // --- 1. Kyoto Station & Kyoto Tower (0, 145) ---
+  {
+    const g = new THREE.Group();
+    g.position.set(0, 0, 145);
+    worldGroup.add(g);
+
+    // Plaza
+    box(g, 48, 0.15, 36, WMAT.sand, 0, 0.08, 0);
+
+    // Kyoto Station Glass Building (South side)
+    box(g, 42, 16, 12, WMAT.glass, 0, 8, 18);
+    box(g, 44, 1.2, 14, WMAT.roofTile, 0, 16.5, 18);
+    // Grand Staircase on west wing
+    for (let i = 0; i < 6; i++) {
+      box(g, 8, 0.9, 2.0, WMAT.whiteWall, -12, 0.5 + i * 1.4, 11 - i * 0.9);
+    }
+
+    // Kyoto Tower (North side across plaza)
+    box(g, 18, 10, 14, WMAT.whiteWall, 0, 5, -18); // Base building
+    cyl(g, 2.2, 3.2, 34, 10, WMAT.whiteWall, 0, 27, -18); // White candle shaft
+    cyl(g, 5.2, 4.4, 4.5, 12, WMAT.vermilion, 0, 44, -18); // Red base ring
+    cyl(g, 5.4, 5.4, 3.2, 12, WMAT.glass, 0, 47.5, -18); // Observation deck
+    cyl(g, 1.2, 4.6, 5.0, 10, WMAT.whiteWall, 0, 51.5, -18);
+    cyl(g, 0.25, 0.55, 12, 6, WMAT.whiteWall, 0, 59, -18); // Spire
+    const beacon = new THREE.Mesh(new THREE.OctahedronGeometry(0.9, 0), WMAT.vermilion);
+    beacon.position.set(0, 65.2, -18);
+    beacon.name = 'TowerBeacon';
+    g.add(beacon);
+  }
+
+  // --- 2. Toji Five-Story Pagoda (-88, 142) ---
+  {
+    const g = new THREE.Group();
+    g.position.set(-88, 0, 142);
+    worldGroup.add(g);
+    box(g, 36, 0.14, 36, WMAT.sand, 0, 0.07, 0);
+    // Hyotan Pond
+    const pond = new THREE.Mesh(new THREE.CircleGeometry(7.5, 10), WMAT.water);
+    pond.rotation.x = -Math.PI / 2;
+    pond.position.set(11, 0.16, 8);
+    g.add(pond);
+    // 5-story pagoda
+    let py = 0.8;
+    for (let i = 0; i < 5; i++) {
+      const bw = 7.4 - i * 0.72;
+      const rw = bw + 3.6;
+      box(g, bw, 3.6, bw, WMAT.wood, 0, py + 1.8, 0);
+      box(g, bw * 0.75, 2.2, bw + 0.1, WMAT.whiteWall, 0, py + 1.8, 0);
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(rw * 0.72, 2.2, 4), WMAT.roofTile);
+      roof.position.set(0, py + 4.3, 0);
+      roof.rotation.y = Math.PI / 4;
+      g.add(roof);
+      py += 5.0;
+    }
+    cyl(g, 0.18, 0.35, 7.5, 6, WMAT.gold, 0, py + 3.8, 0); // Sorin spire
+    buildTree(g, -13, 11, 'maple');
+    buildTree(g, 13, -10, 'pine');
+  }
+
+  // --- 3. Fushimi Inari Senbon Torii (96, 152) ---
+  {
+    const g = new THREE.Group();
+    g.position.set(96, 0, 152);
+    worldGroup.add(g);
+    box(g, 14, 0.14, 48, WMAT.road, 0, 0.07, 0);
+    // Main Entrance Torii
+    buildTorii(g, 0, 18, 1.5, 0);
+    // Senbon Torii Tunnel (18 densely packed torii gates!)
+    for (let i = 0; i < 18; i++) {
+      buildTorii(g, Math.sin(i * 0.25) * 1.6, 11 - i * 1.9, 0.82, 0);
+    }
+    // Fox Statues
+    [-3.4, 3.4].forEach(fx => {
+      box(g, 1.2, 1.6, 1.2, WMAT.road, fx, 0.8, 15);
+      box(g, 0.7, 1.2, 0.7, WMAT.whiteWall, fx, 2.2, 15);
+      box(g, 0.75, 0.35, 0.75, WMAT.vermilion, fx, 1.8, 15); // Red bib
+    });
+    buildTree(g, -9, 4, 'pine');
+    buildTree(g, 9, -6, 'maple');
+  }
+
+  // --- 4. Nishiki Market (-46, 24) ---
+  {
+    const g = new THREE.Group();
+    g.position.set(-46, 0, 24);
+    worldGroup.add(g);
+    box(g, 38, 0.14, 12, WMAT.road, 0, 0.07, 0);
+    // Iconic Red/Green/Yellow Arcade Roof
+    const arcadeMats = [WMAT.vermilion, WMAT.roofGreen, WMAT.gold];
+    for (let i = -3; i <= 3; i++) {
+      box(g, 5.2, 0.5, 11, arcadeMats[(i + 6) % 3], i * 5.2, 6.2, 0);
+      cyl(g, 0.18, 0.18, 6.2, 6, WMAT.roofTile, i * 5.2, 3.1, -5.2);
+      cyl(g, 0.18, 0.18, 6.2, 6, WMAT.roofTile, i * 5.2, 3.1,  5.2);
+    }
+    // Market Stalls
+    for (let i = -2; i <= 2; i++) {
+      buildMachiya(g, i * 7, -8.5, 6.2, 4.8, 4.5, 0, true);
+      buildMachiya(g, i * 7,  8.5, 6.2, 4.8, 4.5, Math.PI, true);
+    }
+  }
+
+  // --- 5. Pontocho Alley (-2, 16) ---
+  {
+    const g = new THREE.Group();
+    g.position.set(-2, 0, 16);
+    worldGroup.add(g);
+    box(g, 7, 0.14, 34, WMAT.road, 0, 0.07, 0);
+    for (let i = -2; i <= 2; i++) {
+      buildMachiya(g, -6.2, i * 6.5, 5.4, 5.5, 5.4, Math.PI / 2, true);
+      buildMachiya(g,  6.2, i * 6.5, 5.4, 5.5, 5.4, -Math.PI / 2, true);
+    }
+  }
+
+  // --- 6. Kamogawa & Sanjo Ohashi Bridge (18, -12) ---
+  {
+    const g = new THREE.Group();
+    g.position.set(18, 0, -12);
+    worldGroup.add(g);
+    // Wooden Bridge Deck over Kamogawa (top y = 1.10) + smooth approach ramps
+    box(g, 26, 0.7, 9, WMAT.wood, 0, 0.75, 0);
+    box(g, 4.6, 0.4, 9, WMAT.wood, -14.8, 0.42, 0, 0, 0, 0.24);
+    box(g, 4.6, 0.4, 9, WMAT.wood,  14.8, 0.42, 0, 0, 0, -0.24);
+    // Wooden Railings & Giboshi (Bronze Finials)
+    [-4.3, 4.3].forEach(rz => {
+      box(g, 26, 0.25, 0.28, WMAT.wood, 0, 1.9, rz);
+      for (let bx = -12; bx <= 12; bx += 4) {
+        box(g, 0.32, 1.3, 0.32, WMAT.woodDark, bx, 1.5, rz);
+        const gibo = new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), WMAT.gold);
+        gibo.position.set(bx, 2.35, rz);
+        g.add(gibo);
+      }
+    });
+    // Stepping Stones (Tobiishi) south of bridge
+    for (let sx = -6; sx <= 6; sx += 3) {
+      cyl(g, 0.7, 0.75, 0.3, 6, WMAT.sand, sx, 0.15, 12);
+    }
+  }
+
+  // --- 7. Gion Hanamikoji & Shirakawa (64, 24) ---
+  {
+    const g = new THREE.Group();
+    g.position.set(64, 0, 24);
+    worldGroup.add(g);
+    box(g, 34, 0.14, 16, WMAT.road, 0, 0.07, 0);
+    for (let i = -2; i <= 2; i++) {
+      buildMachiya(g, i * 7.2, -10.5, 6.2, 5.4, 5.2, 0, true);
+      buildMachiya(g, i * 7.2,  10.5, 6.2, 5.4, 5.2, Math.PI, true);
+    }
+    // Red Ichiriki-style Tea House Accent Wall
+    box(g, 11, 4.8, 0.6, WMAT.vermilion, -10, 2.4, -7.8);
+    // Willow Trees
+    buildTree(g, 16, -6, 'pine');
+    buildTree(g, -16, 6, 'sakura');
+  }
+
+  // --- 8. Yasaka Shrine (114, 20) ---
+  {
+    const g = new THREE.Group();
+    g.position.set(114, 0, 20);
+    worldGroup.add(g);
+    box(g, 34, 0.15, 34, WMAT.sand, 0, 0.08, 0);
+    // Iconic Vermilion West Gate (Nishiromon) facing West (-X)
+    box(g, 4.5, 8.5, 11, WMAT.vermilion, -12, 4.25, 0);
+    box(g, 5.0, 4.2, 4.2, WMAT.woodDark, -12, 2.1, 0); // Passageway
+    const gateRoof = new THREE.Mesh(new THREE.ConeGeometry(8.5, 3.6, 4), WMAT.roofTile);
+    gateRoof.position.set(-12, 10.2, 0);
+    gateRoof.rotation.y = Math.PI / 4;
+    g.add(gateRoof);
+
+    // Maiden (Dance Stage with glowing lanterns)
+    box(g, 9, 1.0, 9, WMAT.wood, 4, 0.5, 0);
+    [[-3.8,-3.8],[3.8,-3.8],[-3.8,3.8],[3.8,3.8]].forEach(([px, pz]) => {
+      cyl(g, 0.25, 0.28, 4.5, 6, WMAT.vermilion, 4 + px, 3.2, pz);
+    });
+    for (let i = -3; i <= 3; i++) {
+      cyl(g, 0.26, 0.26, 0.65, 6, WMAT.lantern, 4 + i * 1.1, 4.4, -4.2);
+      cyl(g, 0.26, 0.26, 0.65, 6, WMAT.lantern, 4 + i * 1.1, 4.4,  4.2);
+    }
+    const stageRoof = new THREE.Mesh(new THREE.ConeGeometry(7.8, 3.0, 4), WMAT.roofTile);
+    stageRoof.position.set(4, 6.8, 0);
+    stageRoof.rotation.y = Math.PI / 4;
+    g.add(stageRoof);
+  }
+
+  // --- 9. Kiyomizu-dera & Ninenzaka (132, 86) ---
+  {
+    const g = new THREE.Group();
+    g.position.set(132, 0, 86);
+    worldGroup.add(g);
+    // Ninenzaka Machiya approach
+    buildMachiya(g, -12, -10, 6, 5, 5, 0, true);
+    buildMachiya(g, -12,  10, 6, 5, 5, Math.PI, true);
+    // Kiyomizu Wooden Stage (Kakezukuri pillars)
+    for (let px = 0; px <= 16; px += 4) {
+      for (let pz = -8; pz <= 8; pz += 4) {
+        cyl(g, 0.35, 0.42, 11, 6, WMAT.wood, px, 5.5, pz);
+      }
+    }
+    box(g, 18, 0.9, 18, WMAT.wood, 8, 11.2, 0);
+    // Main Hall Roof
+    box(g, 14, 5.5, 16, WMAT.woodDark, 11, 14.2, 0);
+    const kRoof = new THREE.Mesh(new THREE.ConeGeometry(13.5, 5.5, 4), WMAT.roofTile);
+    kRoof.position.set(11, 19.6, 0);
+    kRoof.rotation.y = Math.PI / 4;
+    g.add(kRoof);
+    // Autumn Maples around stage
+    buildTree(g, -2, -13, 'maple');
+    buildTree(g, 8, 14, 'maple');
+    buildTree(g, 18, -13, 'maple');
+  }
+
+  // --- 10. Heian Shrine & Okazaki Canal (76, -96) ---
+  {
+    const g = new THREE.Group();
+    g.position.set(76, 0, -96);
+    worldGroup.add(g);
+    box(g, 48, 0.14, 48, WMAT.sand, 0, 0.07, 0);
+    // Giant Otorii Gate (South approach)
+    buildTorii(g, 0, 22, 3.2, 0);
+    // Daigokuden (Vermilion columns + Iconic Green Roof)
+    box(g, 24, 6.5, 10, WMAT.whiteWall, 0, 3.25, -14);
+    for (let i = -10; i <= 10; i += 4) {
+      cyl(g, 0.35, 0.38, 6.5, 6, WMAT.vermilion, i, 3.25, -8.8);
+    }
+    const hRoof = new THREE.Mesh(new THREE.ConeGeometry(18, 5.2, 4), WMAT.roofGreen);
+    hRoof.position.set(0, 9.0, -14);
+    hRoof.rotation.y = Math.PI / 4;
+    hRoof.scale.set(1.25, 1, 0.72);
+    g.add(hRoof);
+    buildTree(g, -18, 4, 'sakura');
+    buildTree(g,  18, 4, 'sakura');
+  }
+
+  // --- 11. Nanzenji Suirokaku Aqueduct (142, -104) ---
+  {
+    const g = new THREE.Group();
+    g.position.set(142, 0, -104);
+    worldGroup.add(g);
+    // Red Brick Roman-style Arch Aqueduct
+    box(g, 34, 2.2, 3.8, WMAT.brick, 0, 8.2, 0); // Top channel
+    const canalTop = new THREE.Mesh(new THREE.PlaneGeometry(34, 2.4), WMAT.water);
+    canalTop.rotation.x = -Math.PI / 2;
+    canalTop.position.set(0, 9.35, 0);
+    g.add(canalTop);
+    for (let i = -3; i <= 3; i++) {
+      box(g, 2.0, 7.2, 3.6, WMAT.brick, i * 5.2, 3.6, 0);
+      if (i < 3) {
+        box(g, 3.4, 1.4, 3.4, WMAT.brick, i * 5.2 + 2.6, 6.8, 0);
+      }
+    }
+    buildTree(g, -12, 8, 'maple');
+    buildTree(g,  12, -8, 'pine');
+  }
+
+  // --- 12. Philosopher's Path / Tetsugaku no Michi (124, -162) ---
+  {
+    const g = new THREE.Group();
+    g.position.set(124, 0, -162);
+    worldGroup.add(g);
+    // Canal & Stone Path lined with Cherry Blossoms
+    const canal = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 52), WMAT.water);
+    canal.rotation.x = -Math.PI / 2;
+    canal.position.set(4, 0.08, 0);
+    g.add(canal);
+    box(g, 5.0, 0.14, 52, WMAT.road, -2, 0.07, 0);
+    // Small Stone Bridge
+    box(g, 8.5, 0.45, 3.5, WMAT.sand, 3.5, 0.35, 0);
+    for (let z = -22; z <= 22; z += 7.5) {
+      buildTree(g, -6.2, z, 'sakura');
+      buildTree(g,  8.5, z, 'sakura');
+    }
+  }
+
+  // --- 13. Arashiyama Togetsukyo Bridge & Bamboo Grove (-144, -32) ---
+  {
+    const g = new THREE.Group();
+    g.position.set(-144, 0, -32);
+    worldGroup.add(g);
+    // Togetsukyo Bridge across Katsura River (top y = 1.20) + smooth approach ramps
+    box(g, 34, 0.8, 8.5, WMAT.wood, 12, 0.8, 0);
+    box(g, 4.8, 0.4, 8.5, WMAT.wood, -6.8, 0.48, 0, 0, 0, 0.25);
+    box(g, 4.8, 0.4, 8.5, WMAT.wood, 30.8, 0.48, 0, 0, 0, -0.25);
+    [-4.0, 4.0].forEach(rz => {
+      box(g, 34, 0.28, 0.25, WMAT.wood, 12, 1.9, rz);
+      for (let bx = -4; bx <= 28; bx += 4) {
+        box(g, 0.28, 1.3, 0.28, WMAT.woodDark, bx, 1.5, rz);
+      }
+    });
+    // Bamboo Grove Tunnel (West of bridge)
+    box(g, 8, 0.14, 38, WMAT.road, -12, 0.07, 0);
+    for (let i = 0; i < 38; i++) {
+      const side = (i % 2 === 0) ? -1 : 1;
+      const bx = -12 + side * (4.4 + (i % 3) * 1.4);
+      const bz = -18 + (i * 0.98);
+      const bh = 11 + (i % 4) * 2.5;
+      cyl(g, 0.18, 0.24, bh, 5, WMAT.bamboo, bx, bh / 2, bz);
+    }
+  }
+
+  // =========================================================
+  // Collectible Stamp Checkpoints (1 per Area)
+  // =========================================================
+  const collectedStamps = new Set();
+  const stampObjects = [];
+
+  AREAS.forEach(area => {
+    const sg = new THREE.Group();
+    sg.position.set(area.x, 1.4, area.z);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.12, 6, 14), WMAT.gold);
+    const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.45, 0), WMAT.lantern);
+    sg.add(ring);
+    sg.add(core);
+    worldGroup.add(sg);
+    stampObjects.push({ area, group: sg, ring, core });
+  });
+
+  // =========================================================
+  // BOOTH Low-Poly 15 Curated Kaii Props ("Playable Catalog")
+  // =========================================================
+  const BOOTH_SHOP_URL = 'https://liunx.booth.pm/';
+  const DEFAULT_SHARE_URL = 'https://riken-channel.pages.dev/';
+  const IS_LINE_BROWSER = /Line\//i.test(navigator.userAgent || '');
+
+  function getBoothUrl(rawUrl) {
+    const u = rawUrl || BOOTH_SHOP_URL;
+    if (!IS_LINE_BROWSER) return u;
+    return u + (u.includes('?') ? '&' : '?') + 'openExternalBrowser=1';
+  }
+
+  function getSharePageUrl() {
+    try {
+      const h = window.location.href || '';
+      if (h.startsWith('http://') || h.startsWith('https://')) return h.split('#')[0];
+    } catch (e) {}
+    return DEFAULT_SHARE_URL;
+  }
+
+  function shareToLine(text) {
+    const shareUrl = 'https://line.me/R/share?text=' + encodeURIComponent(text);
+    const w = window.open(shareUrl, '_blank', 'noopener,noreferrer');
+    if (!w) window.location.href = shareUrl;
+    showToast('💬 LINEの共有画面を開きます');
+  }
+  const KAII_PROPS = [
+    {
+      id: 'k01_vending', paidUrl: 'https://liunx.booth.pm/items/9320925', freeUrl: 'https://liunx.booth.pm/items/9320942', packNo: 'No.02', packName: '夜のレトロ自販機コーナー',
+      kaiiTitle: '買えない飲み物を吐き出す自販機', areaId: 'kyoto_station', areaName: '京都駅＆京都タワー',
+      x: -6.5, z: 144, rotY: 0.35, type: 'vending',
+      dayDesc: '京都駅前の裏路地に置かれた古い昭和レトロ自販機。昼間はただの錆びた機械に見える。',
+      nightDesc: '🌙 夜限定異変：蛍光灯がジジッと明滅し、押していないのに温かい「白い缶」がガコンと落ちてくる。',
+      items: 'レトロ自販機・うどん自販機・ゴミ箱・蛍光灯看板ほか全10点（初売上実績パック！）'
+    },
+    {
+      id: 'k02_koban', paidUrl: 'https://liunx.booth.pm/items/9387649', freeUrl: 'https://liunx.booth.pm/items/9387666', packNo: 'No.11', packName: '駅前交番＆パトロール',
+      kaiiTitle: '増え続ける「行方不明」の貼り紙', areaId: 'kyoto_station', areaName: '京都駅＆京都タワー',
+      x: 7.5, z: 144, rotY: -0.35, type: 'koban',
+      dayDesc: '京都駅前の交番掲示板。地域の案内と古い未解決事件のポスターが貼られている。',
+      nightDesc: '🌙 夜限定異変：赤色灯がゆっくり回り始め、掲示板に「見覚えのあるウサギ」の尋ね人ポスターが浮かび上がる。',
+      items: '交番赤色灯・手配掲示板・パトロール自転車・メガホンほか全10点'
+    },
+    {
+      id: 'k03_shrine', paidUrl: 'https://liunx.booth.pm/items/9602891', freeUrl: 'https://liunx.booth.pm/items/9602865', packNo: 'No.77', packName: '神社・境内＆おみくじ処',
+      kaiiTitle: '八坂の「夜泣き石」と大凶みくじ', areaId: 'yasaka', areaName: '八坂神社',
+      x: 110, z: 14, rotY: 0.4, type: 'shrine',
+      dayDesc: '八坂神社境内の片隅にある古いおみくじ箱と絵馬掛け。参拝客の願い事が揺れている。',
+      nightDesc: '🌙 夜限定異変：石のそばからかすかなすすり泣きが響き、おみくじを引くとすべて「迷い人、戻らず」と書かれている。',
+      items: 'おみくじ箱・絵馬掛け・賽銭箱・手水舎・石碑ほか全10点'
+    },
+    {
+      id: 'k04_butsugu', paidUrl: 'https://liunx.booth.pm/items/9550698', freeUrl: 'https://liunx.booth.pm/items/9550684', packNo: 'No.64', packName: '仏具屋＆線香・ろうそく店',
+      kaiiTitle: '消えない線香と六道の煙', areaId: 'kiyomizu', areaName: '清水寺・二寧坂＆産寧坂',
+      x: 126, z: 82, rotY: -0.5, type: 'butsugu',
+      dayDesc: '清水坂の老舗仏具店の店先。香炉と赤ろうそく、木魚が丁寧に並べられている。',
+      nightDesc: '🌙 夜限定異変：火をつけていないのに青白い線香の煙が立ち昇り、風もないのに木魚が一定のリズムで鳴る。',
+      items: '香炉・燭台＆ろうそく・木魚・おりん・位牌棚ほか全10点'
+    },
+    {
+      id: 'k05_stone', paidUrl: 'https://liunx.booth.pm/items/9562079', freeUrl: 'https://liunx.booth.pm/items/9562052', packNo: 'No.65', packName: '石材屋＆石灯籠工房',
+      kaiiTitle: '首振り地蔵と「1体足りない」ウサギ灯籠', areaId: 'tetsugaku', areaName: '哲学の道',
+      x: 121, z: -157, rotY: 0.2, type: 'stone',
+      dayDesc: '哲学の道沿いの石材工房跡。赤い前掛けの地蔵尊と古びた石灯籠が佇んでいる。',
+      nightDesc: '🌙 夜限定異変：目を離した隙に地蔵の首がこちらを向き、石灯籠の彫刻ウサギが1羽だけ消えている。',
+      items: '石灯籠・お地蔵様・石碑・石臼・ノミ＆木槌ほか全10点'
+    },
+    {
+      id: 'k06_sento', paidUrl: 'https://liunx.booth.pm/items/9346763', freeUrl: 'https://liunx.booth.pm/items/9346789', packNo: 'No.05', packName: '昭和の銭湯＆脱衣所',
+      kaiiTitle: '深夜2時だけ開く無人の古銭湯', areaId: 'pontocho', areaName: '先斗町',
+      x: -7, z: 12, rotY: 0.3, type: 'sento',
+      dayDesc: '先斗町の裏手にあるレトロな「ゆ」の暖簾と木製下駄箱。昼間は閉業しているように見える。',
+      nightDesc: '🌙 夜限定異変：暖簾の奥から桶の響く音が聞こえ、黄色い風呂桶に赤い波紋が絶えず広がっている。',
+      items: '「ゆ」暖簾・下駄箱・黄色い風呂桶＆椅子・番台・体重計ほか全10点（BOOTH人気パック！）'
+    },
+    {
+      id: 'k07_ramen', paidUrl: 'https://liunx.booth.pm/items/9374350', freeUrl: 'https://liunx.booth.pm/items/9374377', packNo: 'No.09', packName: '夜のラーメン屋台',
+      kaiiTitle: '噂話を売る鴨川べりの屋台', areaId: 'pontocho', areaName: '先斗町',
+      x: 3.5, z: 19, rotY: -0.6, type: 'ramen',
+      dayDesc: '先斗町のはずれに停められた木製のラーメン屋台。昼間は誰もいない。',
+      nightDesc: '🌙 夜限定異変：赤提灯に火が灯り、湯気の中から「京都の未解決事件」の噂話がささやかれる。',
+      items: '木製ラーメン屋台・赤提灯・寸胴鍋・どんぶり・丸椅子ほか全10点'
+    },
+    {
+      id: 'k08_antique', paidUrl: 'https://liunx.booth.pm/items/9500723', freeUrl: 'https://liunx.booth.pm/items/9500712', packNo: 'No.45', packName: '古道具屋＆骨董店',
+      kaiiTitle: '持ち主の顔を映さない古鏡', areaId: 'gion', areaName: '祇園・花見小路＆白川',
+      x: 59, z: 20, rotY: 0.4, type: 'antique',
+      dayDesc: '祇園の路地にある古道具屋の陳列棚。柱時計や古い手鏡、箪笥が並んでいる。',
+      nightDesc: '🌙 夜限定異変：止まっていた柱時計が逆回転を始め、古鏡の奥に別のタチエモンキャラの影が映る。',
+      items: '古道具棚・アンティーク鏡・柱時計・茶箪笥・古びた行灯ほか全10点'
+    },
+    {
+      id: 'k09_washitsu', paidUrl: 'https://liunx.booth.pm/items/9346812', freeUrl: 'https://liunx.booth.pm/items/9346825', packNo: 'No.06', packName: '昭和の和室＆こたつ',
+      kaiiTitle: '誰もいないのに温かいこたつ', areaId: 'gion', areaName: '祇園・花見小路＆白川',
+      x: 69, z: 27, rotY: -0.4, type: 'washitsu',
+      dayDesc: '祇園町家の縁側に見える畳とこたつ。急須と湯呑みが二人分置かれている。',
+      nightDesc: '🌙 夜限定異変：無人のこたつ布団がふわりと持ち上がり、掛け軸の文字が「戻れない」に書き換わる。',
+      items: '昭和こたつ・畳・急須＆湯呑み・掛け軸・座布団ほか全10点（BOOTH人気パック！）'
+    },
+    {
+      id: 'k10_photo', paidUrl: 'https://liunx.booth.pm/items/9411869', freeUrl: 'https://liunx.booth.pm/items/9411913', packNo: 'No.17', packName: '写真館＆DPE',
+      kaiiTitle: 'シャッターを切っていない心霊写真', areaId: 'kamogawa', areaName: '鴨川・三条大橋',
+      x: 11, z: -18, rotY: 0.3, type: 'photo',
+      dayDesc: '三条大橋のたもとにあるレトロ写真館のショーケースと三脚付き蛇腹カメラ。',
+      nightDesc: '🌙 夜限定異変：誰もいないのにフラッシュが光り、現像トレーの中に後ろ姿の誰かが浮かび上がる。',
+      items: '三脚蛇腹カメラ・写真ショーケース・現像バット・暗室赤ランプほか全10点'
+    },
+    {
+      id: 'k11_pawn', paidUrl: 'https://liunx.booth.pm/items/9550633', freeUrl: 'https://liunx.booth.pm/items/9550607', packNo: 'No.62', packName: '質屋＆古物買取店',
+      kaiiTitle: '手放したはずの「悩み」が並ぶ質屋', areaId: 'nishiki', areaName: '錦市場',
+      x: -41, z: 20, rotY: 0.25, type: 'pawn',
+      dayDesc: '錦市場の角にある鉄格子と「質」提灯の古物カウンター。鍵のかかった木箱が積まれている。',
+      nightDesc: '🌙 夜限定異変：質札にタチエモンキャラの名前が書かれており、取り戻すと誰か別の記憶が失われる。',
+      items: '「質」提灯・鉄格子カウンター・金庫・質札・鑑定ルーペほか全10点'
+    },
+    {
+      id: 'k12_clinic', paidUrl: 'https://liunx.booth.pm/items/9590531', freeUrl: 'https://liunx.booth.pm/items/9590517', packNo: 'No.74', packName: '診療所＆待合室',
+      kaiiTitle: '呼び出しベルが鳴り止まない廃診療所', areaId: 'nishiki', areaName: '錦市場',
+      x: -51, z: 28, rotY: -0.3, type: 'clinic',
+      dayDesc: '市場裏の古い町医者。色褪せた電飾看板と緑のビニール長椅子、薬棚が残っている。',
+      nightDesc: '🌙 夜限定異変：看板が青白く点灯し、診察室の奥から「次の方、どうぞ」という電子音が響く。',
+      items: '診療所電飾看板・待合ベンチ・薬品棚・カルテ台・聴診器ほか全10点'
+    },
+    {
+      id: 'k13_umbrella', paidUrl: 'https://liunx.booth.pm/items/9512819', freeUrl: 'https://liunx.booth.pm/items/9512795', packNo: 'No.49', packName: '傘・提灯＆竹細工屋',
+      kaiiTitle: '宙に浮く赤い「忘れ傘」', areaId: 'arashiyama', areaName: '嵐山・渡月橋＆竹林の小径',
+      x: -138, z: -27, rotY: 0.4, type: 'umbrella',
+      dayDesc: '嵐山の竹細工・和傘屋の軒先。色とりどりの番傘と竹灯籠が並んでいる。',
+      nightDesc: '🌙 夜限定異変：知恩院の七不思議さながら、真っ赤な和傘が1本だけ宙に浮いて静かに回転する。',
+      items: '和傘＆傘立て・竹灯籠・提灯ラック・竹細工かごほか全10点'
+    },
+    {
+      id: 'k14_school', paidUrl: 'https://liunx.booth.pm/items/9355236', freeUrl: 'https://liunx.booth.pm/items/9355252', packNo: 'No.07', packName: '学校の教室＆理科室',
+      kaiiTitle: '夜の理科室の光る標本瓶', areaId: 'heian', areaName: '平安神宮＆岡崎疏水',
+      x: 71, z: -90, rotY: 0.2, type: 'school',
+      dayDesc: '岡崎エリアの旧校舎跡に置かれた木製の勉強机と理科室の実験棚。',
+      nightDesc: '🌙 夜限定異変：標本瓶が蛍光グリーンに発光し、机の落書きが「助けて」から別の言葉へ変化する。',
+      items: '学校机＆椅子・理科室標本瓶・黒板・顕微鏡・人体模型ほか全10点'
+    },
+    {
+      id: 'k15_park', paidUrl: 'https://liunx.booth.pm/items/9603001', freeUrl: 'https://liunx.booth.pm/items/9602984', packNo: 'No.80', packName: '昭和の児童公園',
+      kaiiTitle: '誰も乗っていないのに揺れるブランコ', areaId: 'toji', areaName: '東寺・五重塔',
+      x: -82, z: 137, rotY: -0.35, type: 'park',
+      dayDesc: '東寺の西側にある小さな昭和の児童公園。年季の入った鉄製ブランコが立っている。',
+      nightDesc: '🌙 夜限定異変：無風なのに左側のブランコだけがギィ…ギィ…と大きく揺れ続ける。',
+      items: '昭和ブランコ・滑り台・鉄棒・水飲み場・公園ベンチほか全10点'
+    }
+  ];
+
+  function makeSignTex(bg, border, text1, text2, fg) {
+    const c = makeCanvas(128, 64);
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, 128, 64);
+    ctx.strokeStyle = border; ctx.lineWidth = 4; ctx.strokeRect(3, 3, 122, 58);
+    ctx.fillStyle = fg || '#ffffff';
+    ctx.font = 'bold 20px sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(text1, 64, text2 ? 24 : 34);
+    if (text2) {
+      ctx.font = 'bold 13px sans-serif';
+      ctx.fillText(text2, 64, 46);
+    }
+    return makeTex(c);
+  }
+
+  function buildKaiiPropMesh(kp) {
+    const g = new THREE.Group();
+    const mDark = mat({ color: 0x3b2c26 });
+    const mWood = mat({ color: 0x7c5438 });
+    const mRed = mat({ color: 0xc93131 });
+    const mWhite = mat({ color: 0xe6e4dc });
+    const mMetal = mat({ color: 0x6b7280 });
+    const mStone = mat({ color: 0x8a8c91 });
+    let animPart = null;
+    let glowMat = null;
+
+    // Ground Pedestal / Rug hint so prop reads cleanly on any street
+    box(g, 2.8, 0.08, 2.4, mat({ color: 0x2a2736 }), 0, 0.04, 0);
+
+    if (kp.type === 'vending') {
+      // No.02 Retro Vending Machine + Trash Bin
+      box(g, 1.35, 2.1, 0.85, mWhite, -0.3, 1.09, 0);
+      box(g, 1.37, 0.45, 0.87, mRed, -0.3, 0.27, 0);
+      glowMat = mat({ map: makeSignTex('#fef3c7', '#ef4444', 'あたたか〜い', 'レトロ自販機', '#b91c1c'), emissive: 0xffd27a, emissiveIntensity: 0.7 });
+      box(g, 1.15, 0.9, 0.06, glowMat, -0.3, 1.38, 0.44);
+      box(g, 0.95, 0.28, 0.08, mat({ color: 0x1e293b }), -0.3, 0.56, 0.44);
+      // Trash bin
+      box(g, 0.55, 0.85, 0.55, mat({ color: 0x3b82f6 }), 0.78, 0.46, 0.05);
+      box(g, 0.45, 0.14, 0.45, mat({ color: 0x0f172a }), 0.78, 0.9, 0.05);
+    } else if (kp.type === 'koban') {
+      // No.11 Koban Bulletin Board + Red Rotating Lamp
+      box(g, 0.12, 1.9, 0.12, mWood, -0.95, 0.98, 0);
+      box(g, 0.12, 1.9, 0.12, mWood, 0.35, 0.98, 0);
+      const boardMat = mat({ map: makeSignTex('#d6b98c', '#5c3d28', '行方不明届', '京都駅前交番', '#7f1d1d') });
+      box(g, 1.45, 0.95, 0.1, boardMat, -0.3, 1.35, 0);
+      box(g, 1.6, 0.12, 0.35, mDark, -0.3, 1.9, 0.05, 0.2, 0, 0);
+      // Red Patrol Lamp Post
+      cyl(g, 0.06, 0.08, 2.1, 6, mMetal, 0.85, 1.05, 0);
+      glowMat = mat({ color: 0xff2222, emissive: 0xff1111, emissiveIntensity: 0.9 });
+      animPart = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 1), glowMat);
+      animPart.position.set(0.85, 2.25, 0);
+      g.add(animPart);
+    } else if (kp.type === 'shrine') {
+      // No.77 Omikuji Box + Ema Rack + Crying Stone
+      box(g, 1.0, 0.9, 0.7, mWood, -0.55, 0.5, 0);
+      box(g, 1.08, 0.1, 0.78, mRed, -0.55, 0.98, 0);
+      const signM = mat({ map: makeSignTex('#fff7ed', '#b91c1c', '御神籤', '一回百円', '#991b1b') });
+      box(g, 0.7, 0.42, 0.05, signM, -0.55, 1.25, 0);
+      // Ema rack
+      box(g, 0.08, 1.6, 0.08, mWood, 0.25, 0.84, -0.2);
+      box(g, 0.08, 1.6, 0.08, mWood, 1.05, 0.84, -0.2);
+      box(g, 0.95, 0.08, 0.12, mRed, 0.65, 1.62, -0.2);
+      for (let i = 0; i < 4; i++) box(g, 0.16, 0.14, 0.04, mat({ color: 0xfde68a }), 0.38 + i * 0.19, 1.2, -0.18);
+      // Crying stone
+      glowMat = mat({ color: 0x7c8594, emissive: 0x38bdf8, emissiveIntensity: 0.35 });
+      const stone = new THREE.Mesh(new THREE.DodecahedronGeometry(0.35, 0), glowMat);
+      stone.position.set(0.65, 0.38, 0.45); g.add(stone);
+    } else if (kp.type === 'butsugu') {
+      // No.64 Incense Burner + Altar Candles + Mokugyo
+      box(g, 1.7, 0.75, 0.9, mDark, 0, 0.42, 0);
+      cyl(g, 0.34, 0.26, 0.38, 8, mat({ color: 0x5c5346 }), 0, 0.98, 0);
+      // Candles
+      cyl(g, 0.07, 0.07, 0.42, 6, mRed, -0.62, 1.0, 0.1);
+      cyl(g, 0.07, 0.07, 0.42, 6, mRed, 0.62, 1.0, 0.1);
+      glowMat = mat({ color: 0xffdd66, emissive: 0xff9900, emissiveIntensity: 0.9 });
+      box(g, 0.08, 0.16, 0.08, glowMat, -0.62, 1.28, 0.1);
+      box(g, 0.08, 0.16, 0.08, glowMat, 0.62, 1.28, 0.1);
+      // Rising smoke orb
+      animPart = new THREE.Mesh(new THREE.SphereGeometry(0.18, 6, 6), mat({ color: 0xcbd5e1, emissive: 0x60a5fa, emissiveIntensity: 0.5, transparent: true, opacity: 0.65 }));
+      animPart.position.set(0, 1.45, 0); g.add(animPart);
+    } else if (kp.type === 'stone') {
+      // No.65 Stone Lantern + Turning Jizo Statue
+      box(g, 0.65, 0.2, 0.65, mStone, -0.6, 0.18, 0);
+      cyl(g, 0.18, 0.22, 0.95, 6, mStone, -0.6, 0.72, 0);
+      glowMat = mat({ color: 0xfef08a, emissive: 0xfbbf24, emissiveIntensity: 0.7 });
+      box(g, 0.36, 0.36, 0.36, glowMat, -0.6, 1.38, 0);
+      cyl(g, 0.08, 0.52, 0.32, 6, mStone, -0.6, 1.72, 0);
+      // Jizo Statue (animPart = head turns toward player at night!)
+      box(g, 0.55, 0.22, 0.55, mStone, 0.62, 0.18, 0.1);
+      cyl(g, 0.22, 0.28, 0.75, 7, mStone, 0.62, 0.65, 0.1);
+      box(g, 0.34, 0.24, 0.12, mRed, 0.62, 0.85, 0.32); // red bib
+      animPart = new THREE.Group();
+      animPart.position.set(0.62, 1.22, 0.1);
+      const jHead = new THREE.Mesh(new THREE.SphereGeometry(0.22, 7, 6), mStone);
+      const jEyeL = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.03, 0.05), mat({ color: 0x111111 }));
+      jEyeL.position.set(-0.07, 0.02, 0.19);
+      const jEyeR = jEyeL.clone(); jEyeR.position.x = 0.07;
+      animPart.add(jHead, jEyeL, jEyeR);
+      g.add(animPart);
+    } else if (kp.type === 'sento') {
+      // No.05 Sento Blue Noren + Yellow Bath Bucket
+      box(g, 0.1, 2.0, 0.1, mWood, -0.95, 1.04, -0.1);
+      box(g, 0.1, 2.0, 0.1, mWood, 0.95, 1.04, -0.1);
+      box(g, 2.05, 0.1, 0.1, mWood, 0, 2.02, -0.1);
+      const norenM = mat({ map: makeSignTex('#1d4ed8', '#93c5fd', 'ゆ', '昭和銭湯', '#ffffff') });
+      box(g, 1.7, 0.72, 0.06, norenM, 0, 1.6, -0.1);
+      // Yellow Kerorin-style bucket + stool
+      cyl(g, 0.24, 0.18, 0.22, 8, mat({ color: 0xfacc15 }), -0.4, 0.2, 0.45);
+      box(g, 0.38, 0.24, 0.26, mWood, 0.45, 0.2, 0.45);
+    } else if (kp.type === 'ramen') {
+      // No.09 Night Ramen Yatai Cart
+      box(g, 1.9, 0.9, 1.0, mWood, 0, 0.55, 0);
+      box(g, 0.08, 1.35, 0.08, mWood, -0.88, 1.5, -0.42);
+      box(g, 0.08, 1.35, 0.08, mWood, 0.88, 1.5, -0.42);
+      box(g, 0.08, 1.35, 0.08, mWood, -0.88, 1.5, 0.42);
+      box(g, 0.08, 1.35, 0.08, mWood, 0.88, 1.5, 0.42);
+      box(g, 2.2, 0.14, 1.35, mRed, 0, 2.18, 0);
+      const norenR = mat({ map: makeSignTex('#b91c1c', '#fca5a5', 'らーめん', '夜鳴き屋台', '#fef08a') });
+      box(g, 1.65, 0.45, 0.06, norenR, 0, 1.88, 0.46);
+      glowMat = mat({ color: 0xff4444, emissive: 0xff3311, emissiveIntensity: 0.85 });
+      cyl(g, 0.14, 0.14, 0.32, 6, glowMat, -1.02, 1.85, 0.48);
+      cyl(g, 0.14, 0.14, 0.32, 6, glowMat, 1.02, 1.85, 0.48);
+    } else if (kp.type === 'antique') {
+      // No.45 Antique Shelf + Glowing Cursed Mirror + Clock
+      box(g, 1.6, 1.8, 0.6, mDark, 0, 0.94, -0.1);
+      glowMat = mat({ color: 0x99f6e4, emissive: 0x2dd4bf, emissiveIntensity: 0.65 });
+      cyl(g, 0.32, 0.32, 0.08, 10, glowMat, -0.35, 1.25, 0.22, Math.PI / 2, 0, 0);
+      box(g, 0.38, 0.62, 0.14, mWood, 0.42, 1.28, 0.22);
+      cyl(g, 0.14, 0.14, 0.05, 8, mWhite, 0.42, 1.4, 0.3, Math.PI / 2, 0, 0);
+    } else if (kp.type === 'washitsu') {
+      // No.06 Tatami + Red Kotatsu + Tea Set
+      box(g, 2.4, 0.12, 2.0, mat({ color: 0x8ea668 }), 0, 0.12, 0);
+      box(g, 1.35, 0.42, 1.35, mRed, 0, 0.38, 0);
+      box(g, 1.15, 0.08, 1.15, mWood, 0, 0.63, 0);
+      cyl(g, 0.14, 0.16, 0.18, 7, mat({ color: 0x1e293b }), -0.18, 0.75, 0);
+      cyl(g, 0.07, 0.06, 0.11, 6, mWhite, 0.18, 0.72, 0.12);
+    } else if (kp.type === 'photo') {
+      // No.17 Photo Studio Board + Vintage Tripod Camera
+      const pBoard = mat({ map: makeSignTex('#1e293b', '#94a3b8', '写真館 DPE', '記念撮影', '#f8fafc') });
+      box(g, 1.1, 1.5, 0.12, pBoard, -0.55, 0.85, -0.2);
+      // Tripod Camera
+      cyl(g, 0.04, 0.04, 1.25, 5, mWood, 0.55, 0.62, 0.15, 0.18, 0, 0.18);
+      cyl(g, 0.04, 0.04, 1.25, 5, mWood, 0.75, 0.62, 0.15, 0.18, 0, -0.18);
+      cyl(g, 0.04, 0.04, 1.25, 5, mWood, 0.65, 0.62, -0.05, -0.2, 0, 0);
+      box(g, 0.42, 0.36, 0.48, mDark, 0.65, 1.32, 0.08);
+      glowMat = mat({ color: 0xffffff, emissive: 0x93c5fd, emissiveIntensity: 0.7 });
+      cyl(g, 0.11, 0.11, 0.16, 8, glowMat, 0.65, 1.32, 0.36, Math.PI / 2, 0, 0);
+    } else if (kp.type === 'pawn') {
+      // No.62 Pawnshop Counter + Iron Grate + "質" Lantern
+      box(g, 1.8, 0.9, 0.75, mDark, 0, 0.5, 0);
+      for (let i = -3; i <= 3; i++) cyl(g, 0.03, 0.03, 0.95, 5, mMetal, i * 0.24, 1.4, 0.32);
+      box(g, 1.85, 0.12, 0.12, mDark, 0, 1.88, 0.32);
+      glowMat = mat({ map: makeSignTex('#fef08a', '#b91c1c', '質', '高価買取', '#991b1b'), emissive: 0xf59e0b, emissiveIntensity: 0.75 });
+      box(g, 0.42, 0.62, 0.42, glowMat, 0.95, 1.55, 0.35);
+    } else if (kp.type === 'clinic') {
+      // No.74 Retro Clinic Lightbox Sign + Green Bench
+      glowMat = mat({ map: makeSignTex('#ecfeff', '#0ea5e9', '〇〇診療所', '内科・夜間', '#0369a1'), emissive: 0x38bdf8, emissiveIntensity: 0.75 });
+      box(g, 0.75, 1.45, 0.28, glowMat, -0.7, 1.15, 0);
+      box(g, 0.22, 0.45, 0.22, mMetal, -0.7, 0.25, 0);
+      // Green waiting bench
+      box(g, 1.35, 0.14, 0.52, mat({ color: 0x15803d }), 0.45, 0.48, 0.1);
+      box(g, 1.35, 0.42, 0.1, mat({ color: 0x166534 }), 0.45, 0.74, -0.14);
+      box(g, 0.08, 0.44, 0.08, mMetal, -0.1, 0.24, 0.25);
+      box(g, 0.08, 0.44, 0.08, mMetal, 1.0, 0.24, 0.25);
+    } else if (kp.type === 'umbrella') {
+      // No.49 Bamboo Rack + Floating Red Japanese Umbrella
+      box(g, 0.9, 0.55, 0.5, mWood, -0.55, 0.32, 0);
+      animPart = new THREE.Group();
+      animPart.position.set(0.35, 1.65, 0);
+      cyl(animPart, 0.03, 0.03, 1.1, 5, mWood, 0, -0.35, 0);
+      cyl(animPart, 0.05, 0.95, 0.32, 10, mat({ color: 0xdc2626, emissive: 0x7f1d1d, emissiveIntensity: 0.35 }), 0, 0.15, 0);
+      g.add(animPart);
+    } else if (kp.type === 'school') {
+      // No.07 School Desk + Glowing Specimen Jar
+      box(g, 1.05, 0.08, 0.68, mWood, -0.3, 0.78, 0);
+      box(g, 0.06, 0.74, 0.06, mMetal, -0.76, 0.4, -0.28);
+      box(g, 0.06, 0.74, 0.06, mMetal, 0.16, 0.4, -0.28);
+      box(g, 0.06, 0.74, 0.06, mMetal, -0.76, 0.4, 0.28);
+      box(g, 0.06, 0.74, 0.06, mMetal, 0.16, 0.4, 0.28);
+      // Glowing green specimen jar
+      glowMat = mat({ color: 0x4ade80, emissive: 0x22c55e, emissiveIntensity: 0.85, transparent: true, opacity: 0.85 });
+      cyl(g, 0.18, 0.18, 0.48, 8, glowMat, 0.62, 0.86, 0);
+      box(g, 0.55, 0.6, 0.55, mDark, 0.62, 0.34, 0);
+    } else if (kp.type === 'park') {
+      // No.80 Retro Playground Swing (sways at night!)
+      cyl(g, 0.06, 0.06, 2.2, 6, mRed, -1.0, 1.1, 0);
+      cyl(g, 0.06, 0.06, 2.2, 6, mRed, 1.0, 1.1, 0);
+      cyl(g, 0.06, 0.06, 2.1, 6, mRed, 0, 2.18, 0, 0, 0, Math.PI / 2);
+      animPart = new THREE.Group();
+      animPart.position.set(-0.35, 2.15, 0);
+      cyl(animPart, 0.02, 0.02, 1.45, 4, mMetal, -0.24, -0.72, 0);
+      cyl(animPart, 0.02, 0.02, 1.45, 4, mMetal, 0.24, -0.72, 0);
+      box(animPart, 0.56, 0.08, 0.26, mat({ color: 0xfacc15 }), 0, -1.45, 0);
+      g.add(animPart);
+    }
+
+    // Floating Kaii Beacon Orb above prop
+    const beaconMat = mat({ color: 0xf43f5e, emissive: 0xf43f5e, emissiveIntensity: 0.85 });
+    const beacon = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), beaconMat);
+    beacon.position.set(0, 2.65, 0);
+    g.add(beacon);
+
+    g.position.set(kp.x, 0.08, kp.z);
+    g.rotation.y = kp.rotY || 0;
+    scene.add(g);
+    return { kp, group: g, beacon, beaconMat, animPart, glowMat };
+  }
+
+  const kaiiObjects = KAII_PROPS.map(buildKaiiPropMesh);
+  const discoveredKaii = new Set();
+  try {
+    const saved = JSON.parse(localStorage.getItem('kyoto_kaii_catalog_v1') || '[]');
+    if (Array.isArray(saved)) saved.forEach(id => discoveredKaii.add(id));
+  } catch (e) {}
+
+  function saveDiscoveredKaii() {
+    try { localStorage.setItem('kyoto_kaii_catalog_v1', JSON.stringify(Array.from(discoveredKaii))); } catch (e) {}
+  }
+
+  function updateKaiiHud() {
+    const n = discoveredKaii.size;
+    const total = KAII_PROPS.length;
+    const h = document.getElementById('hud-kaii');
+    if (h) h.textContent = `👁️ ${n} / ${total}`;
+    const bc = document.getElementById('btn-catalog-count');
+    if (bc) bc.textContent = `${n}/${total}`;
+    const cp = document.getElementById('cat-progress-badge');
+    if (cp) cp.textContent = `${n} / ${total}`;
+    kaiiObjects.forEach(ko => {
+      const done = discoveredKaii.has(ko.kp.id);
+      ko.beaconMat.color.setHex(done ? 0x34d399 : 0xf43f5e);
+      ko.beaconMat.emissive.setHex(done ? 0x10b981 : 0xf43f5e);
+    });
+  }
+
+  function playKaiiChime() {
+    if (!soundOn) return;
+    playTone(330, 0.14, 'sine', 0.08);
+    setTimeout(() => playTone(494, 0.16, 'triangle', 0.08), 110);
+    setTimeout(() => playTone(622, 0.24, 'sine', 0.09), 230);
+  }
+
+  let activeNearbyKaii = null;
+  let currentCatalogFilter = 'all';
+
+  function openInspectModal(kp) {
+    const isNew = !discoveredKaii.has(kp.id);
+    if (isNew) {
+      discoveredKaii.add(kp.id);
+      saveDiscoveredKaii();
+      updateKaiiHud();
+      playKaiiChime();
+      showToast(`📖 怪異図鑑に登録！ ${kp.packNo} ${kp.packName}（${discoveredKaii.size}/${KAII_PROPS.length}）`);
+    }
+    const isNight = (timeIndex === 2);
+    document.getElementById('im-pack-badge').textContent = `BOOTH ${kp.packNo}`;
+    document.getElementById('im-area-badge').textContent = kp.areaName;
+    const tb = document.getElementById('im-time-badge');
+    tb.textContent = isNight ? '🌙 夜の怪異を確認中' : '☀️ 昼間（夜にすると異変あり）';
+    document.getElementById('im-title').textContent = kp.kaiiTitle;
+    document.getElementById('im-lore-box').textContent = kp.dayDesc;
+    const nb = document.getElementById('im-night-box');
+    if (isNight) {
+      nb.textContent = kp.nightDesc;
+      nb.className = 'rounded-xl p-3 bg-rose-950/65 border border-rose-400/45 text-rose-100';
+    } else {
+      nb.textContent = '☀️ 昼間は静かな昭和の風景だ…。「🌙 夜にして確かめる」で時間帯を切り替えると、この小物に潜む怪異が現れる。';
+      nb.className = 'rounded-xl p-3 bg-indigo-950/60 border border-indigo-400/30 text-indigo-200';
+    }
+    document.getElementById('im-pack-name').textContent = `${kp.packNo} ${kp.packName}`;
+    document.getElementById('im-pack-items').textContent = `収録例：${kp.items}`;
+    document.getElementById('im-booth-link').href = getBoothUrl(kp.paidUrl || BOOTH_SHOP_URL);
+    document.getElementById('im-free-link').href = getBoothUrl(kp.freeUrl || BOOTH_SHOP_URL);
+    const lineBtn = document.getElementById('btn-im-line-share');
+    if (lineBtn) {
+      lineBtn.onclick = () => {
+        const msg = `【京都怪異ADV】${kp.areaName}で怪異「${kp.kaiiTitle}」を発見！（${discoveredKaii.size}/${KAII_PROPS.length}）\n使用素材：${kp.packNo} ${kp.packName}\nスマホでそのまま遊べるよ👇\n${getSharePageUrl()}`;
+        shareToLine(msg);
+      };
+    }
+    const swBtn = document.getElementById('btn-im-night-switch');
+    swBtn.classList.toggle('hidden', isNight);
+    swBtn.onclick = () => {
+      timeIndex = 2;
+      applyTimePreset();
+      openInspectModal(kp);
+      showToast('🌙 夜景に切り替えました！怪異が姿を現します…');
+    };
+
+    const modal = document.getElementById('inspect-modal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    showSpeech(`「${kp.kaiiTitle}」を発見ぴょん！これはBOOTHの${kp.packNo}に入ってる小物だよ！`);
+  }
+
+  function closeInspectModal() {
+    const modal = document.getElementById('inspect-modal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+
+  function warpToKaii(kp) {
+    player.position.set(kp.x, 0.08, kp.z + 3.6);
+    player.rotation.y = Math.PI;
+    velY = 0; onGround = true;
+    snapCamera();
+    closeCatalogModal();
+    closeInspectModal();
+    showToast(`📍 ${kp.packNo} ${kp.packName} の前へ移動しました`);
+  }
+
+  function renderCatalogGrid() {
+    const grid = document.getElementById('catalog-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    const list = KAII_PROPS.filter(kp => {
+      const done = discoveredKaii.has(kp.id);
+      if (currentCatalogFilter === 'found') return done;
+      if (currentCatalogFilter === 'unfound') return !done;
+      return true;
+    });
+    if (list.length === 0) {
+      grid.innerHTML = '<div class="col-span-full text-center py-8 text-xs text-indigo-300">該当する怪異・アセットはありません</div>';
+      return;
+    }
+    list.forEach(kp => {
+      const done = discoveredKaii.has(kp.id);
+      const card = document.createElement('div');
+      card.className = `rounded-xl p-3 border transition flex flex-col justify-between gap-2 ${done ? 'bg-slate-900/85 border-emerald-400/35' : 'bg-slate-950/65 border-indigo-400/20'}`;
+      card.innerHTML = `
+        <div>
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${done ? 'bg-emerald-500/25 text-emerald-200 border border-emerald-400/40' : 'bg-rose-500/20 text-rose-200 border border-rose-400/30'}">${kp.packNo} ${done ? '✓ 発見済' : '未発見'}</span>
+            <span class="text-[10px] text-indigo-300 truncate">${kp.areaName}</span>
+          </div>
+          <div class="text-xs sm:text-sm font-bold text-white mt-1.5">${done ? kp.kaiiTitle : '？？？ （現地で調べて解放）'}</div>
+          <div class="text-[11px] font-semibold text-amber-300 mt-0.5">📦 ${kp.packName}</div>
+          <div class="text-[11px] text-indigo-200/80 mt-1 leading-snug">${done ? kp.nightDesc : `ヒント：${kp.areaName}に配置されたローポリ小物を調べよう`}</div>
+        </div>
+        <div class="flex items-center gap-1.5 pt-1 border-t border-indigo-400/15 flex-wrap">
+          <button class="btn-warp-kaii btn-ui rounded-lg px-2 py-1.5 text-[11px] font-bold">📍 ワープ</button>
+          <a href="${getBoothUrl(kp.paidUrl || BOOTH_SHOP_URL)}" target="_blank" rel="noopener noreferrer" class="flex-1 rounded-lg px-2 py-1.5 text-[11px] font-bold bg-rose-600/90 hover:bg-rose-500 text-white text-center">🛒 10点版へ直行</a>
+          <a href="${getBoothUrl(kp.freeUrl || BOOTH_SHOP_URL)}" target="_blank" rel="noopener noreferrer" class="flex-1 rounded-lg px-2 py-1.5 text-[11px] font-bold bg-emerald-600/90 hover:bg-emerald-500 text-white text-center">🎁 無料3点へ</a>
+        </div>
+      `;
+      card.querySelector('.btn-warp-kaii').addEventListener('click', () => warpToKaii(kp));
+      grid.appendChild(card);
+    });
+  }
+
+  function openCatalogModal() {
+    renderCatalogGrid();
+    const m = document.getElementById('catalog-modal');
+    m.classList.remove('hidden');
+    m.classList.add('flex');
+  }
+  function closeCatalogModal() {
+    const m = document.getElementById('catalog-modal');
+    m.classList.add('hidden');
+    m.classList.remove('flex');
+  }
+
+  document.getElementById('btn-inspect-action').addEventListener('click', () => {
+    if (activeNearbyGame) openGameInspectModal(activeNearbyGame); else if (activeNearbyKaii) openInspectModal(activeNearbyKaii);
+  });
+  document.getElementById('btn-im-close').addEventListener('click', closeInspectModal);
+  document.getElementById('btn-im-ok').addEventListener('click', closeInspectModal);
+  document.getElementById('btn-im-open-catalog').addEventListener('click', () => {
+    closeInspectModal(); openCatalogModal();
+  });
+  document.getElementById('btn-catalog-toggle').addEventListener('click', openCatalogModal);
+  document.getElementById('btn-cat-close').addEventListener('click', closeCatalogModal);
+  const catLineBtn = document.getElementById('btn-cat-line-share');
+  if (catLineBtn) {
+    catLineBtn.addEventListener('click', () => {
+      const msg = `【京都怪異オープンワールド】15個中 ${discoveredKaii.size}個の怪異を発見したよ！\n京都13エリアを歩いて夜の異変を探してみて👇\n${getSharePageUrl()}`;
+      shareToLine(msg);
+    });
+  }
+  const cbl = document.getElementById('cat-bundle-link');
+  if (cbl) cbl.href = getBoothUrl('https://liunx.booth.pm/items/9355423');
+  const csl = document.getElementById('cat-shop-link');
+  if (csl) csl.href = getBoothUrl(BOOTH_SHOP_URL);
+  document.querySelectorAll('.cat-filter').forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentCatalogFilter = btn.dataset.filter;
+      document.querySelectorAll('.cat-filter').forEach(b => b.classList.toggle('active', b === btn));
+      renderCatalogGrid();
+    });
+  });
+  updateKaiiHud();
+
+  // =========================================================
+  // Space Cat's Indie Game Arcade ("スペース猫のゲーム案内所")
+  // ★ 新しい紹介依頼が来たら、この配列に1行追加するだけで筐体が自動配置されます！
+  // =========================================================
+  const FEATURED_GAMES = [
+    {
+      id: 'g01_hyomen', title: '表面張力マルチ対戦', dev: 'makey / 毎日フリゲーム投稿',
+      category: 'web', platform: '🌐 ブラウザ / スマホ即プレイ', accent: 0x38bdf8,
+      url: 'https://maki36jp.github.io/hyomen-multi/',
+      desc: '水面の表面張力を巡る「こぼしたら負け」の超分かりやすい白熱マルチ対戦ブラウザゲーム！スマホでもサクッと遊べます。'
+    },
+    {
+      id: 'g02_weather', title: 'WEATHER GARDEN 天気の庭', dev: 'watanabe',
+      category: 'web', platform: '🌐 ブラウザ / スマホ即プレイ', accent: 0x34d399,
+      url: 'https://weather-garden-duel.limitlesscat7.chatgpt.site',
+      desc: '天気×陣取りで戦う無料・登録不要の2人対戦ブラウザゲーム。CPU対戦・友達対戦・オンライン野良＆ランク戦まで完備！'
+    },
+    {
+      id: 'g03_kotodama', title: 'コトダマ・クエスト', dev: 'Dissegames',
+      category: 'web', platform: '🌐 ブラウザお試し / スマホRPG', accent: 0xf472b6,
+      url: 'https://kotodama.dissegames.jp',
+      desc: '唱えた言葉の意味と文字数から属性・威力・特殊効果が自動決定されるドット絵コマンドRPG！公式サイトでブラウザお試し版も遊べます。'
+    },
+    {
+      id: 'g04_isekai', title: '異世界人生リスタートシミュレーター', dev: '夜夜',
+      category: 'web', platform: '🌐 ブラウザ / スマホ即プレイ', accent: 0xa78bfa,
+      url: 'https://wujiegames.com/isekai/?lang=ja',
+      desc: '100ポイントを能力に振って特性を3つ選ぶと異世界の一生が1年ずつ進行！職業35種・死に方185種、1回5〜10分で手軽に遊べます。'
+    },
+    {
+      id: 'g05_kaitai', title: 'ビル解体クレーン', dev: 'つくしゲーム',
+      category: 'web', platform: '🌐 ブラウザ / スマホ即プレイ', accent: 0xfbbf24,
+      url: 'https://tsukushigame.com/kaitai/',
+      desc: '制限時間60秒でビルを豪快に壊しまくる物理破壊ブラウザミニゲーム！鉄球で崩す爽快感がクセになります。'
+    },
+    {
+      id: 'g06_oshifes', title: '推しフェス おはこカードバトル', dev: 'Fabas / うっちーP',
+      category: 'web', platform: '🌐 ブラウザ / スマホ即プレイ', accent: 0xfb7185,
+      url: 'https://fabas-official.github.io/oshifes/',
+      desc: '音楽×対戦カードバトル！ノリノリで駆け引きを楽しめる無料ブラウザカードゲームです。'
+    },
+    {
+      id: 'g07_kaba', title: 'カバゲーセン', dev: 'a fool hippo',
+      category: 'web', platform: '🌐 ブラウザ / スマホ即プレイ', accent: 0x2dd4bf,
+      url: 'https://afoolhippo.github.io/home/',
+      desc: '懐かしの『放課後消しピンバトル』など、レトロ風ミニゲームを40本以上収録した無料ブラウザゲーム集！'
+    },
+    {
+      id: 'g08_deadsweep', title: 'DEAD SWEEP', dev: 'LeeandOk',
+      category: 'web', platform: '🌐 ブラウザ体験版 (itch.io)', accent: 0xef4444,
+      url: 'https://landoidgamess.itch.io/dead-sweep-demo',
+      desc: '韓国の個人開発者さんによる緊張感あふれるサバイバル作品。itch.ioで無料HTML5ブラウザ体験版がすぐ遊べます！'
+    },
+    {
+      id: 'g09_necro', title: 'ネクロマンサー:アンデッド軍団 RPG', dev: 'AncoachStudio',
+      category: 'app', platform: '📱 Android / iOS (公式ページ)', accent: 0xc084fc,
+      url: 'https://necromancer-press-kit.lunar-fox-0159.chatgpt.site/ja/',
+      desc: '広告・ガチャなしの買い切りダークファンタジー・ハクスラRPG！アンデッド軍団を率いて戦う本格スマホ作品。'
+    },
+    {
+      id: 'g10_waterofm', title: 'Water of M: Beneath the School', dev: 'DirectorFK / FangSealGames',
+      category: 'app', platform: '💻 Steam (無料体験版あり)', accent: 0x60a5fa,
+      url: 'https://store.steampowered.com/app/3360340/Water_of_M_Beneath_the_School/?l=japanese',
+      desc: '三人称視点の学園サイコロジカル・サバイバルホラー。日本語対応・レトロフィルター切替＆無料体験版あり！'
+    },
+    {
+      id: 'g11_minevester', title: 'Minevester: Carry and Build', dev: 'Mohammed Larabi / Arkamia',
+      category: 'app', platform: '💻 Steam (PC)', accent: 0xf97316,
+      url: 'https://store.steampowered.com/app/5202870/Minevester_Carry_and_Build/',
+      desc: '鉱石を集めて砕き、稼いで進めるまったり採掘シミュレーション＆アーケード！200MBの超軽量設計。'
+    }
+  ];
+
+  const arcadeObjects = [];
+  function makeArcadeScreenTex(title, platform, accentHex) {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const ctx = c.getContext('2d');
+    const hex = '#' + accentHex.toString(16).padStart(6, '0');
+    ctx.fillStyle = '#090d1f';
+    ctx.fillRect(0, 0, 256, 256);
+    ctx.fillStyle = 'rgba(255,255,255,0.06)';
+    for (let y = 0; y < 256; y += 8) ctx.fillRect(0, y, 256, 2);
+    ctx.strokeStyle = hex;
+    ctx.lineWidth = 6;
+    ctx.strokeRect(8, 8, 240, 240);
+    ctx.fillStyle = hex;
+    ctx.fillRect(14, 14, 228, 30);
+    ctx.fillStyle = '#081022';
+    ctx.font = 'bold 16px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('SPACE CAT ARCADE', 128, 35);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 20px sans-serif';
+    const shortTitle = title.length > 11 ? [title.slice(0, 11), title.slice(11, 22)] : [title];
+    if (shortTitle.length === 1) {
+      ctx.fillText(shortTitle[0], 128, 102);
+    } else {
+      ctx.fillText(shortTitle[0], 128, 88);
+      ctx.fillText(shortTitle[1], 128, 116);
+    }
+    ctx.fillStyle = '#fde047';
+    ctx.font = 'bold 15px sans-serif';
+    ctx.fillText('▶ PRESS TO PLAY', 128, 212);
+    const tex = new THREE.CanvasTexture(c);
+    tex.magFilter = THREE.NearestFilter;
+    tex.minFilter = THREE.NearestFilter;
+    tex.generateMipmaps = false;
+    return tex;
+  }
+
+  function makeArcadeArchTex() {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 128;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#120a2a';
+    ctx.fillRect(0, 0, 512, 128);
+    ctx.strokeStyle = '#22d3ee';
+    ctx.lineWidth = 8;
+    ctx.strokeRect(6, 6, 500, 116);
+    ctx.fillStyle = '#fde047';
+    ctx.font = 'bold 34px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('🕹️ スペース猫のゲーム案内所', 256, 58);
+    ctx.fillStyle = '#67e8f9';
+    ctx.font = 'bold 22px sans-serif';
+    ctx.fillText('レトロゲーム横丁・全11作品 直リンク展示中', 256, 98);
+    const tex = new THREE.CanvasTexture(c);
+    tex.magFilter = THREE.NearestFilter;
+    tex.minFilter = THREE.NearestFilter;
+    tex.generateMipmaps = false;
+    return tex;
+  }
+
+  {
+    const alley = new THREE.Group();
+    worldGroup.add(alley);
+    box(alley, 16, 0.14, 26, mat({ color: 0x1e293b }), -38, 0.07, 127);
+    box(alley, 5.2, 0.16, 25, mat({ color: 0x334155 }), -38, 0.08, 127);
+    box(alley, 0.55, 4.8, 0.55, mat({ color: 0x0f172a }), -43.5, 2.4, 139.2);
+    box(alley, 0.55, 4.8, 0.55, mat({ color: 0x0f172a }), -32.5, 2.4, 139.2);
+    box(alley, 12.2, 2.3, 0.5, mat({ color: 0x1e1b4b }), -38, 4.8, 139.2);
+    const archMat = new THREE.MeshBasicMaterial({ map: makeArcadeArchTex() });
+    const archSignF = new THREE.Mesh(new THREE.PlaneGeometry(11.6, 2.1), archMat);
+    archSignF.position.set(-38, 4.8, 139.48);
+    alley.add(archSignF);
+    const archSignB = new THREE.Mesh(new THREE.PlaneGeometry(11.6, 2.1), archMat);
+    archSignB.position.set(-38, 4.8, 138.92);
+    archSignB.rotation.y = Math.PI;
+    alley.add(archSignB);
+    for (let i = 0; i < 6; i++) {
+      const lz = 136 - i * 3.8;
+      const lCol = (i % 2 === 0) ? 0x22d3ee : 0xf472b6;
+      const lm = new THREE.MeshLambertMaterial({ color: lCol, emissive: lCol, emissiveIntensity: 0.75, flatShading: true });
+      const lant = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.5, 8), lm);
+      lant.position.set(-38, 4.2, lz);
+      alley.add(lant);
+    }
+
+    FEATURED_GAMES.forEach((gm, idx) => {
+      const isLeft = (idx % 2 === 0);
+      const row = Math.floor(idx / 2);
+      const gx = isLeft ? -43.2 : -32.8;
+      const gz = 135.5 - row * 3.6;
+      const rotY = isLeft ? Math.PI / 2 : -Math.PI / 2;
+      gm.x = gx; gm.z = gz; gm.rotY = rotY;
+
+      const cab = new THREE.Group();
+      cab.position.set(gx, 0.14, gz);
+      cab.rotation.y = rotY;
+      worldGroup.add(cab);
+
+      const bodyMat = mat({ color: 0x1e2238 });
+      const trimMat = mat({ color: gm.accent });
+      const scrMat = new THREE.MeshBasicMaterial({ map: makeArcadeScreenTex(gm.title, gm.platform, gm.accent) });
+
+      box(cab, 1.35, 1.1, 1.1, bodyMat, 0, 0.55, 0);
+      box(cab, 1.35, 1.15, 0.85, bodyMat, 0, 1.65, -0.1);
+      box(cab, 1.42, 0.12, 1.16, trimMat, 0, 1.12, 0.04);
+      const marqMat = new THREE.MeshLambertMaterial({ color: gm.accent, emissive: gm.accent, emissiveIntensity: 0.65, flatShading: true });
+      box(cab, 1.32, 0.32, 0.22, marqMat, 0, 2.28, 0.32);
+      const scr = new THREE.Mesh(new THREE.PlaneGeometry(1.12, 0.84), scrMat);
+      scr.position.set(0, 1.64, 0.35);
+      scr.rotation.x = -0.14;
+      cab.add(scr);
+      box(cab, 1.25, 0.14, 0.48, mat({ color: 0x0f172a }), 0, 1.16, 0.48);
+      cyl(cab, 0.04, 0.04, 0.16, 6, mat({ color: 0xe2e8f0 }), -0.32, 1.28, 0.5);
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 6), trimMat);
+      ball.position.set(-0.32, 1.37, 0.5);
+      cab.add(ball);
+      box(cab, 0.11, 0.05, 0.11, mat({ color: 0xef4444 }), 0.12, 1.25, 0.52);
+      box(cab, 0.11, 0.05, 0.11, mat({ color: 0x38bdf8 }), 0.30, 1.25, 0.48);
+
+      const beaconMat = new THREE.MeshLambertMaterial({ color: gm.accent, emissive: gm.accent, emissiveIntensity: 0.7, flatShading: true });
+      const beacon = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), beaconMat);
+      beacon.position.set(0, 2.85, 0);
+      cab.add(beacon);
+
+      arcadeObjects.push({ gm, group: cab, beacon, marqMat });
+    });
+  }
+
+  let activeNearbyGame = null;
+  let currentArcadeFilter = 'all';
+
+  function openGameInspectModal(gm) {
+    document.getElementById('gim-platform-badge').textContent = gm.platform;
+    document.getElementById('gim-title').textContent = gm.title;
+    document.getElementById('gim-dev').textContent = `開発：${gm.dev}`;
+    document.getElementById('gim-desc').textContent = gm.desc;
+    document.getElementById('gim-url-preview').textContent = gm.url;
+    document.getElementById('gim-play-link').href = getBoothUrl(gm.url);
+    const lineBtn = document.getElementById('btn-gim-line-share');
+    if (lineBtn) {
+      lineBtn.onclick = () => {
+        const msg = `【スペース猫のゲーム案内所】注目インディーゲーム『${gm.title}』（${gm.dev}）！
+${gm.desc}
+公式ページはこちら👇
+${gm.url}`;
+        shareToLine(msg);
+      };
+    }
+    playKaiiChime();
+    const m = document.getElementById('game-inspect-modal');
+    m.classList.remove('hidden');
+    m.classList.add('flex');
+    showSpeech(`『${gm.title}』の筐体ぴょん！下のボタンから公式ページへすぐ飛べるよ！`);
+  }
+
+  function closeGameInspectModal() {
+    const m = document.getElementById('game-inspect-modal');
+    m.classList.add('hidden');
+    m.classList.remove('flex');
+  }
+
+  function warpToGameCabinet(gm) {
+    const offsetX = gm.rotY > 0 ? 2.6 : -2.6;
+    player.position.set(gm.x + offsetX, 0.14, gm.z);
+    player.rotation.y = gm.rotY > 0 ? -Math.PI / 2 : Math.PI / 2;
+    velY = 0; onGround = true;
+    snapCamera();
+    closeArcadeModal();
+    closeGameInspectModal();
+    showToast(`🕹️ 『${gm.title}』の筐体前へ移動しました`);
+  }
+
+  function renderArcadeGrid() {
+    const grid = document.getElementById('arcade-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    const list = FEATURED_GAMES.filter(gm => {
+      if (currentArcadeFilter === 'web') return gm.category === 'web';
+      if (currentArcadeFilter === 'app') return gm.category === 'app';
+      return true;
+    });
+    list.forEach(gm => {
+      const card = document.createElement('div');
+      card.className = 'rounded-xl p-3 border border-cyan-400/30 bg-slate-900/85 flex flex-col justify-between gap-2';
+      card.innerHTML = `
+        <div>
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-200 border border-cyan-400/35">${gm.platform}</span>
+          </div>
+          <div class="text-xs sm:text-sm font-extrabold text-white mt-1.5">${gm.title}</div>
+          <div class="text-[11px] font-semibold text-amber-300 mt-0.5">開発：${gm.dev}</div>
+          <div class="text-[11px] text-indigo-200/85 mt-1 leading-snug">${gm.desc}</div>
+        </div>
+        <div class="flex items-center gap-1.5 pt-1.5 border-t border-cyan-400/15">
+          <button class="btn-warp-game btn-ui rounded-lg px-2.5 py-1.5 text-[11px] font-bold">📍 筐体へ</button>
+          <a href="${getBoothUrl(gm.url)}" target="_blank" rel="noopener noreferrer" class="flex-1 rounded-lg px-2.5 py-1.5 text-[11px] font-extrabold bg-gradient-to-r from-cyan-600 to-indigo-600 hover:from-cyan-500 hover:to-indigo-500 text-white text-center">▶ 公式サイトへ ↗</a>
+        </div>
+      `;
+      card.querySelector('.btn-warp-game').addEventListener('click', () => warpToGameCabinet(gm));
+      grid.appendChild(card);
+    });
+  }
+
+  function openArcadeModal() {
+    renderArcadeGrid();
+    const m = document.getElementById('arcade-modal');
+    m.classList.remove('hidden');
+    m.classList.add('flex');
+  }
+  function closeArcadeModal() {
+    const m = document.getElementById('arcade-modal');
+    m.classList.add('hidden');
+    m.classList.remove('flex');
+  }
+
+  document.getElementById('btn-arcade-toggle').addEventListener('click', openArcadeModal);
+  document.getElementById('btn-arc-close').addEventListener('click', closeArcadeModal);
+  document.getElementById('btn-gim-close').addEventListener('click', closeGameInspectModal);
+  document.getElementById('btn-gim-ok').addEventListener('click', closeGameInspectModal);
+  document.getElementById('btn-gim-open-dir').addEventListener('click', () => {
+    closeGameInspectModal(); openArcadeModal();
+  });
+  document.getElementById('btn-arc-warp-alley').addEventListener('click', () => {
+    player.position.set(-38, 0.14, 142);
+    player.rotation.y = Math.PI;
+    velY = 0; onGround = true;
+    snapCamera();
+    closeArcadeModal();
+    showToast('🕹️ レトロゲーム横丁の入口へ移動しました');
+  });
+  document.querySelectorAll('.arc-filter').forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentArcadeFilter = btn.dataset.filter;
+      document.querySelectorAll('.arc-filter').forEach(b => b.classList.toggle('active', b === btn));
+      renderArcadeGrid();
+    });
+  });
+
+
+
+  // =========================================================
+  // Build Playable PS1 Low-Poly Space Rabbit Character
+  // =========================================================
+  function createSpaceFabricCanvas(includeCenterWhitePanel) {
+    const c = makeCanvas(128, 128);
+    const ctx = c.getContext('2d');
+    const g = ctx.createLinearGradient(0, 0, 0, 128);
+    g.addColorStop(0.0, '#1b2242'); g.addColorStop(0.5, '#2b3668');
+    g.addColorStop(0.8, '#5a63a8'); g.addColorStop(1.0, '#8d72b5');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
+    let seed = 7331;
+    for (let i = 0; i < 70; i++) {
+      seed = (seed * 16807) % 2147483647;
+      const x = (seed % 128);
+      seed = (seed * 16807) % 2147483647;
+      const y = (seed % 128);
+      ctx.fillStyle = (i % 3 === 0) ? '#fff3b8' : '#e4ecff';
+      ctx.fillRect(x, y, 2, 2);
+    }
+    if (includeCenterWhitePanel) {
+      ctx.fillStyle = '#222b4d'; ctx.fillRect(45, 0, 38, 128);
+      ctx.fillStyle = '#f6f7fc'; ctx.fillRect(49, 0, 30, 128);
+    }
+    ctx.fillStyle = '#1b2242'; ctx.fillRect(0, 122, 128, 6);
+    return c;
+  }
+
+  function createBodiceCanvas() {
+    const c = createSpaceFabricCanvas(false);
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#f6f7fc'; ctx.fillRect(48, 0, 32, 128);
+    ctx.fillStyle = '#252f56'; ctx.fillRect(47, 0, 2, 128); ctx.fillRect(79, 0, 2, 128);
+    [22, 48, 74, 100].forEach(by => {
+      ctx.fillStyle = '#26293a'; ctx.fillRect(62, by, 4, 4);
+    });
+    return c;
+  }
+
+  function createFaceCanvas(isWink) {
+    const c = makeCanvas(128, 128);
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fde5d2'; ctx.fillRect(0, 0, 128, 128);
+    // Cheeks
+    ctx.fillStyle = 'rgba(255, 148, 165, 0.55)';
+    ctx.beginPath(); ctx.arc(38, 80, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(90, 80, 10, 0, Math.PI * 2); ctx.fill();
+    // Eyes
+    function eye(cx, cy) {
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(cx, cy, 9, 10, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#4e4642'; ctx.beginPath(); ctx.ellipse(cx, cy, 7, 8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.fillRect(cx - 4, cy - 5, 4, 4);
+    }
+    if (isWink) {
+      ctx.strokeStyle = '#2c2524'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(36, 68); ctx.quadraticCurveTo(46, 60, 56, 68); ctx.stroke();
+      eye(82, 66);
+    } else {
+      eye(46, 66); eye(82, 66);
+    }
+    // ω mouth
+    ctx.strokeStyle = '#4a3531'; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(56, 84); ctx.quadraticCurveTo(60, 90, 64, 85); ctx.quadraticCurveTo(68, 90, 72, 84);
+    ctx.stroke();
+    return c;
+  }
+
+  const faceSmileTex = makeTex(createFaceCanvas(false), 1, 1);
+  const faceWinkTex = makeTex(createFaceCanvas(true), 1, 1);
+  const skirtTex = makeTex(createSpaceFabricCanvas(true), 1, 1);
+  const bodiceTex = makeTex(createBodiceCanvas(), 1, 1);
+
+  const RMAT = {
+    skin: mat({ color: 0xfde5d2, emissive: 0x261d19 }),
+    face: mat({ map: faceSmileTex, emissive: 0x281e1a }),
+    hair: mat({ color: 0x2c2e36 }),
+    earW: mat({ color: 0xfaf8f7 }),
+    earP: mat({ color: 0xf6bfd0 }),
+    bodice: mat({ map: bodiceTex }),
+    skirt: mat({ map: skirtTex }),
+    frillW: mat({ color: 0xf7f8fd }),
+    navy: mat({ color: 0x252f59 }),
+    gold: mat({ color: 0xf7d774, emissive: 0x3b2c08 }),
+    tights: mat({ color: 0xf2f4fa }),
+    shoe: mat({ color: 0x222536 })
+  };
+
+  const player = new THREE.Group();
+  player.position.set(0, 0, 151); // Start at Kyoto Station Plaza facing Kyoto Tower
+  player.rotation.y = Math.PI;
+  scene.add(player);
+
+  const pBody = new THREE.Group();
+  pBody.position.y = 0.72;
+  player.add(pBody);
+
+  // Legs
+  function makeLeg(s) {
+    const lg = new THREE.Group();
+    lg.position.set(s * 0.11, 0, 0);
+    pBody.add(lg);
+    cyl(lg, 0.065, 0.048, 0.60, 6, RMAT.tights, 0, -0.32, 0);
+    box(lg, 0.11, 0.08, 0.19, RMAT.shoe, 0, -0.66, 0.03);
+    return lg;
+  }
+  const pLegL = makeLeg(1);
+  const pLegR = makeLeg(-1);
+
+  // Bunny Tail
+  const pTail = new THREE.Mesh(new THREE.DodecahedronGeometry(0.10, 0), RMAT.earW);
+  pTail.position.set(0, 0.06, -0.26);
+  pBody.add(pTail);
+
+  // Cosmic Skirt
+  const skGeo = new THREE.CylinderGeometry(0.18, 0.44, 0.50, 10);
+  skGeo.rotateY(Math.PI);
+  const skMesh = new THREE.Mesh(skGeo, RMAT.skirt);
+  skMesh.position.y = -0.14;
+  pBody.add(skMesh);
+  cyl(pBody, 0.40, 0.45, 0.05, 10, RMAT.frillW, 0, -0.40, 0);
+
+  // Torso
+  const pTorso = new THREE.Group();
+  pTorso.position.y = 0.12;
+  pBody.add(pTorso);
+  const bdGeo = new THREE.CylinderGeometry(0.175, 0.165, 0.34, 8);
+  bdGeo.rotateY(Math.PI);
+  const bdMesh = new THREE.Mesh(bdGeo, RMAT.bodice);
+  bdMesh.position.y = 0.17;
+  pTorso.add(bdMesh);
+  cyl(pTorso, 0.135, 0.17, 0.11, 8, RMAT.skin, 0, 0.36, 0);
+  cyl(pTorso, 0.20, 0.19, 0.06, 10, RMAT.frillW, 0, 0.33, 0); // Off-shoulder chest frill
+  // Choker + Saturn charm
+  cyl(pTorso, 0.068, 0.072, 0.05, 8, RMAT.navy, 0, 0.44, 0);
+  const charm = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.008, 4, 8), RMAT.gold);
+  charm.position.set(0, 0.39, 0.085);
+  charm.rotation.set(1.2, 0.2, 0.3);
+  pTorso.add(charm);
+
+  // Arms
+  function makeArm(s) {
+    const sh = new THREE.Group();
+    sh.position.set(s * 0.20, 0.33, 0);
+    pTorso.add(sh);
+    cyl(sh, 0.065, 0.115, 0.40, 7, RMAT.skirt, s * 0.03, -0.20, 0);
+    box(sh, 0.07, 0.08, 0.05, RMAT.skin, s * 0.03, -0.43, 0);
+    return sh;
+  }
+  const pArmL = makeArm(1);
+  const pArmR = makeArm(-1);
+
+  // Head
+  const pHead = new THREE.Group();
+  pHead.position.y = 0.50;
+  pTorso.add(pHead);
+  const hGeo = new THREE.SphereGeometry(0.245, 10, 8);
+  hGeo.scale(1.04, 0.96, 0.98);
+  const hMesh = new THREE.Mesh(hGeo, RMAT.skin);
+  hMesh.position.y = 0.22;
+  pHead.add(hMesh);
+
+  const fGeo = new THREE.SphereGeometry(0.249, 8, 6, -Math.PI * 0.36, Math.PI * 0.72, Math.PI * 0.20, Math.PI * 0.62);
+  fGeo.scale(1.04, 0.96, 0.98);
+  fGeo.rotateY(Math.PI / 2);
+  const fMesh = new THREE.Mesh(fGeo, RMAT.face);
+  fMesh.position.set(0, 0.22, 0.002);
+  pHead.add(fMesh);
+
+  // Black Long Hair + Bangs
+  const hcGeo = new THREE.SphereGeometry(0.265, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.68);
+  const hcMesh = new THREE.Mesh(hcGeo, RMAT.hair);
+  hcMesh.position.set(0, 0.23, -0.015);
+  pHead.add(hcMesh);
+  box(pHead, 0.38, 0.11, 0.08, RMAT.hair, 0, 0.34, 0.22); // Bangs
+  const pBackHair = new THREE.Group();
+  pBackHair.position.set(0, 0.20, -0.14);
+  pHead.add(pBackHair);
+  cyl(pBackHair, 0.24, 0.36, 0.78, 8, RMAT.hair, 0, -0.36, -0.05, 0.10, 0, 0);
+
+  // White Bunny Ears (Right tall, Left cute bent outward!)
+  function makeEar(s) {
+    const eb = new THREE.Group();
+    eb.position.set(s * 0.135, 0.43, 0.01);
+    pHead.add(eb);
+    cyl(eb, 0.055, 0.048, 0.22, 6, RMAT.earW, 0, 0.11, 0);
+    box(eb, 0.058, 0.16, 0.018, RMAT.earP, 0, 0.11, 0.025);
+    const eu = new THREE.Group();
+    eu.position.y = 0.21;
+    eb.add(eu);
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.058, 0.24, 6), RMAT.earW);
+    tip.position.y = 0.12;
+    eu.add(tip);
+    return { base: eb, upper: eu };
+  }
+  const pEarR = makeEar(-1);
+  const pEarL = makeEar(1);
+  pEarR.base.rotation.z = 0.20;
+  pEarL.base.rotation.z = -0.45;
+  pEarL.upper.rotation.z = -0.80;
+
+  // Player shadow blob
+  const shadowBlob = new THREE.Mesh(
+    new THREE.CircleGeometry(0.45, 10),
+    new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.38 })
+  );
+  shadowBlob.rotation.x = -Math.PI / 2;
+  shadowBlob.position.y = 0.17;
+  scene.add(shadowBlob);
+
+  // =========================================================
+  // Controls, Physics & Camera
+  // =========================================================
+  const keys = {};
+  const touchDir = { up: false, down: false, left: false, right: false };
+  let velY = 0;
+  let onGround = true;
+  let peacePose = false;
+  let camMode = 0; // 0 = TPS, 1 = FPS, 2 = Photo (Front close-up)
+  let camYaw = 0;
+  let camPitch = 0.12;
+  let camDist = 6.2;
+  let isDragging = false, lastX = 0, lastY = 0;
+  let ps1Mode = true;
+  let stepAccum = 0;
+  let currentAreaId = 'kyoto_station';
+
+  window.addEventListener('keydown', e => {
+    keys[e.code] = true;
+    if (e.code === 'Space') { requestJump(); }
+    if (e.code === 'KeyP') {
+      togglePeace();
+    }
+    if (e.code === 'KeyC') {
+      cycleCamMode();
+    }
+    if (e.code === 'KeyE' || e.code === 'Enter') {
+      if (activeNearbyGame && document.getElementById('game-inspect-modal').classList.contains('hidden')) {
+        openGameInspectModal(activeNearbyGame);
+      } else if (activeNearbyKaii && document.getElementById('inspect-modal').classList.contains('hidden')) {
+        openInspectModal(activeNearbyKaii);
+      }
+    }
+    if (e.code === 'KeyT') {
+      timeIndex = (timeIndex + 1) % TIME_PRESETS.length;
+      applyTimePreset();
+      showToast(`時間帯：${TIME_PRESETS[timeIndex].name}`);
+    }
+    if (e.code === 'Escape') {
+      closeInspectModal();
+      closeCatalogModal();
+    }
+  });
+  window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+  // Smartphone Virtual Analog Joystick (Multi-Touch Safe)
+  const joyVec = { x: 0, y: 0, dash: false };
+  let mobileDashLock = false;
+  let joyTouchId = null;
+  let joyMouseDown = false;
+  const joyBase = document.getElementById('joy-base');
+  const joyKnob = document.getElementById('joy-knob');
+
+  function updateJoyFromPoint(clientX, clientY) {
+    if (!joyBase || !joyKnob) return;
+    const rect = joyBase.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const maxR = rect.width * 0.38;
+    let dx = clientX - cx;
+    let dy = clientY - cy;
+    const dist = Math.hypot(dx, dy);
+    if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+    joyKnob.style.transform = `translate(calc(-50% + ${dx.toFixed(1)}px), calc(-50% + ${dy.toFixed(1)}px))`;
+    joyVec.x = dist > 6 ? dx / maxR : 0;
+    joyVec.y = dist > 6 ? dy / maxR : 0;
+    joyVec.dash = (dist >= maxR * 0.82);
+    joyBase.classList.toggle('dashing', joyVec.dash || mobileDashLock);
+  }
+  function resetJoy() {
+    joyTouchId = null;
+    joyMouseDown = false;
+    joyVec.x = 0; joyVec.y = 0; joyVec.dash = false;
+    if (joyKnob) joyKnob.style.transform = 'translate(-50%, -50%)';
+    if (joyBase) joyBase.classList.toggle('dashing', mobileDashLock);
+  }
+
+  if (joyBase) {
+    joyBase.addEventListener('touchstart', e => {
+      e.preventDefault(); e.stopPropagation();
+      const t0 = e.changedTouches[0];
+      joyTouchId = t0.identifier;
+      updateJoyFromPoint(t0.clientX, t0.clientY);
+    }, { passive: false });
+    window.addEventListener('touchmove', e => {
+      if (joyTouchId === null) return;
+      for (let i = 0; i < e.touches.length; i++) {
+        if (e.touches[i].identifier === joyTouchId) {
+          updateJoyFromPoint(e.touches[i].clientX, e.touches[i].clientY);
+          break;
+        }
+      }
+    }, { passive: true });
+    window.addEventListener('touchend', e => {
+      if (joyTouchId === null) return;
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === joyTouchId) { resetJoy(); break; }
+      }
+    });
+    window.addEventListener('touchcancel', e => {
+      if (joyTouchId === null) return;
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === joyTouchId) { resetJoy(); break; }
+      }
+    });
+    // Also support mouse drag on joystick for desktop/Canvas preview testing
+    joyBase.addEventListener('mousedown', e => { e.stopPropagation(); joyMouseDown = true; updateJoyFromPoint(e.clientX, e.clientY); });
+    window.addEventListener('mousemove', e => { if (joyMouseDown) updateJoyFromPoint(e.clientX, e.clientY); });
+    window.addEventListener('mouseup', () => { if (joyMouseDown) resetJoy(); });
+  }
+
+  // Multi-touch safe button binder (fires immediately on touchstart even while dragging left joystick)
+  const activeUiTouchIds = new Set();
+  function bindMultiTouchBtn(el, handler) {
+    if (!el) return;
+    let lastTouchTs = 0;
+    el.addEventListener('touchstart', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      lastTouchTs = performance.now();
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        activeUiTouchIds.add(e.changedTouches[i].identifier);
+      }
+      el.classList.add('pressed');
+      handler();
+    }, { passive: false });
+    const releaseTouch = e => {
+      e.stopPropagation();
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        activeUiTouchIds.delete(e.changedTouches[i].identifier);
+      }
+      el.classList.remove('pressed');
+    };
+    el.addEventListener('touchend', releaseTouch, { passive: true });
+    el.addEventListener('touchcancel', releaseTouch, { passive: true });
+    el.addEventListener('click', e => {
+      if (performance.now() - lastTouchTs < 500) return;
+      handler();
+    });
+  }
+
+  let jumpBufferTimer = 0;
+  let coyoteTimer = 0;
+  function requestJump() {
+    jumpBufferTimer = 0.14;
+  }
+
+  bindMultiTouchBtn(document.getElementById('btn-mobile-jump'), requestJump);
+  bindMultiTouchBtn(document.getElementById('btn-mobile-peace'), () => togglePeace());
+  const mobDashBtn = document.getElementById('btn-mobile-dash');
+  bindMultiTouchBtn(mobDashBtn, () => {
+    mobileDashLock = !mobileDashLock;
+    mobDashBtn.classList.toggle('bg-amber-500/90', mobileDashLock);
+    mobDashBtn.classList.toggle('text-slate-950', mobileDashLock);
+    if (joyBase) joyBase.classList.toggle('dashing', joyVec.dash || mobileDashLock);
+    showToast(mobileDashLock ? '🏃 常時ダッシュ ON' : '🚶 通常歩行に戻しました');
+  });
+  const mobInspectBtn = document.getElementById('btn-mobile-inspect');
+  bindMultiTouchBtn(mobInspectBtn, () => {
+    if (activeNearbyGame) openGameInspectModal(activeNearbyGame); else if (activeNearbyKaii) openInspectModal(activeNearbyKaii);
+    else showToast('怪異小物またはゲーム案内所の筐体に近づいてタップしてください');
+  });
+
+  function togglePeace() {
+    peacePose = !peacePose;
+    RMAT.face.map = peacePose ? faceWinkTex : faceSmileTex;
+    RMAT.face.needsUpdate = true;
+    if (peacePose) {
+      camMode = 2;
+      updateCamBtn();
+      showToast('ピース＆ウィンク撮影モード！');
+    } else if (camMode === 2) {
+      camMode = 0;
+      updateCamBtn();
+    }
+  }
+
+  // Mouse / Touch drag to orbit camera
+  wrap.addEventListener('mousedown', e => { isDragging = true; lastX = e.clientX; lastY = e.clientY; });
+  window.addEventListener('mousemove', e => {
+    if (!isDragging) return;
+    camYaw -= (e.clientX - lastX) * 0.007;
+    camPitch = Math.max(0.05, Math.min(1.15, camPitch + (e.clientY - lastY) * 0.006));
+    lastX = e.clientX; lastY = e.clientY;
+  });
+  window.addEventListener('mouseup', () => { isDragging = false; });
+  wrap.addEventListener('wheel', e => {
+    e.preventDefault();
+    camDist = Math.max(2.4, Math.min(14, camDist + (e.deltaY > 0 ? 0.6 : -0.6)));
+  }, { passive: false });
+
+  let camTouchId = null;
+  let pinchDist0 = 0;
+  wrap.addEventListener('touchstart', e => {
+    const camTouches = [];
+    for (let i = 0; i < e.touches.length; i++) {
+      if (e.touches[i].identifier !== joyTouchId && !activeUiTouchIds.has(e.touches[i].identifier)) camTouches.push(e.touches[i]);
+    }
+    if (camTouches.length === 1) {
+      camTouchId = camTouches[0].identifier;
+      isDragging = true;
+      lastX = camTouches[0].clientX;
+      lastY = camTouches[0].clientY;
+      pinchDist0 = 0;
+    } else if (camTouches.length >= 2) {
+      isDragging = false;
+      camTouchId = null;
+      pinchDist0 = Math.hypot(
+        camTouches[0].clientX - camTouches[1].clientX,
+        camTouches[0].clientY - camTouches[1].clientY
+      );
+    }
+  }, { passive: true });
+  wrap.addEventListener('touchmove', e => {
+    const camTouches = [];
+    for (let i = 0; i < e.touches.length; i++) {
+      if (e.touches[i].identifier !== joyTouchId && !activeUiTouchIds.has(e.touches[i].identifier)) camTouches.push(e.touches[i]);
+    }
+    if (camTouches.length >= 2 && pinchDist0 > 0) {
+      const d = Math.hypot(
+        camTouches[0].clientX - camTouches[1].clientX,
+        camTouches[0].clientY - camTouches[1].clientY
+      );
+      camDist = Math.max(2.4, Math.min(14, camDist - (d - pinchDist0) * 0.025));
+      pinchDist0 = d;
+    } else if (isDragging && camTouchId !== null) {
+      for (let i = 0; i < e.touches.length; i++) {
+        if (e.touches[i].identifier === camTouchId) {
+          camYaw -= (e.touches[i].clientX - lastX) * 0.0085;
+          camPitch = Math.max(0.05, Math.min(1.15, camPitch + (e.touches[i].clientY - lastY) * 0.0065));
+          lastX = e.touches[i].clientX;
+          lastY = e.touches[i].clientY;
+          break;
+        }
+      }
+    }
+  }, { passive: true });
+  wrap.addEventListener('touchend', e => {
+    for (let i = 0; i < e.changedTouches.length; i++) {
+      if (e.changedTouches[i].identifier === camTouchId) {
+        isDragging = false;
+        camTouchId = null;
+      }
+    }
+    if (e.touches.length < 2) pinchDist0 = 0;
+  });
+
+  // =========================================================
+  // UI Buttons & Warp Drawer
+  // =========================================================
+  function applyTimePreset() {
+    const p = TIME_PRESETS[timeIndex];
+    scene.background = new THREE.Color(p.sky);
+    scene.fog = new THREE.Fog(p.fog, 85, 310);
+    hemiLight.color.setHex(p.hemiSky);
+    hemiLight.groundColor.setHex(p.hemiGnd);
+    sunLight.color.setHex(p.sun);
+    sunLight.intensity = p.sunInt;
+    WMAT.lantern.emissive.setHex(p.lantern);
+    document.getElementById('btn-time').textContent = p.name;
+  }
+  document.getElementById('btn-time').addEventListener('click', () => {
+    timeIndex = (timeIndex + 1) % TIME_PRESETS.length;
+    applyTimePreset();
+  });
+
+  function updateCamBtn() {
+    const labels = ['🎥 三人称', '👁️ 一人称', '📸 撮影'];
+    document.getElementById('btn-cam').textContent = labels[camMode];
+    player.visible = (camMode !== 1);
+  }
+  function cycleCamMode() {
+    camMode = (camMode + 1) % 3;
+    peacePose = (camMode === 2);
+    RMAT.face.map = peacePose ? faceWinkTex : faceSmileTex;
+    RMAT.face.needsUpdate = true;
+    updateCamBtn();
+  }
+  document.getElementById('btn-cam').addEventListener('click', cycleCamMode);
+
+  function applyPS1() {
+    const btn = document.getElementById('btn-ps1');
+    btn.classList.toggle('active', ps1Mode);
+    btn.textContent = ps1Mode ? '📺 PS1: ON' : '📺 PS1: OFF';
+    renderer.setPixelRatio(ps1Mode ? 0.55 : Math.min(window.devicePixelRatio || 1, 2));
+    renderer.domElement.classList.toggle('pixel-canvas', ps1Mode);
+    renderer.setSize(Math.max(1, wrap.clientWidth || window.innerWidth || 390), Math.max(1, wrap.clientHeight || window.innerHeight || 844), false);
+  }
+  document.getElementById('btn-ps1').addEventListener('click', () => { ps1Mode = !ps1Mode; applyPS1(); });
+
+  function syncMobileDrawerBtns() {
+    const mc = document.getElementById('btn-mob-cam');
+    if (mc) mc.textContent = ['🎥 三人称', '👁️ 一人称', '📸 撮影'][camMode];
+    const mp = document.getElementById('btn-mob-ps1');
+    if (mp) { mp.classList.toggle('active', ps1Mode); mp.textContent = ps1Mode ? '📺 PS1: ON' : '📺 PS1: OFF'; }
+    const ms = document.getElementById('btn-mob-sound');
+    if (ms) { ms.classList.toggle('active', soundOn); ms.textContent = soundOn ? '🔊 効果音 ON' : '🔇 効果音 OFF'; }
+  }
+  function toggleSound() {
+    soundOn = !soundOn;
+    if (soundOn) ensureAudio();
+    document.getElementById('btn-sound').textContent = soundOn ? '🔊' : '🔇';
+    syncMobileDrawerBtns();
+    showToast(soundOn ? '効果音 ON' : '効果音 OFF');
+  }
+  document.getElementById('btn-sound').addEventListener('click', toggleSound);
+  document.getElementById('btn-mob-cam').addEventListener('click', () => { cycleCamMode(); syncMobileDrawerBtns(); });
+  document.getElementById('btn-mob-ps1').addEventListener('click', () => { ps1Mode = !ps1Mode; applyPS1(); syncMobileDrawerBtns(); });
+  document.getElementById('btn-mob-sound').addEventListener('click', toggleSound);
+  let radarVisible = true;
+  document.getElementById('btn-mob-radar').addEventListener('click', () => {
+    radarVisible = !radarVisible;
+    const mb = document.getElementById('minimap-box');
+    if (mb) mb.classList.toggle('hidden', !radarVisible);
+    const rb = document.getElementById('btn-mob-radar');
+    if (rb) { rb.classList.toggle('active', radarVisible); rb.textContent = radarVisible ? '🧭 レーダー表示' : '🧭 レーダー非表示'; }
+  });
+
+  // Warp Drawer
+  const warpDrawer = document.getElementById('warp-drawer');
+  const warpList = document.getElementById('warp-list');
+  function renderWarpList() {
+    warpList.innerHTML = '';
+    AREAS.forEach(a => {
+      const done = collectedStamps.has(a.id);
+      const b = document.createElement('button');
+      b.className = 'btn-ui rounded-xl px-2.5 py-2 text-left text-xs flex items-center justify-between gap-2';
+      b.innerHTML = `<span class="truncate">${a.icon} ${a.name}</span><span class="${done ? 'text-emerald-300 font-bold' : 'text-indigo-400'}">${done ? '★済' : '移動'}</span>`;
+      b.addEventListener('click', () => {
+        player.position.set(a.x, 0, a.z + 6);
+        player.rotation.y = Math.PI;
+        velY = 0; onGround = true;
+        snapCamera();
+        warpDrawer.classList.add('hidden');
+        warpDrawer.classList.remove('flex');
+        showSpeech(a.quote);
+        showToast(`${a.icon} ${a.name} へ移動しました`);
+      });
+      warpList.appendChild(b);
+    });
+  }
+  document.getElementById('btn-map-toggle').addEventListener('click', () => {
+    const open = warpDrawer.classList.contains('hidden');
+    if (open) { renderWarpList(); warpDrawer.classList.remove('hidden'); warpDrawer.classList.add('flex'); }
+    else { warpDrawer.classList.add('hidden'); warpDrawer.classList.remove('flex'); }
+  });
+  document.getElementById('btn-warp-close').addEventListener('click', () => {
+    warpDrawer.classList.add('hidden'); warpDrawer.classList.remove('flex');
+  });
+
+  // =========================================================
+  // Minimap Renderer
+  // =========================================================
+  const mmCanvas = document.getElementById('minimap');
+  const mmCtx = mmCanvas ? mmCanvas.getContext('2d') : null;
+  function drawMinimap() {
+    if (!mmCtx) return;
+    const W = 144, H = 144;
+    mmCtx.fillStyle = '#0f162e';
+    mmCtx.fillRect(0, 0, W, H);
+    const toX = wx => ((wx + 200) / 400) * W;
+    const toY = wz => ((wz + 210) / 410) * H;
+
+    // Rivers
+    mmCtx.fillStyle = '#1e5578';
+    mmCtx.fillRect(toX(11), 0, 5, H); // Kamogawa
+    mmCtx.fillRect(toX(-142), toY(-120), 6, 65); // Katsura
+
+    // Areas
+    AREAS.forEach(a => {
+      const mx = toX(a.x), my = toY(a.z);
+      mmCtx.fillStyle = collectedStamps.has(a.id) ? '#34d399' : a.color;
+      mmCtx.beginPath(); mmCtx.arc(mx, my, 3.6, 0, Math.PI * 2); mmCtx.fill();
+    });
+
+    // BOOTH Kaii Props
+    KAII_PROPS.forEach(kp => {
+      const kx = toX(kp.x), ky = toY(kp.z);
+      mmCtx.fillStyle = discoveredKaii.has(kp.id) ? '#34d399' : '#f43f5e';
+      mmCtx.fillRect(kx - 2, ky - 2, 4, 4);
+    });
+
+    // Player arrow
+    const px = toX(player.position.x), py = toY(player.position.z);
+    mmCtx.save();
+    mmCtx.translate(px, py);
+    mmCtx.rotate(-player.rotation.y);
+    mmCtx.fillStyle = '#ffffff';
+    mmCtx.beginPath();
+    mmCtx.moveTo(0, 5.5); mmCtx.lineTo(-4, -4); mmCtx.lineTo(4, -4); mmCtx.closePath();
+    mmCtx.fill();
+    mmCtx.restore();
+  }
+
+  // =========================================================
+  // Main Loop
+  // =========================================================
+  window.addEventListener('resize', () => {
+    camera.aspect = Math.max(1, wrap.clientWidth || window.innerWidth || 390) / Math.max(1, wrap.clientHeight || window.innerHeight || 844);
+    camera.updateProjectionMatrix();
+    renderer.setSize(Math.max(1, wrap.clientWidth || window.innerWidth || 390), Math.max(1, wrap.clientHeight || window.innerHeight || 844), false);
+  });
+
+  function snapCamera() {
+    const cx = player.position.x + Math.sin(camYaw) * Math.cos(camPitch) * camDist;
+    const cy = player.position.y + 1.4 + Math.sin(camPitch) * camDist;
+    const cz = player.position.z + Math.cos(camYaw) * Math.cos(camPitch) * camDist;
+    camera.position.set(cx, cy, cz);
+    camera.lookAt(player.position.x, player.position.y + 2.1, player.position.z);
+  }
+  applyTimePreset();
+  applyPS1();
+  updateCamBtn();
+  snapCamera();
+  syncMobileDrawerBtns();
+  showSpeech('左スティックで移動、画面スワイプで視点回転！目の前の自販機や交番に近づいて「調べる」をタップぴょん！');
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    const t = clock.getElapsedTime();
+
+    // Movement Input (Keyboard + Smartphone Analog Joystick)
+    let ix = joyVec.x, iz = joyVec.y;
+    if (keys['KeyW'] || keys['ArrowUp'] || touchDir.up) iz -= 1;
+    if (keys['KeyS'] || keys['ArrowDown'] || touchDir.down) iz += 1;
+    if (keys['KeyA'] || keys['ArrowLeft'] || touchDir.left) ix -= 1;
+    if (keys['KeyD'] || keys['ArrowRight'] || touchDir.right) ix += 1;
+
+    const moving = (Math.hypot(ix, iz) > 0.08);
+    const dash = (keys['ShiftLeft'] || keys['ShiftRight'] || joyVec.dash || mobileDashLock);
+    const speed = dash ? 22.0 : 12.0;
+
+    if (moving) {
+      if (peacePose) {
+        peacePose = false;
+        RMAT.face.map = faceSmileTex;
+        RMAT.face.needsUpdate = true;
+        if (camMode === 2) { camMode = 0; updateCamBtn(); }
+      }
+      const len = Math.hypot(ix, iz);
+      ix /= len; iz /= len;
+      // Move relative to camera yaw
+      const sinY = Math.sin(camYaw), cosY = Math.cos(camYaw);
+      const dx = (ix * cosY + iz * sinY) * speed * dt;
+      const dz = (-ix * sinY + iz * cosY) * speed * dt;
+      player.position.x = Math.max(-215, Math.min(215, player.position.x + dx));
+      player.position.z = Math.max(-205, Math.min(205, player.position.z + dz));
+      // Smoothly face movement direction
+      const targetRot = Math.atan2(dx, dz);
+      let diff = targetRot - player.rotation.y;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      player.rotation.y += diff * Math.min(1, dt * 12);
+
+      stepAccum += dt * (dash ? 13 : 8.5);
+      if (onGround && stepAccum > Math.PI) {
+        stepAccum -= Math.PI;
+        playStep();
+      }
+    }
+
+    // Bridge & Elevated Surface Height Calculation
+    function rampHeight(val, a, b, c, d, h) {
+      if (val >= b && val <= c) return h;
+      if (val >= a && val < b) return h * ((val - a) / (b - a));
+      if (val > c && val <= d) return h * ((d - val) / (d - c));
+      return 0;
+    }
+    function getGroundHeight(px, pz) {
+      let h = 0.08;
+      // 1. Sanjo Ohashi Bridge (center x=18, z=-12, deck x:[5..31], ramps [1..5] & [31..35], z:[-16.8..-7.2], top y=1.10)
+      if (pz >= -16.8 && pz <= -7.2) {
+        h = Math.max(h, rampHeight(px, 0.8, 5.0, 31.0, 35.2, 1.12));
+      }
+      // 2. Arashiyama Togetsukyo Bridge (center x=-132, z=-32, deck x:[-149..-115], ramps [-153..-149] & [-115..-111], z:[-36.5..-27.5], top y=1.20)
+      if (pz >= -36.5 && pz <= -27.5) {
+        h = Math.max(h, rampHeight(px, -153.5, -149.0, -115.0, -110.5, 1.22));
+      }
+      // 3. Shijo Ohashi (z=22) & Shiokoji Bridge (z=145) over Kamogawa (deck x:[6..30], top y=0.80)
+      if ((pz >= 16.5 && pz <= 27.5) || (pz >= 139.5 && pz <= 150.5)) {
+        h = Math.max(h, rampHeight(px, 2.5, 6.0, 30.0, 33.5, 0.80));
+      }
+      // 4. Tetsugaku no Michi Stone Bridge (x:[123.25..131.75], z:[-164..-160], top y=0.58)
+      if (pz >= -164.0 && pz <= -160.0) {
+        h = Math.max(h, rampHeight(px, 121.5, 123.5, 131.5, 133.5, 0.60));
+      }
+      // 5. Kamogawa Riverbanks (x around 8 and 28)
+      if ((px >= 6.4 && px <= 9.6) || (px >= 26.4 && px <= 29.6)) {
+        h = Math.max(h, 0.70);
+      }
+      // 6. Kamogawa Stepping Stones (z around 0, x = 12, 15, 18, 21, 24)
+      if (pz >= -1.2 && pz <= 1.2) {
+        for (let sx = 12; sx <= 24; sx += 3) {
+          if (Math.hypot(px - sx, pz) < 0.95) h = Math.max(h, 0.32);
+        }
+      }
+      // 7. Yasaka Shrine Dance Stage (center x=118, z=20, 9x9, top y=1.0)
+      if (px >= 113.2 && px <= 122.8 && pz >= 15.2 && pz <= 24.8) {
+        h = Math.max(h, 1.02);
+      }
+      return h;
+    }
+
+    // Ground Following, Coyote Time, Jump Buffer & Running Jump
+    const groundY = getGroundHeight(player.position.x, player.position.z);
+    if (onGround) {
+      coyoteTimer = 0.12;
+      if (player.position.y > groundY + 0.45) {
+        onGround = false;
+      } else {
+        player.position.y = groundY;
+      }
+    } else {
+      coyoteTimer = Math.max(0, coyoteTimer - dt);
+    }
+    if (jumpBufferTimer > 0) {
+      jumpBufferTimer = Math.max(0, jumpBufferTimer - dt);
+      if (onGround || coyoteTimer > 0) {
+        velY = (moving && dash) ? 9.4 : 8.5;
+        onGround = false;
+        coyoteTimer = 0;
+        jumpBufferTimer = 0;
+        playJump();
+      }
+    }
+    if (!onGround) {
+      velY -= 22.0 * dt;
+      player.position.y += velY * dt;
+      if (player.position.y <= groundY) {
+        player.position.y = groundY;
+        velY = 0;
+        onGround = true;
+      }
+    }
+
+    // Animate Space Rabbit Limbs, Ears & Hair
+    if (peacePose) {
+      pBody.position.y = 0.72 + Math.sin(t * 2.5) * 0.015;
+      pLegL.rotation.x = 0; pLegR.rotation.x = 0;
+      pArmR.rotation.set(-0.4, 0, -2.1);
+      pArmL.rotation.set(-0.2, 0, 1.7 + Math.sin(t * 3.5) * 0.1);
+      pHead.rotation.set(0.02, 0, -0.08);
+    } else if (!onGround) {
+      const airLift = Math.max(-1, Math.min(1, velY / 9.0));
+      pBody.position.y = 0.76 + airLift * 0.04;
+      pLegL.rotation.x = moving ? 0.55 : 0.28;
+      pLegR.rotation.x = moving ? -0.45 : -0.22;
+      pArmL.rotation.set(-0.35, 0, 1.05 + airLift * 0.25);
+      pArmR.rotation.set(-0.35, 0, -1.05 - airLift * 0.25);
+      pHead.rotation.set(-airLift * 0.08, 0, 0);
+      pEarR.base.rotation.z = 0.34 + Math.max(0, -airLift) * 0.16;
+      pEarL.upper.rotation.z = -0.96 - Math.max(0, -airLift) * 0.18;
+      pBackHair.rotation.x = 0.32 + Math.max(0, -airLift) * 0.20;
+    } else if (moving) {
+      const freq = dash ? 14 : 9.5;
+      const amp = dash ? 0.75 : 0.48;
+      const s = Math.sin(t * freq);
+      pBody.position.y = 0.72 + Math.abs(s) * (dash ? 0.09 : 0.05);
+      pLegL.rotation.x = s * amp;
+      pLegR.rotation.x = -s * amp;
+      pArmL.rotation.set(-s * amp * 0.8, 0, 0.35);
+      pArmR.rotation.set(s * amp * 0.8, 0, -0.35);
+      pHead.rotation.set(0.04, 0, s * 0.04);
+      pEarR.base.rotation.z = 0.20 + Math.abs(s) * 0.14;
+      pEarL.upper.rotation.z = -0.80 - Math.abs(s) * 0.16;
+      pBackHair.rotation.x = 0.12 + (dash ? 0.25 : 0.10);
+    } else {
+      const br = Math.sin(t * 2.8);
+      pBody.position.y = 0.72 + br * 0.015;
+      pLegL.rotation.x *= 0.85; pLegR.rotation.x *= 0.85;
+      pArmL.rotation.set(0, 0, 0.32 + br * 0.03);
+      pArmR.rotation.set(0, 0, -0.32 - br * 0.03);
+      pHead.rotation.set(0, Math.sin(t * 1.1) * 0.08, 0);
+      pEarR.base.rotation.z = 0.20 + br * 0.04;
+      pEarL.upper.rotation.z = -0.80 - br * 0.05;
+      pBackHair.rotation.x = 0.05;
+    }
+
+    shadowBlob.position.set(player.position.x, groundY + 0.04, player.position.z);
+
+    // Check Area Proximity & Stamp Collection
+    let nearest = AREAS[0], bestD = Infinity;
+    stampObjects.forEach(st => {
+      st.ring.rotation.y = t * 1.8;
+      st.core.rotation.y = -t * 2.4;
+      st.group.position.y = getGroundHeight(st.area.x, st.area.z) + 1.35 + Math.sin(t * 2.6 + st.area.x) * 0.22;
+
+      const d = Math.hypot(player.position.x - st.area.x, player.position.z - st.area.z);
+      if (d < bestD) { bestD = d; nearest = st.area; }
+
+      if (!collectedStamps.has(st.area.id) && d < 5.5) {
+        collectedStamps.add(st.area.id);
+        st.group.visible = false;
+        document.getElementById('hud-stamps').textContent = `★ ${collectedStamps.size} / ${AREAS.length}`;
+        playStampChime();
+        showToast(`★ ${st.area.icon} ${st.area.name} スタンプ獲得！（${collectedStamps.size}/${AREAS.length}）`);
+        showSpeech(st.area.quote);
+      }
+    });
+
+    if (bestD < nearest.radius && currentAreaId !== nearest.id) {
+      currentAreaId = nearest.id;
+      document.getElementById('hud-area').textContent = `${nearest.icon} ${nearest.name}`;
+    } else if (bestD >= nearest.radius) {
+      document.getElementById('hud-area').textContent = `京都の街（最寄り：${nearest.name}）`;
+    }
+
+    // Update Camera
+    if (camMode === 0) {
+      const cx = player.position.x + Math.sin(camYaw) * Math.cos(camPitch) * camDist;
+      const cy = player.position.y + 1.4 + Math.sin(camPitch) * camDist;
+      const cz = player.position.z + Math.cos(camYaw) * Math.cos(camPitch) * camDist;
+      camera.position.lerp(new THREE.Vector3(cx, cy, cz), Math.min(1, dt * 10));
+      camera.lookAt(player.position.x, player.position.y + 2.1, player.position.z);
+    } else if (camMode === 1) {
+      camera.position.set(player.position.x, player.position.y + 1.55, player.position.z);
+      const lx = player.position.x - Math.sin(camYaw) * 10;
+      const ly = player.position.y + 1.55 - (camPitch - 0.25) * 6;
+      const lz = player.position.z - Math.cos(camYaw) * 10;
+      camera.lookAt(lx, ly, lz);
+    } else {
+      // Photo mode: camera in front of Space Rabbit
+      const fx = player.position.x + Math.sin(player.rotation.y) * 2.55;
+      const fz = player.position.z + Math.cos(player.rotation.y) * 2.55;
+      camera.position.lerp(new THREE.Vector3(fx, player.position.y + 1.32, fz), Math.min(1, dt * 8));
+      camera.lookAt(player.position.x, player.position.y + 1.15, player.position.z);
+    }
+
+    // Animate BOOTH Kaii Props & Check Inspect Proximity
+    const isNightNow = (timeIndex === 2);
+    let bestKaii = null, bestKaiiD = 6.2;
+    kaiiObjects.forEach((ko, idx) => {
+      ko.beacon.rotation.y = t * 2.2 + idx;
+      ko.beacon.position.y = 2.65 + Math.sin(t * 3.0 + idx) * 0.16;
+
+      if (ko.kp.type === 'vending' && ko.glowMat) {
+        ko.glowMat.emissiveIntensity = isNightNow ? (Math.sin(t * 17) > 0.85 ? 0.15 : 0.85) : 0.2;
+      } else if (ko.kp.type === 'koban' && ko.animPart) {
+        ko.animPart.rotation.y = t * (isNightNow ? 5.0 : 0.5);
+        if (ko.glowMat) ko.glowMat.emissiveIntensity = isNightNow ? 0.95 : 0.15;
+      } else if (ko.kp.type === 'butsugu' && ko.animPart) {
+        ko.animPart.position.y = 1.35 + ((t * 0.45 + idx) % 1.0) * 0.9;
+        ko.animPart.scale.setScalar(0.7 + ((t * 0.45) % 1.0) * 0.8);
+      } else if (ko.kp.type === 'stone' && ko.animPart) {
+        if (isNightNow) {
+          const ang = Math.atan2(player.position.x - ko.kp.x, player.position.z - ko.kp.z) - (ko.kp.rotY || 0);
+          ko.animPart.rotation.y = ang;
+        } else {
+          ko.animPart.rotation.y = 0;
+        }
+      } else if (ko.kp.type === 'umbrella' && ko.animPart) {
+        ko.animPart.position.y = isNightNow ? (1.85 + Math.sin(t * 2.2) * 0.2) : 1.15;
+        ko.animPart.rotation.y = isNightNow ? (t * 1.4) : 0;
+      } else if (ko.kp.type === 'park' && ko.animPart) {
+        ko.animPart.rotation.x = isNightNow ? Math.sin(t * 2.4) * 0.42 : 0;
+      } else if (ko.kp.type === 'photo' && ko.glowMat) {
+        ko.glowMat.emissiveIntensity = isNightNow ? (Math.sin(t * 3.5) > 0.94 ? 2.2 : 0.25) : 0.1;
+      }
+
+      const kd = Math.hypot(player.position.x - ko.kp.x, player.position.z - ko.kp.z);
+      if (kd < bestKaiiD) { bestKaiiD = kd; bestKaii = ko.kp; }
+    });
+
+    // Animate Retro Arcade Cabinets & Check Proximity
+    let bestGame = null, bestGameD = 4.2;
+    arcadeObjects.forEach((ao, idx) => {
+      ao.beacon.rotation.y = -t * 2.4 + idx;
+      ao.beacon.position.y = 2.85 + Math.sin(t * 3.2 + idx) * 0.14;
+      const gd = Math.hypot(player.position.x - ao.gm.x, player.position.z - ao.gm.z);
+      if (gd < bestGameD) { bestGameD = gd; bestGame = ao.gm; }
+    });
+
+    activeNearbyGame = bestGame;
+    activeNearbyKaii = bestGame ? null : bestKaii;
+    const modalHidden = document.getElementById('inspect-modal').classList.contains('hidden') &&
+                        document.getElementById('game-inspect-modal').classList.contains('hidden');
+    const promptEl = document.getElementById('inspect-prompt');
+    if (promptEl) {
+      if (bestGame && modalHidden) {
+        promptEl.classList.remove('hidden');
+        document.getElementById('inspect-prompt-text').textContent = `🕹️ 調べる：${bestGame.title}（公式サイトへ）`;
+      } else if (bestKaii && modalHidden) {
+        promptEl.classList.remove('hidden');
+        document.getElementById('inspect-prompt-text').textContent = `調べる：${bestKaii.packName}（${bestKaii.packNo}）`;
+      } else {
+        promptEl.classList.add('hidden');
+      }
+    }
+    const mobIns = document.getElementById('btn-mobile-inspect');
+    const mobInsLbl = document.getElementById('mob-inspect-label');
+    if (mobIns && mobInsLbl) {
+      if (bestGame && modalHidden) {
+        mobIns.classList.remove('opacity-45', 'bg-rose-600/95', 'border-rose-200');
+        mobIns.classList.add('kaii-pulse', 'bg-cyan-600/95', 'border-cyan-200');
+        const shortN = bestGame.title.length > 6 ? bestGame.title.slice(0, 6) + '…' : bestGame.title;
+        mobInsLbl.textContent = `遊ぶ(${shortN})`;
+      } else if (bestKaii && modalHidden) {
+        mobIns.classList.remove('opacity-45', 'bg-cyan-600/95', 'border-cyan-200');
+        mobIns.classList.add('kaii-pulse', 'bg-rose-600/95', 'border-rose-200');
+        mobInsLbl.textContent = `調べる(${bestKaii.packNo})`;
+      } else {
+        mobIns.classList.add('opacity-45');
+        mobIns.classList.remove('kaii-pulse', 'bg-rose-600/95', 'border-rose-200', 'bg-cyan-600/95', 'border-cyan-200');
+        mobInsLbl.textContent = '調べる';
+      }
+    }
+
+    drawMinimap();
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>
